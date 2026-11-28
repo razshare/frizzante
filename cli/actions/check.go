@@ -21,7 +21,7 @@ func Check(options CheckOptions) (err error) {
 		Program:       options.Go,
 		StderrBuilder: &stdErrBuilder,
 		DisableStderr: true,
-		Args:          []string{"vet"},
+		Args:          []string{"vet", "./..."},
 	}) {
 		err = fmt.Errorf("go vet failed:%s", stdErrBuilder.String())
 		return
