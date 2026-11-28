@@ -28,7 +28,7 @@ Build production.
     frizzante build
     ```
     
-    This will create two executables, `.gen/bin/migrate` and `.gen/bin/serve`.
+    This will create two executables, `.gen/bin/migrate` and `.gen/bin/start`.
 
 Migrate production.
 
@@ -39,7 +39,7 @@ Migrate production.
 Serve production.
 
     ```sh
-    .gen/bin/serve
+    .gen/bin/start
     ```
 > [!NOTE]
-> `.gen/bin/serve` is a standalone binary, it contains all html, css and javascript bundles.
+> `.gen/bin/start` is a standalone binary, it contains all html, css and javascript bundles.

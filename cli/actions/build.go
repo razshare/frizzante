@@ -43,7 +43,7 @@ func Build(options BuildOptions) (err error) {
 	buildAppArgs := []string{"build", fmt.Sprintf("-o=%s", output)}
 	buildAppArgs = append(buildAppArgs, buildTags...)
 	buildAppArgs = append(buildAppArgs, ".")
-	spin := spinners.New("building serve binary")
+	spin := spinners.New("building start binary")
 	go spinners.Start(spin)
 	if !messages.Command(messages.CommandOptions{
 		Environment: os.Environ(),
@@ -51,11 +51,11 @@ func Build(options BuildOptions) (err error) {
 		Args:        buildAppArgs,
 	}) {
 		spinners.Stop(spin)
-		err = errors.New("something went wrong while building serve")
+		err = errors.New("something went wrong while building start")
 		return
 	}
 	spinners.Stop(spin)
-	messages.Success("project serve built into ", output)
+	messages.Success("project start built into ", output)
 	if err = BuildMigrate(BuildMigrateOptions{
 		Go:     options.Go,
 		Tags:   options.Tags,
