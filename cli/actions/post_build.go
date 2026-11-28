@@ -36,6 +36,7 @@ func PostBuild(options PostBuildOptions) (err error) {
 		args = append(args, fmt.Sprintf("-tags=%s", strings.Join(tagsLocal, ",")))
 	}
 	args = append(args, fmt.Sprintf(".%spost", string(filepath.Separator)))
+	args = append(args, options.Args...)
 	if !messages.Command(messages.CommandOptions{
 		Environment: os.Environ(),
 		Program:     options.Go,

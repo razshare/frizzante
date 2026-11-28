@@ -36,6 +36,7 @@ func PreBuild(options PreBuildOptions) (err error) {
 		args = append(args, fmt.Sprintf("-tags=%s", strings.Join(tagsLocal, ",")))
 	}
 	args = append(args, fmt.Sprintf(".%spre", string(filepath.Separator)))
+	args = append(args, options.Args...)
 	if !messages.Command(messages.CommandOptions{
 		Environment: os.Environ(),
 		Program:     options.Go,

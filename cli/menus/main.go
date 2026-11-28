@@ -116,13 +116,10 @@ var Main = Menu{
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
 				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
 				fmt.Println(configs.Styles.Menu.Render("running ▷ migrate"))
-				var args []string
-				args = append(args, value)
-				args = append(args, query...)
 				err = actions.Migrate(actions.MigrateOptions{
 					Go:   *app.Go,
 					Tags: *app.Tags,
-					Args: args,
+					Args: append([]string{value}, query...),
 				})
 				return
 			},
@@ -139,6 +136,7 @@ var Main = Menu{
 					Go:     *app.Go,
 					Bun:    *app.Bun,
 					Tags:   *app.Tags,
+					Args:   append([]string{value}, query...),
 					Output: *app.Output,
 					Value:  value,
 				})
@@ -156,6 +154,7 @@ var Main = Menu{
 				err = actions.PreBuild(actions.PreBuildOptions{
 					Go:   *app.Go,
 					Tags: *app.Tags,
+					Args: append([]string{value}, query...),
 				})
 				return
 			},
@@ -171,6 +170,7 @@ var Main = Menu{
 				err = actions.PostBuild(actions.PostBuildOptions{
 					Go:   *app.Go,
 					Tags: *app.Tags,
+					Args: append([]string{value}, query...),
 				})
 				return
 			},

@@ -6,4 +6,5 @@ type BuildOptions struct {
 	Tags   string
 	Output string
 	Value  string
+	Args   []string
 }

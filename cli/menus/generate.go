@@ -79,6 +79,7 @@ var Generate = Menu{
 				err = generations.Types(generations.TypesOptions{
 					Go:   *app.Go,
 					Tags: *app.Tags,
+					Args: append([]string{value}, query...),
 				})
 				return
 			},

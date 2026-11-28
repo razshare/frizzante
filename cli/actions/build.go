@@ -16,6 +16,7 @@ func Build(options BuildOptions) (err error) {
 	if err = PreBuild(PreBuildOptions{
 		Go:   options.Go,
 		Tags: options.Tags,
+		Args: options.Args,
 	}); err != nil {
 		return
 	}
@@ -40,15 +41,15 @@ func Build(options BuildOptions) (err error) {
 		}
 		buildTags = append(buildTags, fmt.Sprintf("-tags=%s", strings.Join(tagsLocal, ",")))
 	}
-	buildAppArgs := []string{"build", fmt.Sprintf("-o=%s", output)}
-	buildAppArgs = append(buildAppArgs, buildTags...)
-	buildAppArgs = append(buildAppArgs, ".")
+	args := []string{"build", fmt.Sprintf("-o=%s", output)}
+	args = append(args, buildTags...)
+	args = append(args, ".")
 	spin := spinners.New("building start binary")
 	go spinners.Start(spin)
 	if !messages.Command(messages.CommandOptions{
 		Environment: os.Environ(),
 		Program:     options.Go,
-		Args:        buildAppArgs,
+		Args:        args,
 	}) {
 		spinners.Stop(spin)
 		err = errors.New("something went wrong while building start")
@@ -66,6 +67,7 @@ func Build(options BuildOptions) (err error) {
 	if err = PostBuild(PostBuildOptions{
 		Go:   options.Go,
 		Tags: options.Tags,
+		Args: options.Args,
 	}); err != nil {
 		return
 	}

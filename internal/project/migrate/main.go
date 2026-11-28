@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"embed"
 	"flag"
+	"fmt"
 	"log"
 
 	"github.com/razshare/frizzante/v2/internal/project/lib/databases"
@@ -23,6 +24,9 @@ func main() {
 	down := len(args) > 0 && args[0] == "down"
 	if down {
 		direction = databases.MigrationDirectionDown
+		fmt.Println("migrating down")
+	} else {
+		fmt.Println("migrating up")
 	}
 	// no need to close database connection,
 	// this program runs once and dies immediately
