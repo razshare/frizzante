@@ -2,7 +2,7 @@ export type Props = todos.Props
 
 export declare namespace todos {
     export type Props = {
-        items: null|(schema.Todo[])
+        items: null | schema.Todo[]
         error: string
     }
 }

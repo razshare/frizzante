@@ -78,7 +78,7 @@ export async function swap(target: HTMLAnchorElement | HTMLFormElement): Promise
         render: number
         props: Record<string, unknown>
     }
-    await new Promise(function start(resolve){
+    await new Promise(function start(resolve) {
         root.view = {
             name: remote.name,
             ondone() {
