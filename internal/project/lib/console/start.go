@@ -66,10 +66,12 @@ func Start(run func(next func() Event)) (err error) {
 	var prefixShift = []byte("\x1b[1;2")
 	var usingModifierCtrl bool
 	var usingModifierShift bool
+	var inspector int
 	run(func() Event {
+		inspector = 0
 		usingModifierCtrl = false
 		usingModifierShift = false
-		event := Event{Data: make([]byte, 8)}
+		event := Event{Data: make([]byte, 9)}
 		if _, errorLocal := In.Read(event.Data); errorLocal != nil {
 			return Error(errorLocal)
 		}
@@ -80,12 +82,20 @@ func Start(run func(next func() Event)) (err error) {
 			}
 		}
 		usingModifierShift = bytes.HasPrefix(event.Data, prefixShift)
-		if !usingModifierCtrl && event.Data[0] >= 1 && event.Data[0] <= 26 {
-			usingModifierCtrl = true
-			event.Data[0] = event.Data[0] + 'a' - 1
+		for _, item := range event.Data {
+			inspector += int(item)
 		}
-		if !usingModifierShift {
-			usingModifierShift = event.Data[0] >= 'A' && event.Data[0] <= 'Z'
+		if event.Data[0] == '\r' && inspector == '\r' {
+			event.Data[0] = '\n'
+			event.Data = append([]byte{'\r'}, event.Data[1:]...)
+		} else {
+			if !usingModifierCtrl && event.Data[0] >= 1 && event.Data[0] <= 26 {
+				usingModifierCtrl = true
+				event.Data[0] = event.Data[0] + 'a' - 1
+			}
+			if !usingModifierShift {
+				usingModifierShift = event.Data[0] >= 'A' && event.Data[0] <= 'Z'
+			}
 		}
 		if usingModifierCtrl {
 			event.Type = EventTypeModifierCtrl
