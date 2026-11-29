@@ -14,6 +14,7 @@ func Project(options ProjectOptions) (err error) {
 		Efs:  options.Efs,
 		Ignore: []string{
 			"internal/project/LICENSE",
+			"internal/project/lib/console",
 		},
 	}); err != nil {
 		return
