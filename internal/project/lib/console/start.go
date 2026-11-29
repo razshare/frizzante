@@ -85,9 +85,9 @@ func Start(run func(next func() Event)) (err error) {
 		for _, item := range event.Data {
 			inspector += int(item)
 		}
-		if event.Data[0] == '\r' && inspector == '\r' {
+		if event.Data[0] == 13 && inspector == 13 {
 			event.Data[0] = '\n'
-			event.Data = append([]byte{'\r'}, event.Data[1:]...)
+			event.Data = append([]byte{'\r'}, event.Data[:9]...)
 		} else {
 			if !usingModifierCtrl && event.Data[0] >= 1 && event.Data[0] <= 26 {
 				usingModifierCtrl = true
