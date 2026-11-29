@@ -1,6 +1,6 @@
 package console
 
 type Event struct {
-	Data [9]byte
+	Data []byte
 	Type Type
 }
