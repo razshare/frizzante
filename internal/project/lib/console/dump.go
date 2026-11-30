@@ -10,5 +10,8 @@ func Dump(event Event) {
 	for index, item := range event.Data {
 		items[index] = fmt.Sprintf("%d", item)
 	}
-	Text(fmt.Sprintf("[%s] | hex: %02X\r\n", strings.Join(items, ", "), event.Data))
+	Write(WriteOptions{
+		Event: event,
+		Text:  fmt.Sprintf("[%s] | hex: %02X\r\n", strings.Join(items, ", "), event.Data),
+	})
 }

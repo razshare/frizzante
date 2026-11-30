@@ -2,5 +2,6 @@ package console
 
 type Event struct {
 	Data []byte
-	Type Type
+	Type EventType
+	App  *App
 }

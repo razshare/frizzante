@@ -1,9 +1,9 @@
 package console
 
-var KeySpaceBar = byte(32)
-var KeyEscape = byte(27)
-var KeyTab = byte(105)
-var KeyBackspace = byte(127)
+var KeySpaceBar = []byte{32}
+var KeyEscape = []byte{27}
+var KeyTab = []byte{105}
+var KeyBackspace = []byte{127}
 var KeyIns = []byte{27, 91, 50, 126}
 var KeyHome = []byte{27, 91, 72}
 var KeyPagUp = []byte{27, 91, 53, 126}
@@ -14,7 +14,7 @@ var KeyArrowUp = []byte{27, 91, 65}
 var KeyArrowDown = []byte{27, 91, 66}
 var KeyArrowLeft = []byte{27, 91, 68}
 var KeyArrowRight = []byte{27, 91, 67}
-var KeyEnter = []byte{109}
+var KeyEnter = []byte{13, 10}
 var KeyF1 = []byte{27, 79, 80}
 var KeyF2 = []byte{27, 79, 81}
 var KeyF3 = []byte{27, 79, 82}

@@ -1,8 +1,9 @@
 package console
 
-type Type int
+type EventType int
 
-const EventTypeText Type = 0
-const EventTypeError Type = 1
-const EventTypeModifierCtrl Type = 2
-const EventTypeModifierShift Type = 3
+const EventTypeStart EventType = 0
+const EventTypeError EventType = 1
+const EventTypeText EventType = 2
+const EventTypeModifierCtrl EventType = 3
+const EventTypeModifierShift EventType = 4
