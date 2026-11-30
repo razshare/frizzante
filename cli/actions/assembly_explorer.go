@@ -21,15 +21,16 @@ import (
 )
 
 func AssemblyExplorer(options AssemblyExplorerOptions) (err error) {
-	var program string
+	assemblyFileName := filepath.Join(".gen", "bin", "start.s")
+	var programFileName string
 	if runtime.GOOS == "windows" {
-		program = filepath.Join(".gen", "bin", "app.exe")
+		programFileName = filepath.Join(".gen", "bin", "start.exe")
 	} else {
-		program = filepath.Join(".gen", "bin", "app")
+		programFileName = filepath.Join(".gen", "bin", "start")
 	}
 	var build bool
-	if files.IsFile(program) {
-		if build, err = confirm.Sendf(true, "file %s already exists. Rebuild?", program); err != nil {
+	if files.IsFile(programFileName) {
+		if build, err = confirm.Sendf(true, "file %s already exists. Rebuild?", programFileName); err != nil {
 			return
 		}
 	} else {
@@ -40,7 +41,7 @@ func AssemblyExplorer(options AssemblyExplorerOptions) (err error) {
 			Go:     options.Go,
 			Bun:    options.Bun,
 			Tags:   options.Tags,
-			Output: program,
+			Output: filepath.Join(".gen", "bin"),
 		}); err != nil {
 			return
 		}
@@ -48,11 +49,11 @@ func AssemblyExplorer(options AssemblyExplorerOptions) (err error) {
 		messages.Info("skipping build")
 	}
 	var references = map[string]map[string]*assemblies.FunctionInfo{}
-	if files.IsFile(filepath.Join(".gen", "bin", "app.s")) {
-		spin := spinners.Newf("using existing assembly code from %s", filepath.Join(".gen", "bin", "app.s"))
+	if files.IsFile(assemblyFileName) {
+		spin := spinners.Newf("using existing assembly code from %s", assemblyFileName)
 		go spinners.Start(spin)
 		var file *os.File
-		if file, err = os.Open(filepath.Join(".gen", "bin", "app.s")); err != nil {
+		if file, err = os.Open(assemblyFileName); err != nil {
 			spinners.Stop(spin)
 			return
 		}
@@ -66,11 +67,11 @@ func AssemblyExplorer(options AssemblyExplorerOptions) (err error) {
 		assemblies.Parse(file, references, func(_ string) {})
 		spinners.Stop(spin)
 	} else {
-		spin := spinners.Newf("generating assembly code in %s", filepath.Join(".gen", "bin", "app.s"))
+		spin := spinners.Newf("generating assembly code in %s", assemblyFileName)
 		go spinners.Start(spin)
 		var stdout *os.File
 		var stderr *os.File
-		cmd := exec.Command(options.Go, "tool", "objdump", "-S", program)
+		cmd := exec.Command(options.Go, "tool", "objdump", "-S", programFileName)
 		cmd.Dir = ""
 		cmd.Env = os.Environ()
 		cmd.Stdin = os.Stdin
@@ -94,7 +95,7 @@ func AssemblyExplorer(options AssemblyExplorerOptions) (err error) {
 			}
 		}()
 		var assemblyFile *os.File
-		if assemblyFile, err = os.Create(filepath.Join(".gen", "bin", "app.s")); err != nil {
+		if assemblyFile, err = os.Create(assemblyFileName); err != nil {
 			return
 		}
 		go assemblies.Parse(stdout, references, func(line string) {
