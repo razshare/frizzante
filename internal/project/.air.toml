@@ -27,6 +27,10 @@ rerun_delay = 50
 send_interrupt = true
 stop_on_error = false
 
+[build.windows]
+bin = ".gen\bin\start.exe"
+cmd = "go build -tags=use_disk,trace -o .gen\bin\start.exe ."
+
 [color]
 app = ""
 build = "yellow"

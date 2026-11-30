@@ -3,7 +3,6 @@ package generations
 import (
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/files"
 )
@@ -30,16 +29,5 @@ func Project(options ProjectOptions) (err error) {
 		}
 	}
 	err = FixImports(FixImportsOptions{Directory: options.Name})
-	airFileName := filepath.Join(options.Name, ".air.toml")
-	if files.IsFile(airFileName) {
-		var data []byte
-		if data, err = os.ReadFile(airFileName); err != nil {
-			return
-		}
-		normalizedAirConfig := strings.ReplaceAll(string(data), "/", string(os.PathSeparator))
-		if err = os.WriteFile(airFileName, []byte(normalizedAirConfig), os.ModePerm); err != nil {
-			return
-		}
-	}
 	return
 }
