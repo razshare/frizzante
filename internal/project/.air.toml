@@ -30,6 +30,7 @@ stop_on_error = false
 [build.windows]
 bin = ".gen\bin\start.exe"
 cmd = "go build -tags=use_disk,trace -o .gen\bin\start.exe ."
+exclude_dir = ["app", ".gen", ".git", ".github", "lib\core\ssr\app"]
 
 [color]
 app = ""
