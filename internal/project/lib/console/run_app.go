@@ -9,9 +9,17 @@ import (
 	"unsafe"
 )
 
+type NextFunction func() Event
+
+type RunAppOptions struct {
+	Input   *os.File
+	Output  *os.File
+	Handler func(next NextFunction)
+}
+
 // RunApp runs a new console application.
-func RunApp(in *os.File, out *os.File, start func(next func() Event)) (err error) {
-	fd := int(in.Fd())
+func RunApp(options RunAppOptions) (err error) {
+	fd := int(options.Input.Fd())
 	var errno syscall.Errno
 	var oldState syscall.Termios
 	if _, _, errno = syscall.Syscall(
@@ -88,8 +96,8 @@ func RunApp(in *os.File, out *os.File, start func(next func() Event)) (err error
 	// 	}
 	// 	_, _ = out.WriteString(builder.String())
 	// }}
-	app := &App{Builder: &strings.Builder{}, Out: out}
-	start(func() Event {
+	app := &App{Builder: &strings.Builder{}, Out: options.Output}
+	options.Handler(func() Event {
 		if !started {
 			started = true
 			return Event{Type: EventTypeStart, App: app}
@@ -98,7 +106,7 @@ func RunApp(in *os.File, out *os.File, start func(next func() Event)) (err error
 		usingModifierCtrl = false
 		usingModifierShift = false
 		event := Event{Data: make([]byte, 9), App: app}
-		if _, errorLocal := in.Read(event.Data); errorLocal != nil {
+		if _, errorLocal := options.Input.Read(event.Data); errorLocal != nil {
 			return Error(errorLocal)
 		}
 		if usingModifierCtrl = bytes.HasPrefix(event.Data, prefixCtrl); usingModifierCtrl {
