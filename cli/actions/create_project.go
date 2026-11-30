@@ -36,10 +36,7 @@ func CreateProject(options CreateProjectOptions) (err error) {
 	length2 := len(step2)
 	length3 := len(step3)
 	length4 := len(step4)
-	width := length2
-	if length1 > length2 {
-		width = length1
-	}
+	width := max(length1, length2)
 	padding1 := strings.Repeat(" ", width-length1)
 	padding2 := strings.Repeat(" ", width-length2)
 	padding3 := strings.Repeat(" ", width-length3)
