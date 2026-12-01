@@ -1,4 +1,4 @@
-package console
+package events
 
 type EventType int
 

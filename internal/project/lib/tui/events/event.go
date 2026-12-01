@@ -1,7 +1,6 @@
-package console
+package events
 
 type Event struct {
 	Data []byte
 	Type EventType
-	App  *App
 }

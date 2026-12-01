@@ -4,22 +4,15 @@ import (
 	"bytes"
 	"fmt"
 	"os"
-	"strings"
 	"syscall"
 	"unsafe"
+
+	"github.com/razshare/frizzante/v2/internal/project/lib/tui/events"
 )
 
-type NextFunction func() Event
-
-type RunAppOptions struct {
-	Input   *os.File
-	Output  *os.File
-	Handler func(next NextFunction)
-}
-
-// RunApp runs a new console application.
-func RunApp(options RunAppOptions) (err error) {
-	fd := int(options.Input.Fd())
+// Run runs a new console application.
+func Run(in *os.File, handler func(wait Wait)) (err error) {
+	fd := int(in.Fd())
 	var errno syscall.Errno
 	var oldState syscall.Termios
 	if _, _, errno = syscall.Syscall(
@@ -79,35 +72,17 @@ func RunApp(options RunAppOptions) (err error) {
 	var usingModifierShift bool
 	var started = false
 	var inspector int
-	// var app *App
-	// var builder strings.Builder
-	// app = &App{Write: func(data []byte) {
-	// 	defer builder.Reset()
-	// 	var followsCarriage bool
-	// 	for _, character := range data {
-	// 		if character == '\n' && !followsCarriage {
-	// 			builder.WriteRune('\r')
-	// 		}
-	// 		if character == '\n' {
-	// 			app.Height++
-	// 		}
-	// 		builder.WriteByte(character)
-	// 		followsCarriage = character == '\r'
-	// 	}
-	// 	_, _ = out.WriteString(builder.String())
-	// }}
-	app := &App{Builder: &strings.Builder{}, Out: options.Output}
-	options.Handler(func() Event {
+	handler(func() events.Event {
 		if !started {
 			started = true
-			return Event{Type: EventTypeStart, App: app}
+			return events.Event{Type: events.EventTypeStart}
 		}
 		inspector = 0
 		usingModifierCtrl = false
 		usingModifierShift = false
-		event := Event{Data: make([]byte, 9), App: app}
-		if _, errorLocal := options.Input.Read(event.Data); errorLocal != nil {
-			return Error(errorLocal)
+		event := events.Event{Data: make([]byte, 9)}
+		if _, errorLocal := in.Read(event.Data); errorLocal != nil {
+			return events.Error(errorLocal)
 		}
 		if usingModifierCtrl = bytes.HasPrefix(event.Data, prefixCtrl); usingModifierCtrl {
 			event.Data[2] = event.Data[5]
@@ -132,11 +107,11 @@ func RunApp(options RunAppOptions) (err error) {
 			}
 		}
 		if usingModifierCtrl {
-			event.Type = EventTypeModifierCtrl
+			event.Type = events.EventTypeModifierCtrl
 		} else if usingModifierShift {
-			event.Type = EventTypeModifierShift
+			event.Type = events.EventTypeModifierShift
 		} else {
-			event.Type = EventTypeText
+			event.Type = events.EventTypeText
 		}
 		return event
 	})
