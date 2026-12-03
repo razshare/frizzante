@@ -2,8 +2,10 @@ package main
 
 import (
 	_ "embed"
+	"fmt"
 	"log"
 	"os"
+	"time"
 
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/colors"
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/console"
@@ -14,79 +16,21 @@ import (
 
 //go:embed logo.txt
 var logo string
+var in = os.Stdin
+var out = os.Stdout
 var theme = colors.HexToRgba("#d24317")
-var err = console.Run(os.Stdin, func(wait console.Wait) {
-	var menu struct {
-		CreateProject struct {
-			active bool
-		}
-		Dev struct {
-			active bool
-		}
-		Configure struct {
-			active bool
-		}
-		Install struct {
-			active bool
-		}
-		Update struct {
-			active bool
-		}
-		Migrate struct {
-			active bool
-		}
-		Build struct {
-			active bool
-		}
-		PreBuild struct {
-			active bool
-		}
-		PostBuild struct {
-			active bool
-		}
-		Package struct {
-			active bool
-		}
-		PackageWatch struct {
-			active bool
-		}
-		Generate struct {
-			active bool
-		}
-		AssemblyExplorer struct {
-			active bool
-		}
-		Check struct {
-			active bool
-		}
-		Format struct {
-			active bool
-		}
-		Clean struct {
-			active bool
-		}
-		Reset struct {
-			active bool
-		}
-		LockPackages struct {
-			active bool
-		}
-		Test struct {
-			active bool
-		}
-		Version struct {
-			active bool
-		}
-	}
-	out := os.Stdout
-	for event := wait(); !events.IsCtrlC(event); event = wait() {
-		console.Render(event, out,
-			text.WithForeground(theme, logo),
-			menus.New(menus.Options{
-				Id:        "menu",
-				Event:     event,
-				Color:     theme,
-				Indicator: ">",
+var err = console.Run(console.RunOptions{
+	In:    in,
+	Out:   out,
+	Delay: 2 * time.Second,
+	Handler: func(next console.Next) {
+		for event, render := next(); !events.IsCtrlC(event); event, render = next() {
+			builder := event.Builder
+			builder.WriteString(text.WithForeground(theme, console.Logo(logo)))
+			builder.WriteString(menus.New(menus.Options{
+				Id:     "menu",
+				Event:  event,
+				Height: 5,
 				Items: []string{
 					"create project",
 					"dev",
@@ -109,14 +53,18 @@ var err = console.Run(os.Stdin, func(wait console.Wait) {
 					"test",
 					"version",
 				},
-				OnPick: func(_ int, value string) {
-					if menu.CreateProject.active = value == "create project"; menu.CreateProject.active {
-						console.Render(event, out, "created project selected!\r\n")
-					}
+				OnChange: func(_ int, value string) string {
+					return text.WithForeground(theme, fmt.Sprintf("> %s", value))
 				},
-			}),
-		)
-	}
+				OnPick: func(_ int, value string) {
+					//if menu.CreateProject.active = value == "create project"; menu.CreateProject.active {
+					//	defer builder.WriteString("created project selected!")
+					//}
+				},
+			}))
+			render(event)
+		}
+	},
 })
 
 func main() {

@@ -2,15 +2,15 @@ package menus
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/events"
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/keys"
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/stores"
-	"github.com/razshare/frizzante/v2/internal/project/lib/tui/text"
 )
 
 func New(options Options) (value string) {
-	size := len(options.Items)
+	size := int(math.Min(float64(len(options.Items)), float64(options.Height+1)))
 	active := stores.Get[int](options.Id, "active")
 	if events.IsEnter(options.Event) {
 		options.OnPick(*active, options.Items[*active])
@@ -27,8 +27,11 @@ func New(options Options) (value string) {
 		}
 	}
 	for index, item := range options.Items {
+		if options.Height > 0 && index > options.Height {
+			break
+		}
 		if index == *active {
-			value += text.WithForeground(options.Color, fmt.Sprintf("%s %d. %s\r\n", options.Indicator, index, item))
+			value += options.OnChange(index, item) + "\n"
 			continue
 		}
 		value += fmt.Sprintf("%d. %s\r\n", index, item)

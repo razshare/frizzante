@@ -2,16 +2,24 @@ package console
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
-	"os"
+	"strings"
+	"sync"
 	"syscall"
+	"time"
 	"unsafe"
 
+	"github.com/charmbracelet/x/term"
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/events"
 )
 
 // Run runs a new console application.
-func Run(in *os.File, handler func(wait Wait)) (err error) {
+func Run(options RunOptions) (err error) {
+	in := options.In
+	out := options.Out
+	delay := options.Delay
+	handler := options.Handler
 	fd := int(in.Fd())
 	var errno syscall.Errno
 	var oldState syscall.Termios
@@ -25,13 +33,13 @@ func Run(in *os.File, handler func(wait Wait)) (err error) {
 		return
 	}
 	defer func() {
-		if _, _, errno = syscall.Syscall(
+		if _, _, errLocal := syscall.Syscall(
 			syscall.SYS_IOCTL,
 			uintptr(fd),
 			uintptr(syscall.TCSETS),
 			uintptr(unsafe.Pointer(&oldState)),
-		); errno != 0 {
-			err = fmt.Errorf("syscall to ioctl failed with code %d", errno)
+		); errLocal != 0 {
+			errors.Join(err, errLocal)
 		}
 	}()
 	newState := oldState
@@ -56,8 +64,6 @@ func Run(in *os.File, handler func(wait Wait)) (err error) {
 	newState.Cflag |= syscall.CS8
 	newState.Cc[syscall.VMIN] = 1
 	newState.Cc[syscall.VTIME] = 0
-	newState.Cc[syscall.VMIN] = 1
-	newState.Cc[syscall.VTIME] = 0
 	if _, _, errno = syscall.Syscall(
 		syscall.SYS_IOCTL,
 		uintptr(fd),
@@ -65,55 +71,118 @@ func Run(in *os.File, handler func(wait Wait)) (err error) {
 		uintptr(unsafe.Pointer(&newState)),
 	); errno != 0 {
 		err = fmt.Errorf("syscall to ioctl failed with code %d", errno)
+		return
 	}
-	var prefixCtrl = []byte("\x1b[1;5")
-	var prefixShift = []byte("\x1b[1;2")
-	var usingModifierCtrl bool
-	var usingModifierShift bool
-	var started = false
-	var inspector int
-	handler(func() events.Event {
+	//_, _ = out.WriteString(UseAlternate)
+	//defer func() { _, _ = out.WriteString(UseOriginal) }()
+	//_, _ = out.WriteString(SavePosition)
+	//_, _ = out.WriteString(Hide)
+	//defer func() { _, _ = out.WriteString(Show) }()
+	_, _ = out.WriteString(MouseReportEnable)
+	defer func() { _, _ = out.WriteString(MouseReportDisable) }()
+	var builderInput strings.Builder
+	var builderNormalized strings.Builder
+	var renderFunction Render = func(event events.Event) {
+		var followsCarriageReturn bool
+		var content = builderInput.String()
+		defer builderInput.Reset()
+		defer builderNormalized.Reset()
+		for _, character := range content {
+			if character == LineFeed && !followsCarriageReturn {
+				builderNormalized.WriteRune(CarriageReturn)
+			}
+			builderNormalized.WriteRune(character)
+			followsCarriageReturn = character == CarriageReturn
+		}
+		frame := strings.TrimSpace(builderNormalized.String())
+		lines := strings.Split(frame, "\r\n")
+		height := len(lines)
+		delta := height - event.Height
+		if delta > 0 {
+			lines = lines[delta:]
+		}
+		if event.Type != events.EventTypeStart && height > 0 {
+			_, _ = out.WriteString(string(CarriageReturn))
+			_, _ = out.WriteString(MoveUp(height - 1))
+			_, _ = out.WriteString(ClearUntilEnd)
+		}
+		_, _ = out.WriteString(strings.Join(lines, "\r\n"))
+	}
+	var stop bool
+	var mut sync.Mutex
+	data := make(chan []byte)
+	ticker := time.NewTicker(delay)
+	ticker.Stop()
+	go func() {
+		for {
+			mut.Lock()
+			if stop {
+				mut.Unlock()
+				return
+			}
+			mut.Unlock()
+			dataLocal := make([]byte, 9)
+			_, _ = in.Read(dataLocal)
+			data <- dataLocal
+		}
+	}()
+	var started bool
+	var prefixCtrl = []byte(Ctrl)
+	var prefixShift = []byte(Shift)
+	var next Next = func() (event events.Event, render func(event events.Event)) {
+		render = renderFunction
+		event.Builder = &builderInput
 		if !started {
 			started = true
-			return events.Event{Type: events.EventTypeStart}
+			event.Type = events.EventTypeStart
+			event.Width, event.Height, _ = term.GetSize(out.Fd())
+			//ticker.Reset(delay)render(event)
+			return
 		}
-		inspector = 0
-		usingModifierCtrl = false
-		usingModifierShift = false
-		event := events.Event{Data: make([]byte, 9)}
-		if _, errorLocal := in.Read(event.Data); errorLocal != nil {
-			return events.Error(errorLocal)
-		}
-		if usingModifierCtrl = bytes.HasPrefix(event.Data, prefixCtrl); usingModifierCtrl {
-			event.Data[2] = event.Data[5]
-			for index := 3; index < len(event.Data); index++ {
-				event.Data[index] = 0
+		var inspector int
+		var usingModifierCtrl bool
+		var usingModifierShift bool
+		select {
+		case <-ticker.C:
+			event.Type = events.EventTypeTick
+			event.Width, event.Height, _ = term.GetSize(out.Fd())
+		case event.Data = <-data:
+			event.Width, event.Height, _ = term.GetSize(out.Fd())
+			if usingModifierCtrl = bytes.HasPrefix(event.Data, prefixCtrl); usingModifierCtrl {
+				event.Data[2] = event.Data[5]
+				for index := 3; index < len(event.Data); index++ {
+					event.Data[index] = 0
+				}
+			}
+			usingModifierShift = bytes.HasPrefix(event.Data, prefixShift)
+			for _, item := range event.Data {
+				inspector += int(item)
+			}
+			if event.Data[0] == 13 && inspector == 13 {
+				event.Data[0] = LineFeed
+				event.Data = append([]byte{CarriageReturn}, event.Data[:9]...)
+			} else {
+				if !usingModifierCtrl && event.Data[0] >= 1 && event.Data[0] <= 26 {
+					usingModifierCtrl = true
+					event.Data[0] = event.Data[0] + 'a' - 1
+				}
+				if !usingModifierShift {
+					usingModifierShift = event.Data[0] >= 'A' && event.Data[0] <= 'Z'
+				}
+			}
+			if usingModifierCtrl {
+				event.Type = events.EventTypeModifierCtrl
+			} else if usingModifierShift {
+				event.Type = events.EventTypeModifierShift
+			} else {
+				event.Type = events.EventTypeText
 			}
 		}
-		usingModifierShift = bytes.HasPrefix(event.Data, prefixShift)
-		for _, item := range event.Data {
-			inspector += int(item)
-		}
-		if event.Data[0] == 13 && inspector == 13 {
-			event.Data[0] = '\n'
-			event.Data = append([]byte{'\r'}, event.Data[:9]...)
-		} else {
-			if !usingModifierCtrl && event.Data[0] >= 1 && event.Data[0] <= 26 {
-				usingModifierCtrl = true
-				event.Data[0] = event.Data[0] + 'a' - 1
-			}
-			if !usingModifierShift {
-				usingModifierShift = event.Data[0] >= 'A' && event.Data[0] <= 'Z'
-			}
-		}
-		if usingModifierCtrl {
-			event.Type = events.EventTypeModifierCtrl
-		} else if usingModifierShift {
-			event.Type = events.EventTypeModifierShift
-		} else {
-			event.Type = events.EventTypeText
-		}
-		return event
-	})
+		return
+	}
+	handler(next)
+	mut.Lock()
+	stop = true
+	mut.Unlock()
 	return
 }
