@@ -1,64 +1,65 @@
 package main
 
-var menu struct {
+var State struct {
 	CreateProject struct {
-		active bool
+		Active  bool
+		Handler func()
 	}
 	Dev struct {
-		active bool
+		Active bool
 	}
 	Configure struct {
-		active bool
+		Active bool
 	}
 	Install struct {
-		active bool
+		Active bool
 	}
 	Update struct {
-		active bool
+		Active bool
 	}
 	Migrate struct {
-		active bool
+		Active bool
 	}
 	Build struct {
-		active bool
+		Active bool
 	}
 	PreBuild struct {
-		active bool
+		Active bool
 	}
 	PostBuild struct {
-		active bool
+		Active bool
 	}
 	Package struct {
-		active bool
+		Active bool
 	}
 	PackageWatch struct {
-		active bool
+		Active bool
 	}
 	Generate struct {
-		active bool
+		Active bool
 	}
 	AssemblyExplorer struct {
-		active bool
+		Active bool
 	}
 	Check struct {
-		active bool
+		Active bool
 	}
 	Format struct {
-		active bool
+		Active bool
 	}
 	Clean struct {
-		active bool
+		Active bool
 	}
 	Reset struct {
-		active bool
+		Active bool
 	}
 	LockPackages struct {
-		active bool
+		Active bool
 	}
 	Test struct {
-		active bool
+		Active bool
 	}
 	Version struct {
-		active bool
+		Active bool
 	}
 }

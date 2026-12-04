@@ -1,6 +1,9 @@
 package events
 
-import "strings"
+import (
+	"strings"
+	"time"
+)
 
 type Event struct {
 	Width   int
@@ -8,4 +11,5 @@ type Event struct {
 	Data    []byte
 	Type    EventType
 	Builder *strings.Builder
+	Ticker  *time.Ticker
 }

@@ -1,9 +1,9 @@
 package keys
 
-var SpaceBar = 32
-var Escape = 27
-var Tab = 105
-var Backspace = 127
+var SpaceBar = byte(32)
+var Escape = byte(27)
+var Tab = byte(105)
+var Backspace = byte(127)
 var Ins = []byte{27, 91, 50, 126}
 var Home = []byte{27, 91, 72}
 var PagUp = []byte{27, 91, 53, 126}

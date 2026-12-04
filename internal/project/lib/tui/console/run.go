@@ -18,7 +18,6 @@ import (
 func Run(options RunOptions) (err error) {
 	in := options.In
 	out := options.Out
-	delay := options.Delay
 	handler := options.Handler
 	fd := int(in.Fd())
 	var errno syscall.Errno
@@ -73,15 +72,11 @@ func Run(options RunOptions) (err error) {
 		err = fmt.Errorf("syscall to ioctl failed with code %d", errno)
 		return
 	}
-	//_, _ = out.WriteString(UseAlternate)
-	//defer func() { _, _ = out.WriteString(UseOriginal) }()
-	//_, _ = out.WriteString(SavePosition)
-	//_, _ = out.WriteString(Hide)
-	//defer func() { _, _ = out.WriteString(Show) }()
-	_, _ = out.WriteString(MouseReportEnable)
-	defer func() { _, _ = out.WriteString(MouseReportDisable) }()
+	_, _ = out.WriteString(Hide)
+	defer func() { _, _ = out.WriteString(Show) }()
 	var builderInput strings.Builder
 	var builderNormalized strings.Builder
+	var previousHeight int
 	var renderFunction Render = func(event events.Event) {
 		var followsCarriageReturn bool
 		var content = builderInput.String()
@@ -101,17 +96,18 @@ func Run(options RunOptions) (err error) {
 		if delta > 0 {
 			lines = lines[delta:]
 		}
-		if event.Type != events.EventTypeStart && height > 0 {
-			_, _ = out.WriteString(string(CarriageReturn))
-			_, _ = out.WriteString(MoveUp(height - 1))
-			_, _ = out.WriteString(ClearUntilEnd)
+		_, _ = out.WriteString(string(CarriageReturn))
+		if event.Type != events.EventTypeStart && previousHeight > 0 {
+			_, _ = out.WriteString(MoveUp(previousHeight - 1))
 		}
+		_, _ = out.WriteString(ClearUntilEnd)
 		_, _ = out.WriteString(strings.Join(lines, "\r\n"))
+		previousHeight = height
 	}
 	var stop bool
 	var mut sync.Mutex
 	data := make(chan []byte)
-	ticker := time.NewTicker(delay)
+	ticker := time.NewTicker(1 * time.Minute)
 	ticker.Stop()
 	go func() {
 		for {
@@ -130,13 +126,14 @@ func Run(options RunOptions) (err error) {
 	var prefixCtrl = []byte(Ctrl)
 	var prefixShift = []byte(Shift)
 	var next Next = func() (event events.Event, render func(event events.Event)) {
+		defer ticker.Stop()
 		render = renderFunction
 		event.Builder = &builderInput
+		event.Ticker = ticker
 		if !started {
 			started = true
 			event.Type = events.EventTypeStart
 			event.Width, event.Height, _ = term.GetSize(out.Fd())
-			//ticker.Reset(delay)render(event)
 			return
 		}
 		var inspector int

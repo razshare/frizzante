@@ -1,8 +1,7 @@
 package console
 
-//const SavePosition = "\033[s"
-//const RestorePosition = "\033[u"
-
+const Bleach = "\033[0m"
+const Bold = "\033[1m"
 const SavePosition = "\0337"
 const RestorePosition = "\0338"
 const MoveToStart = "\033[H"
