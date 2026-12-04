@@ -24,7 +24,15 @@ var err = console.Run(console.RunOptions{
 })
 
 func handler(next console.Next) {
-	for event, render := next(); !events.IsCtrlC(event); event, render = next() {
+	for event := next(); !events.IsCtrlC(event); event = next() {
+		//app := event.Builder
+		//app.WriteString(console.Color(theme))
+		//app.WriteString(console.Box(logo))
+		//app.WriteString(console.Bleach)
+		//event.Render()
+
+		//=================================================
+
 		app := event.Builder
 		app.WriteString(console.Color(theme))
 		app.WriteString(console.Box(logo))
@@ -69,7 +77,7 @@ func handler(next console.Next) {
 		app.WriteString(console.Color(light))
 		app.WriteString("•")
 		app.WriteString(console.Bleach)
-		render(event)
+		event.Render()
 		//event.Ticker.Reset(100 * time.Millisecond)
 	}
 	_, _ = out.WriteString("\r\n")

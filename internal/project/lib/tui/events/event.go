@@ -12,4 +12,5 @@ type Event struct {
 	Type    EventType
 	Builder *strings.Builder
 	Ticker  *time.Ticker
+	Render  func()
 }

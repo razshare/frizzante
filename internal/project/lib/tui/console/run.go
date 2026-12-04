@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"regexp"
 	"strings"
 	"sync"
 	"syscall"
@@ -77,11 +78,13 @@ func Run(options RunOptions) (err error) {
 	var builderInput strings.Builder
 	var builderNormalized strings.Builder
 	var previousHeight int
-	var renderFunction Render = func(event events.Event) {
+	var ansiRegex = regexp.MustCompile(`\x1b\[[0-?]*[ -/]*[@-~]`)
+	var renderFunction Render = func(event *events.Event) {
 		var followsCarriageReturn bool
 		var content = builderInput.String()
 		defer builderInput.Reset()
 		defer builderNormalized.Reset()
+		defer builderInput.Reset()
 		for _, character := range content {
 			if character == LineFeed && !followsCarriageReturn {
 				builderNormalized.WriteRune(CarriageReturn)
@@ -93,7 +96,9 @@ func Run(options RunOptions) (err error) {
 		lines := strings.Split(frame, "\r\n")
 		height := len(lines)
 		delta := height - event.Height
+		var prefix []string
 		if delta > 0 {
+			prefix = lines[:delta]
 			lines = lines[delta:]
 		}
 		_, _ = out.WriteString(string(CarriageReturn))
@@ -101,6 +106,11 @@ func Run(options RunOptions) (err error) {
 			_, _ = out.WriteString(MoveUp(previousHeight - 1))
 		}
 		_, _ = out.WriteString(ClearUntilEnd)
+		for _, line := range prefix {
+			if sequences := strings.Join(ansiRegex.FindAllString(line, -1), ""); sequences != "" {
+				_, _ = out.WriteString(sequences)
+			}
+		}
 		_, _ = out.WriteString(strings.Join(lines, "\r\n"))
 		previousHeight = height
 	}
@@ -125,16 +135,17 @@ func Run(options RunOptions) (err error) {
 	var started bool
 	var prefixCtrl = []byte(Ctrl)
 	var prefixShift = []byte(Shift)
-	var next Next = func() (event events.Event, render func(event events.Event)) {
+	var event events.Event
+	event.Render = func() { renderFunction(&event) }
+	event.Builder = &builderInput
+	event.Ticker = ticker
+	var next Next = func() events.Event {
 		defer ticker.Stop()
-		render = renderFunction
-		event.Builder = &builderInput
-		event.Ticker = ticker
 		if !started {
 			started = true
 			event.Type = events.EventTypeStart
 			event.Width, event.Height, _ = term.GetSize(out.Fd())
-			return
+			return event
 		}
 		var inspector int
 		var usingModifierCtrl bool
@@ -175,7 +186,7 @@ func Run(options RunOptions) (err error) {
 				event.Type = events.EventTypeText
 			}
 		}
-		return
+		return event
 	}
 	handler(next)
 	mut.Lock()
