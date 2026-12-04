@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"log"
 	"os"
+	"time"
 
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/colors"
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/console"
@@ -25,14 +26,6 @@ var err = console.Run(console.RunOptions{
 
 func handler(next console.Next) {
 	for event := next(); !events.IsCtrlC(event); event = next() {
-		//app := event.Builder
-		//app.WriteString(console.Color(theme))
-		//app.WriteString(console.Box(logo))
-		//app.WriteString(console.Bleach)
-		//event.Render()
-
-		//=================================================
-
 		app := event.Builder
 		app.WriteString(console.Color(theme))
 		app.WriteString(console.Box(logo))
@@ -78,7 +71,7 @@ func handler(next console.Next) {
 		app.WriteString("•")
 		app.WriteString(console.Bleach)
 		event.Render()
-		//event.Ticker.Reset(100 * time.Millisecond)
+		event.Ticker.Reset(100 * time.Millisecond)
 	}
 	_, _ = out.WriteString("\r\n")
 }

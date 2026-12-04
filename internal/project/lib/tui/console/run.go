@@ -141,6 +141,7 @@ func Run(options RunOptions) (err error) {
 	event.Ticker = ticker
 	var next Next = func() events.Event {
 		defer ticker.Stop()
+		defer clear(event.Data)
 		if !started {
 			started = true
 			event.Type = events.EventTypeStart
