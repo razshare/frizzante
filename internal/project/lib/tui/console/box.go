@@ -28,6 +28,6 @@ func Box(value string) string {
 	builder.WriteString(body)
 	builder.WriteString("╚")
 	builder.WriteString(strings.Repeat("═", width+2))
-	builder.WriteString("╝\n")
+	builder.WriteString("╝")
 	return builder.String()
 }

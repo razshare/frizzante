@@ -1,0 +1,31 @@
+package hestory
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/razshare/frizzante/v2/internal/project/lib/tui/console"
+)
+
+func New(options Options) string {
+	var builder strings.Builder
+	builder.WriteString(console.Color(options.Theme.Info))
+	builder.WriteString(console.Bold)
+	builder.WriteString(fmt.Sprintf("┏⏱ %s\n", options.Id))
+	builder.WriteString(console.Bleach)
+	builder.WriteString(console.Color(options.Theme.Info))
+	for _, item := range options.Items {
+		if trimmed := strings.TrimSpace(console.Printable(item.Value)); trimmed == "" {
+			continue
+		}
+		builder.WriteString(fmt.Sprintf(
+			"┊ %d:%d:%d ➜ %s\n",
+			item.CreatedAt.Hour(),
+			item.CreatedAt.Minute(),
+			item.CreatedAt.Second(),
+			item.Value,
+		))
+	}
+	builder.WriteString(console.Bleach)
+	return builder.String()
+}

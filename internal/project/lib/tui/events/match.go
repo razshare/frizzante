@@ -1,6 +1,6 @@
 package events
 
-func IsKey(event Event, key ...byte) bool {
+func Match(event Event, key ...byte) bool {
 	index := 0
 	keysLength := len(key)
 	dataLength := len(event.Data)

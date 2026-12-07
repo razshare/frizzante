@@ -5,5 +5,4 @@ type Item struct {
 	Value       string
 	Highlighted bool
 	Active      bool
-	OnActive    func()
 }

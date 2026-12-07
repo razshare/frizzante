@@ -61,6 +61,8 @@ __debug*
 # Frizzante
 /frizzante
 /frizzante-*
+/sandbox
+/sandbox-*
 /main
 /.gen
 /.tmp

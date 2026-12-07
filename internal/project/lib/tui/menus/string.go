@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"math"
 	"strings"
-	"time"
 
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/console"
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/events"
@@ -12,62 +11,63 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/stores"
 )
 
-func New(options Options) string {
+func String(options Options) string {
 	if options.Height <= 0 {
 		options.Height = 5
 	}
-	if options.Activate == nil {
-		options.Activate = func(event events.Event) bool {
-			return events.IsSpaceBar(event)
+	if options.OnActivate == nil {
+		options.OnActivate = func(item Item) {
+			// Noop.
+		}
+	}
+	if options.OnDeactivate == nil {
+		options.OnDeactivate = func() {
+			// Noop.
 		}
 	}
 	if options.OnTitleRender == nil {
 		options.OnTitleRender = func(title string) string {
 			return fmt.Sprintf(
-				"%s%s⮻ %s %s",
-				console.Bold, console.Color(options.Light), options.Id, console.Bleach,
+				"%s%s⩩ %s %s",
+				console.Bold, console.Color(options.Theme.Secondary), options.Id, console.Bleach,
 			)
 		}
 	}
 	if options.OnItemRender == nil {
 		options.OnItemRender = func(item Item) (value string) {
 			if item.Highlighted {
-				//return fmt.Sprintf(
-				//	"%s│%s %s▣ %s%s",
-				//	console.Color(options.Light), console.Bleach,
-				//	console.Color(options.Theme), item.Value, console.Bleach,
-				//)
 				return fmt.Sprintf(
 					"%s│%s %s» %s%s",
-					console.Color(options.Light), console.Bleach,
-					console.Color(options.Theme), item.Value, console.Bleach,
+					console.Color(options.Theme.Secondary), console.Bleach,
+					console.Color(options.Theme.Primary), item.Value, console.Bleach,
 				)
 			}
-			//return fmt.Sprintf(
-			//	"%s│%s □ %s",
-			//	console.Color(options.Light), console.Bleach, item.Value,
-			//)
 			return fmt.Sprintf(
-				"%s│%s   %s",
-				console.Color(options.Light), console.Bleach, item.Value,
+				"%s│%s   %s%s%s",
+				console.Color(options.Theme.Secondary), console.Bleach,
+				console.Color(options.Theme.UserInput), item.Value, console.Bleach,
 			)
 		}
 	}
 	size := int(math.Min(float64(len(options.Items)), float64(options.Height+1)))
 	highlighted := stores.Get[int](options.Id, "highlighted")
 	switch true {
-	case options.Activate(options.Event):
+	case events.Match(options.Event, keys.Enter):
 		for index, item := range options.Items {
 			if item.Highlighted = index == *highlighted; !item.Highlighted {
 				continue
 			}
-			item.OnActive()
-			options.Event.Ticker.Reset(time.Nanosecond)
+			options.OnActivate(item)
+			options.Event.Ticker.Reset(1)
+			break
 		}
-	case events.IsKey(options.Event, keys.ArrowDown...):
+	case events.Match(options.Event, keys.Escape):
+		options.OnDeactivate()
+		options.Event.Ticker.Reset(1)
+	case events.Match(options.Event, keys.ArrowDown...):
 		*highlighted++
 		*highlighted %= size
-	case events.IsKey(options.Event, keys.ArrowUp...):
+	case events.Match(options.Event, keys.ArrowUp...):
 		if *highlighted <= 0 {
 			*highlighted = size - 1
 		} else {

@@ -1,7 +1,6 @@
 package console
 
 import (
-	"bytes"
 	"errors"
 	"fmt"
 	"regexp"
@@ -75,24 +74,20 @@ func Run(options RunOptions) (err error) {
 	}
 	_, _ = out.WriteString(Hide)
 	defer func() { _, _ = out.WriteString(Show) }()
-	var builderInput strings.Builder
-	var builderNormalized strings.Builder
+	var normalized strings.Builder
 	var previousHeight int
 	var ansiRegex = regexp.MustCompile(`\x1b\[[0-?]*[ -/]*[@-~]`)
-	var renderFunction Render = func(event *events.Event) {
+	var render Render = func(event *events.Event, content string) {
 		var followsCarriageReturn bool
-		var content = builderInput.String()
-		defer builderInput.Reset()
-		defer builderNormalized.Reset()
-		defer builderInput.Reset()
+		defer normalized.Reset()
 		for _, character := range content {
 			if character == LineFeed && !followsCarriageReturn {
-				builderNormalized.WriteRune(CarriageReturn)
+				normalized.WriteRune(CarriageReturn)
 			}
-			builderNormalized.WriteRune(character)
+			normalized.WriteRune(character)
 			followsCarriageReturn = character == CarriageReturn
 		}
-		frame := strings.TrimSpace(builderNormalized.String())
+		frame := strings.TrimSpace(normalized.String())
 		lines := strings.Split(frame, "\r\n")
 		height := len(lines)
 		delta := height - event.Height
@@ -133,61 +128,26 @@ func Run(options RunOptions) (err error) {
 		}
 	}()
 	var started bool
-	var prefixCtrl = []byte(Ctrl)
-	var prefixShift = []byte(Shift)
 	var event events.Event
-	event.Render = func() { renderFunction(&event) }
-	event.Builder = &builderInput
 	event.Ticker = ticker
-	var next Next = func() events.Event {
-		defer ticker.Stop()
-		defer clear(event.Data)
+	var next Next = func() (events.Event, Render) {
+		clear(event.Data)
 		if !started {
 			started = true
 			event.Type = events.EventTypeStart
 			event.Width, event.Height, _ = term.GetSize(out.Fd())
-			return event
+			return event, render
 		}
-		var inspector int
-		var usingModifierCtrl bool
-		var usingModifierShift bool
 		select {
 		case <-ticker.C:
 			event.Type = events.EventTypeTick
 			event.Width, event.Height, _ = term.GetSize(out.Fd())
+			ticker.Stop()
 		case event.Data = <-data:
+			event.Type = events.EventTypeData
 			event.Width, event.Height, _ = term.GetSize(out.Fd())
-			if usingModifierCtrl = bytes.HasPrefix(event.Data, prefixCtrl); usingModifierCtrl {
-				event.Data[2] = event.Data[5]
-				for index := 3; index < len(event.Data); index++ {
-					event.Data[index] = 0
-				}
-			}
-			usingModifierShift = bytes.HasPrefix(event.Data, prefixShift)
-			for _, item := range event.Data {
-				inspector += int(item)
-			}
-			if event.Data[0] == 13 && inspector == 13 {
-				event.Data[0] = LineFeed
-				event.Data = append([]byte{CarriageReturn}, event.Data[:9]...)
-			} else {
-				if !usingModifierCtrl && event.Data[0] >= 1 && event.Data[0] <= 26 {
-					usingModifierCtrl = true
-					event.Data[0] = event.Data[0] + 'a' - 1
-				}
-				if !usingModifierShift {
-					usingModifierShift = event.Data[0] >= 'A' && event.Data[0] <= 'Z'
-				}
-			}
-			if usingModifierCtrl {
-				event.Type = events.EventTypeModifierCtrl
-			} else if usingModifierShift {
-				event.Type = events.EventTypeModifierShift
-			} else {
-				event.Type = events.EventTypeText
-			}
 		}
-		return event
+		return event, render
 	}
 	handler(next)
 	mut.Lock()

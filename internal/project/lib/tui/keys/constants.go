@@ -1,29 +1,13 @@
 package keys
 
-var SpaceBar = byte(32)
-var Escape = byte(27)
-var Tab = byte(105)
 var Backspace = byte(127)
-var Ins = []byte{27, 91, 50, 126}
-var Home = []byte{27, 91, 72}
-var PagUp = []byte{27, 91, 53, 126}
-var Del = []byte{27, 91, 51, 126}
-var End = []byte{27, 91, 70}
-var PagDown = []byte{27, 91, 54, 126}
+var CtrlBackspace = byte(8)
+var CtrlC = byte(3)
+var Enter = byte(13)
+var Escape = byte(27)
 var ArrowUp = []byte{27, 91, 65}
 var ArrowDown = []byte{27, 91, 66}
 var ArrowLeft = []byte{27, 91, 68}
+var CtrlArrowLeft = []byte{27, 91, 49, 59, 53, 68}
 var ArrowRight = []byte{27, 91, 67}
-var Enter = []byte{13, 10}
-var F1 = []byte{27, 79, 80}
-var F2 = []byte{27, 79, 81}
-var F3 = []byte{27, 79, 82}
-var F4 = []byte{27, 79, 83}
-var F5 = []byte{27, 91, 49, 53, 126}
-var F6 = []byte{27, 91, 49, 55, 126}
-var F7 = []byte{27, 91, 49, 56, 126}
-var F8 = []byte{27, 91, 49, 57, 126}
-var F9 = []byte{27, 91, 50, 48, 126}
-var F10 = []byte{27, 91, 50, 49, 126}
-var F11 = []byte{27, 91, 50, 51, 126}
-var F12 = []byte{27, 91, 50, 52, 126}
+var CtrlArrowRight = []byte{27, 91, 49, 59, 53, 67}
