@@ -10,7 +10,7 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/stores"
 )
 
-func String(options Options) string {
+func New(options Options) string {
 	if options.OnActivate == nil {
 		options.OnActivate = func(value string) {
 			// Noop.

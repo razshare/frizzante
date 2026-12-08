@@ -6,13 +6,15 @@ import (
 )
 
 type Options struct {
-	Id            string
-	Items         []Item
-	Theme         themes.Theme
-	Event         events.Event
-	OnTitleRender func(id string) string
-	OnItemRender  func(item Item) string
-	OnActivate    func(item Item)
-	OnDeactivate  func()
-	Height        int
+	Id                 string
+	Items              []Item
+	Theme              themes.Theme
+	Event              events.Event
+	OnTitleRender      func(id string) string
+	OnTopHintRender    func() string
+	OnBottomHintRender func() string
+	OnItemRender       func(item Item) string
+	OnActivate         func(item Item)
+	OnDeactivate       func()
+	Height             int
 }

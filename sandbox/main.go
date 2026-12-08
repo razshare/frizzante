@@ -6,7 +6,6 @@ import (
 	"log"
 	"os"
 	"strings"
-	"time"
 
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/colors"
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/console"
@@ -14,7 +13,7 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/hestory"
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/keys"
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/themes"
-	"github.com/razshare/frizzante/v2/sandbox/program"
+	"github.com/razshare/frizzante/v2/sandbox/app"
 )
 
 //go:embed logo.txt
@@ -58,34 +57,27 @@ func writeLogo(_ events.Event) {
 	builder.WriteString("\n")
 }
 
-func trace(value string) {
-	program.State.History = append(program.State.History, hestory.Item{
-		CreatedAt: time.Now(),
-		Value:     value,
-	})
-}
-
 func writeTrace(_ events.Event) {
-	if length := len(program.State.History); length > 0 {
+	if length := len(app.State.History); length > 0 {
 		builder.WriteString(hestory.New(hestory.Options{
 			Id:    "trace",
 			Theme: theme,
-			Items: program.State.History,
+			Items: app.State.History,
 		}))
 	}
 }
 
 func writeBody(event events.Event) {
 	switch true {
-	case program.State.CreateProject.Active:
-		builder.WriteString(program.CreateProject(event, theme))
+	case app.State.CreateProject.Active:
+		builder.WriteString(app.CreateProject(event, theme))
 		builder.WriteString(fmt.Sprintf(
 			"%s│ %sbackspace delete • enter submit%s\n",
 			console.Color(theme.Secondary),
 			console.Color(theme.Hint), console.Bleach,
 		))
 	default:
-		builder.WriteString(program.MainMenu(event, theme))
+		builder.WriteString(app.MainMenu(event, theme))
 		builder.WriteString(fmt.Sprintf(
 			"%s│ %s↑ up • ↓ down • enter submit • esc back%s\n",
 			console.Color(theme.Secondary),
