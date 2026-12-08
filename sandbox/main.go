@@ -31,7 +31,6 @@ var theme = themes.Theme{
 	Warning:   colors.HexToRgba("#ff9900"),
 	Danger:    colors.HexToRgba("#ff3300"),
 }
-var header strings.Builder
 var builder strings.Builder
 
 func handler(next console.Next) {
