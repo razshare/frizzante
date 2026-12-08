@@ -1,10 +1,14 @@
 package views
 
 type View[T any] struct {
-	Items   []T
-	Visible []T
-	Current int
-	Height  int
-	Start   int
-	End     int
+	Height                int
+	InvisiblePrefixHeight int
+	InvisibleSuffixHeight int
+	CurrentPosition       int
+	StartPosition         int
+	EndPosition           int
+	AllItems              []T
+	VisibleItems          []T
+	InvisiblePrefix       []T
+	InvisibleSuffix       []T
 }

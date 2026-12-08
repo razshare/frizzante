@@ -3,7 +3,6 @@ package console
 import (
 	"errors"
 	"fmt"
-	"regexp"
 	"strings"
 	"sync"
 	"syscall"
@@ -72,42 +71,54 @@ func Run(options RunOptions) (err error) {
 		err = fmt.Errorf("syscall to ioctl failed with code %d", errno)
 		return
 	}
-	_, _ = out.WriteString(Hide)
-	defer func() { _, _ = out.WriteString(Show) }()
-	var normalized strings.Builder
-	var previousHeight int
-	var ansiRegex = regexp.MustCompile(`\x1b\[[0-?]*[ -/]*[@-~]`)
+	//_, _ = out.WriteString(Hide)
+	//defer func() { _, _ = out.WriteString(Show) }()
+	//var previousHeight int
+	//var ansiRegex = regexp.MustCompile(`\x1b\[[0-?]*[ -/]*[@-~]`)
+	//_ = previousHeight
+	//_ = ansiRegex
+	var previousVisible []string
+	var previousInvisible []string
 	var render Render = func(event *events.Event, content string) {
+		var lines []string
 		var followsCarriageReturn bool
-		defer normalized.Reset()
+		var builder strings.Builder
+		var currentVisible []string
+		var currentInvisible []string
+		var frame string
+		defer func() {
+			previousVisible = currentVisible
+			previousInvisible = currentInvisible
+		}()
 		for _, character := range content {
-			if character == LineFeed && !followsCarriageReturn {
-				normalized.WriteRune(CarriageReturn)
+			if character == LineFeed {
+				if !followsCarriageReturn {
+					builder.WriteRune(CarriageReturn)
+				}
+				builder.WriteRune(character)
+				line := builder.String()
+				lineLength := len(line)
+				lines = append(lines, line[:lineLength-2])
+				builder.Reset()
+				continue
 			}
-			normalized.WriteRune(character)
+			builder.WriteRune(character)
 			followsCarriageReturn = character == CarriageReturn
 		}
-		frame := strings.TrimSpace(normalized.String())
-		lines := strings.Split(frame, "\r\n")
-		height := len(lines)
-		delta := height - event.Height
-		var prefix []string
-		if delta > 0 {
-			prefix = lines[:delta]
-			lines = lines[delta:]
+		currentVisibleLength := min(event.Height, len(lines)-len(previousInvisible))
+		currentVisibleOffset := len(lines) - currentVisibleLength
+		currentVisible = lines[currentVisibleOffset:]
+		currentInvisible = lines[:currentVisibleOffset]
+		out.WriteString(string(CarriageReturn))
+		if event.Type != events.EventTypeStart {
+			out.WriteString(MoveUp(len(previousVisible) - 1))
+			out.WriteString(ClearUntilEnd)
+			offset := len(lines) - len(currentVisible)
+			frame = strings.Join(lines[offset:], "\r\n")
+		} else {
+			frame = strings.Join(lines, "\r\n")
 		}
-		_, _ = out.WriteString(string(CarriageReturn))
-		if event.Type != events.EventTypeStart && previousHeight > 0 {
-			_, _ = out.WriteString(MoveUp(previousHeight - 1))
-		}
-		_, _ = out.WriteString(ClearUntilEnd)
-		for _, line := range prefix {
-			if sequences := strings.Join(ansiRegex.FindAllString(line, -1), ""); sequences != "" {
-				_, _ = out.WriteString(sequences)
-			}
-		}
-		_, _ = out.WriteString(strings.Join(lines, "\r\n"))
-		previousHeight = height
+		out.WriteString(frame)
 	}
 	var stop bool
 	var mut sync.Mutex

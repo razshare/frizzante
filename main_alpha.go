@@ -69,6 +69,7 @@ var err = console.Run(console.RunOptions{
 	In:  in,
 	Out: out,
 	Handler: func(next console.Next) {
+		flag.Parse()
 		defer func() { _, _ = out.WriteString("\r\n") }()
 		for event, render := next(); !events.Match(event, keys.CtrlC); event, render = next() {
 			paint(event, render)
@@ -118,7 +119,6 @@ func paint(event events.Event, render console.Render) {
 }
 
 func main() {
-	flag.Parse()
 	if err != nil {
 		log.Fatal(err)
 	}

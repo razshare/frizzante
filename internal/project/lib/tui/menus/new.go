@@ -94,26 +94,23 @@ func New(options Options) string {
 			*current--
 		}
 	}
-	view := views.Center(views.CenterOptions[Item]{
-		Id: options.Id,
-		View: views.View[Item]{
-			Height:  options.Height,
-			Items:   options.Items,
-			Current: *current,
-		},
+	view := views.Align(views.AlignOptions[Item]{
+		Height:  options.Height,
+		Items:   options.Items,
+		Current: *current,
 	})
 	var builder strings.Builder
 	builder.WriteString(options.OnTitleRender(options.Id))
 	builder.WriteString("\n")
-	if view.Start > 0 {
+	if view.StartPosition > 0 {
 		builder.WriteString(options.OnTopHintRender())
 	}
-	for index, item := range view.Visible {
-		item.Current = view.Start+index == view.Current
+	for index, item := range view.VisibleItems {
+		item.Current = view.StartPosition+index == view.CurrentPosition
 		builder.WriteString(options.OnItemRender(item))
 		builder.WriteString("\n")
 	}
-	if view.End < length {
+	if view.EndPosition < length {
 		builder.WriteString(options.OnBottomHintRender())
 	}
 	return builder.String()

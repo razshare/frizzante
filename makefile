@@ -16,3 +16,6 @@ clean:
 install: clean
 	./scripts/install.sh
 	make setup
+
+alpha:
+	go run -tags=alpha .
