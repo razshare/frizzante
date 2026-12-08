@@ -7,24 +7,23 @@ func Align[T any](options AlignOptions[T]) View[T] {
 	height := options.Height
 	items := options.Items
 	if current < height {
-		end = height
+		end = min(height, len(items))
 	} else {
 		end = current + 1
 	}
-	start = end - height
+	if start = end - height; start < 0 {
+		start = 0
+	}
 	visibleItems := items[start:end]
 	invisiblePrefix := items[:start]
 	invisibleSuffix := items[end:]
 	return View[T]{
-		AllItems:              items,
-		VisibleItems:          visibleItems,
-		InvisiblePrefix:       invisiblePrefix,
-		InvisibleSuffix:       invisibleSuffix,
-		Height:                len(visibleItems),
-		InvisiblePrefixHeight: len(invisiblePrefix),
-		InvisibleSuffixHeight: len(invisibleSuffix),
-		CurrentPosition:       current,
-		StartPosition:         start,
-		EndPosition:           end,
+		ItemsAll:        items,
+		ItemsVisible:    visibleItems,
+		ItemsPrefix:     invisiblePrefix,
+		ItemsSuffix:     invisibleSuffix,
+		PositionCurrent: current,
+		PositionStart:   start,
+		PositionEnd:     end,
 	}
 }

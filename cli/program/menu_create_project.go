@@ -13,9 +13,10 @@ func MenuCreateProject(options MenuOptions) string {
 	event := options.Event
 	theme := options.Theme
 	return inputs.New(inputs.Options{
-		Id:    "give the project a name",
-		Event: event,
-		Theme: theme,
+		Id:     "give the project a name",
+		Event:  event,
+		Theme:  theme,
+		Ticker: options.Ticker,
 		OnActivate: func(value string) {
 			State.CreateProject.Active = false
 			State.CreateProject.ProjectName = value

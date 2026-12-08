@@ -19,12 +19,15 @@ func New(options Options) string {
 			continue
 		}
 		builder.WriteString(fmt.Sprintf(
-			"┊ %d:%d:%d ➜ %s\n",
+			"%s┊ %d:%d:%d ➜ %s%s\n",
+			console.Color(options.Theme.Info),
 			item.CreatedAt.Hour(),
 			item.CreatedAt.Minute(),
 			item.CreatedAt.Second(),
+			console.Bleach,
 			item.Value,
 		))
+		builder.WriteString(console.Bleach)
 	}
 	builder.WriteString(console.Bleach)
 	return builder.String()

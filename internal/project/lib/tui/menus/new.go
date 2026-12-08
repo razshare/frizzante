@@ -78,12 +78,12 @@ func New(options Options) string {
 				continue
 			}
 			options.OnActivate(item)
-			options.Event.Ticker.Reset(1)
+			options.Ticker.Reset(1)
 			break
 		}
 	case events.Match(options.Event, keys.Escape):
 		options.OnDeactivate()
-		options.Event.Ticker.Reset(1)
+		options.Ticker.Reset(1)
 	case events.Match(options.Event, keys.ArrowDown...):
 		*current++
 		*current %= length
@@ -102,15 +102,15 @@ func New(options Options) string {
 	var builder strings.Builder
 	builder.WriteString(options.OnTitleRender(options.Id))
 	builder.WriteString("\n")
-	if view.StartPosition > 0 {
+	if view.PositionStart > 0 {
 		builder.WriteString(options.OnTopHintRender())
 	}
-	for index, item := range view.VisibleItems {
-		item.Current = view.StartPosition+index == view.CurrentPosition
+	for index, item := range view.ItemsVisible {
+		item.Current = view.PositionStart+index == view.PositionCurrent
 		builder.WriteString(options.OnItemRender(item))
 		builder.WriteString("\n")
 	}
-	if view.EndPosition < length {
+	if view.PositionEnd < length {
 		builder.WriteString(options.OnBottomHintRender())
 	}
 	return builder.String()

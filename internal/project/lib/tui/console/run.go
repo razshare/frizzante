@@ -3,6 +3,7 @@ package console
 import (
 	"errors"
 	"fmt"
+	"regexp"
 	"strings"
 	"sync"
 	"syscall"
@@ -10,6 +11,7 @@ import (
 	"unsafe"
 
 	"github.com/charmbracelet/x/term"
+	"github.com/razshare/frizzante/v2/internal/project/lib/tui/escapes"
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/events"
 )
 
@@ -71,54 +73,87 @@ func Run(options RunOptions) (err error) {
 		err = fmt.Errorf("syscall to ioctl failed with code %d", errno)
 		return
 	}
-	//_, _ = out.WriteString(Hide)
-	//defer func() { _, _ = out.WriteString(Show) }()
-	//var previousHeight int
-	//var ansiRegex = regexp.MustCompile(`\x1b\[[0-?]*[ -/]*[@-~]`)
-	//_ = previousHeight
-	//_ = ansiRegex
-	var previousVisible []string
-	var previousInvisible []string
+	const MoveToTopLeft = "\033[H"
+	const UseAlternate = "\x1b[?1049h"
+	const UseOriginal = "\x1b[?1049l"
+	const ClearUntilEnd = "\033[0J"
+	const HideCursor = "\033[?25l"
+	const ShowCursor = "\033[?25h"
+	//const MouseReportEnable = "\033[?1000h\033[?1006h"
+	//const MouseReportDisable = "\033[?1000l\033[?1006l"
+	const MoveToColumnStart = "\x1b[1G"
+	const ClearLine = "\x1b[2K"
+	_, _ = out.WriteString(UseAlternate)
+	_, _ = out.WriteString(MoveToTopLeft)
+	defer func() { _, _ = out.WriteString(UseOriginal) }()
+	//_, _ = out.WriteString(HideCursor)
+	//defer func() { _, _ = out.WriteString(ShowCursor) }()
+	var ansiRegex = regexp.MustCompile(`\x1b\[[0-?]*[ -/]*[@-~]`)
+	var builder strings.Builder
+	var counter int
+	var old []string
+	var height int
+	_ = old
 	var render Render = func(event *events.Event, content string) {
-		var lines []string
-		var followsCarriageReturn bool
-		var builder strings.Builder
-		var currentVisible []string
-		var currentInvisible []string
-		var frame string
+		var current []string
+		var followsCr bool
 		defer func() {
-			previousVisible = currentVisible
-			previousInvisible = currentInvisible
+			old = current
+			height = event.Height
+			builder.Reset()
 		}()
 		for _, character := range content {
-			if character == LineFeed {
-				if !followsCarriageReturn {
-					builder.WriteRune(CarriageReturn)
+			if character == '\n' {
+				if !followsCr {
+					builder.WriteRune('\r')
 				}
 				builder.WriteRune(character)
 				line := builder.String()
 				lineLength := len(line)
-				lines = append(lines, line[:lineLength-2])
+				current = append(current, line[:lineLength-2])
 				builder.Reset()
 				continue
 			}
 			builder.WriteRune(character)
-			followsCarriageReturn = character == CarriageReturn
+			followsCr = character == '\r'
 		}
-		currentVisibleLength := min(event.Height, len(lines)-len(previousInvisible))
-		currentVisibleOffset := len(lines) - currentVisibleLength
-		currentVisible = lines[currentVisibleOffset:]
-		currentInvisible = lines[:currentVisibleOffset]
-		out.WriteString(string(CarriageReturn))
-		if event.Type != events.EventTypeStart {
-			out.WriteString(MoveUp(len(previousVisible) - 1))
-			out.WriteString(ClearUntilEnd)
-			offset := len(lines) - len(currentVisible)
-			frame = strings.Join(lines[offset:], "\r\n")
-		} else {
-			frame = strings.Join(lines, "\r\n")
+		var offset int
+		if offset = len(current) - event.Height; offset < 0 {
+			offset = 0
 		}
-		out.WriteString(frame)
+		_ = offset
+		builder := out
+		builder.WriteString("\r")
+		builder.WriteString(MoveToTopLeft)
+		for index := 0; index < len(current); index++ {
+			if index < offset {
+				value := current[index]
+				if sequences := strings.Join(ansiRegex.FindAllString(value, -1), ""); sequences != "" {
+					builder.WriteString(sequences)
+				}
+				continue
+			}
+			value := current[index]
+			var expected string
+			if index < len(old) {
+				expected = old[index]
+			}
+			if changed := value != expected || height != event.Height || offset > 0; changed {
+				if counter <= 0 {
+					builder.WriteString(ClearLine)
+					builder.WriteString(value)
+				}
+			}
+			if index+1 < len(current) {
+				builder.WriteString(MoveToColumnStart)
+				builder.WriteString(escapes.MoveDown(1))
+			} else {
+				builder.WriteString(MoveToColumnStart)
+				builder.WriteString(escapes.MoveRight(event.Width))
+			}
+		}
+		builder.WriteString(ClearUntilEnd)
+		//_, _ = out.WriteString(builder.String())
 	}
 	var stop bool
 	var mut sync.Mutex
@@ -140,7 +175,6 @@ func Run(options RunOptions) (err error) {
 	}()
 	var started bool
 	var event events.Event
-	event.Ticker = ticker
 	var next Next = func() (events.Event, Render) {
 		clear(event.Data)
 		if !started {
@@ -160,7 +194,7 @@ func Run(options RunOptions) (err error) {
 		}
 		return event, render
 	}
-	handler(next)
+	handler(next, ticker)
 	mut.Lock()
 	stop = true
 	mut.Unlock()

@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/razshare/frizzante/v2/cli/extensions"
 	"github.com/razshare/frizzante/v2/cli/program"
@@ -68,16 +69,16 @@ var builder strings.Builder
 var err = console.Run(console.RunOptions{
 	In:  in,
 	Out: out,
-	Handler: func(next console.Next) {
+	Handler: func(next console.Next, ticker *time.Ticker) {
 		flag.Parse()
 		defer func() { _, _ = out.WriteString("\r\n") }()
 		for event, render := next(); !events.Match(event, keys.CtrlC); event, render = next() {
-			paint(event, render)
+			paint(event, render, ticker)
 		}
 	},
 })
 
-func paint(event events.Event, render console.Render) {
+func paint(event events.Event, render console.Render, ticker *time.Ticker) {
 	builder.Reset()
 	builder.WriteString(console.Color(theme.Primary))
 	builder.WriteString(console.Box(logo))
@@ -91,10 +92,11 @@ func paint(event events.Event, render console.Render) {
 		}))
 	}
 	options := program.MenuOptions{
-		Args:  args,
-		Theme: theme,
-		Event: event,
-		Efs:   efs,
+		Args:   args,
+		Theme:  theme,
+		Event:  event,
+		Efs:    efs,
+		Ticker: ticker,
 	}
 	switch true {
 	case program.State.CreateProject.Active:
