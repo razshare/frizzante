@@ -8,6 +8,8 @@ type Theme struct {
 	UserInput    color.RGBA
 	Hint         color.RGBA
 	Tip          color.RGBA
+	TipLight     color.RGBA
+	TipDark      color.RGBA
 	Info         color.RGBA
 	InfoLight    color.RGBA
 	InfoDark     color.RGBA

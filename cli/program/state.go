@@ -12,66 +12,10 @@ var State struct {
 	Mutex           sync.Mutex
 	QueuedEvent     *events.Event
 	PendingMessages map[string]string
-	CreateProject   struct {
-		Active      bool
-		ProjectName string
-		Handler     func()
-	}
-	Dev struct {
+	MenuInput       struct {
+		Quit   bool
 		Active bool
-	}
-	Configure struct {
-		Active bool
-	}
-	Install struct {
-		Active bool
-	}
-	Update struct {
-		Active bool
-	}
-	Migrate struct {
-		Active bool
-	}
-	Build struct {
-		Active bool
-	}
-	PreBuild struct {
-		Active bool
-	}
-	PostBuild struct {
-		Active bool
-	}
-	Package struct {
-		Active bool
-	}
-	PackageWatch struct {
-		Active bool
-	}
-	Generate struct {
-		Active bool
-	}
-	AssemblyExplorer struct {
-		Active bool
-	}
-	Check struct {
-		Active bool
-	}
-	Format struct {
-		Active bool
-	}
-	Clean struct {
-		Active bool
-	}
-	Reset struct {
-		Active bool
-	}
-	LockPackages struct {
-		Active bool
-	}
-	Test struct {
-		Active bool
-	}
-	Version struct {
-		Active bool
+		Value  chan string
+		Id     string
 	}
 }

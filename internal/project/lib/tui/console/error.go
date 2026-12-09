@@ -17,5 +17,5 @@ func Error(theme themes.Theme, args ...any) string {
 	if trace := stack.Trace(); trace != "" {
 		entries[length] = "\n" + stack.Trace()
 	}
-	return Status(theme.Danger, theme.DangerLight, theme.Danger, "ERROR", strings.Join(entries, ""))
+	return Status(theme.Danger, theme.DangerDark, theme.Danger, "ERROR", strings.Join(entries, ""))
 }

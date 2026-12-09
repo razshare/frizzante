@@ -66,7 +66,9 @@ var theme = themes.Theme{
 	Secondary:    colors.HexToRgba("#FF8700"),
 	UserInput:    colors.HexToRgba("#ccd1c7"),
 	Hint:         colors.HexToRgba("#605b5b"),
-	Tip:          colors.HexToRgba("#990033"),
+	Tip:          colors.HexToRgba("#C20042"),
+	TipLight:     colors.HexToRgba("#FF94B9"),
+	TipDark:      colors.HexToRgba("#47192A"),
 	Info:         colors.HexToRgba("#0099ff"),
 	InfoLight:    colors.HexToRgba("#CFECFF"),
 	InfoDark:     colors.HexToRgba("#202D42"),
@@ -118,22 +120,22 @@ var err = console.Run(console.RunOptions{
 			}
 		}()
 		for event := next(); !events.Match(event, keys.CtrlC); event = next() {
-			paint(event, render)
+			execute(event, render)
 		}
 		_, _ = out.WriteString("\r\n")
 		stop <- struct{}{}
 	},
 })
 
-func paint(event events.Event, render console.Render) {
+func execute(event events.Event, render console.Render) {
 	builder.Reset()
 	builder.WriteString(program.Logo(program.LogoOptions{Value: logo, Theme: theme}))
 	builder.WriteString(program.History(program.HistoryOptions{Theme: theme}))
 	builder.WriteString(program.Spinner(program.SpinnerOptions{Theme: theme}))
 	options := program.MenuOptions{Args: flag.Args(), Flags: flags, Theme: theme, Event: event, Efs: efs}
 	switch true {
-	case program.State.CreateProject.Active:
-		builder.WriteString(program.MenuCreateProject(options))
+	case program.State.MenuInput.Active:
+		builder.WriteString(program.MenuInput(options))
 	default:
 		builder.WriteString(program.MenuMain(options))
 	}

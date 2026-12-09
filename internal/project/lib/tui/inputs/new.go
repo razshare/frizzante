@@ -45,12 +45,14 @@ func New(options Options) string {
 	switch true {
 	case events.Match(options.Event, keys.Enter):
 		options.OnActivate(*value)
+		defer func() { *value = "" }()
 	case events.Match(options.Event, keys.Backspace):
 		if length := len(*value); length > 0 {
 			*value = (*value)[:length-1]
 		}
 	case events.Match(options.Event, keys.Escape):
 		options.OnDeactivate()
+		defer func() { *value = "" }()
 	case events.Match(options.Event, keys.CtrlBackspace):
 		if length := len(*value); length > 0 {
 			var cutoff int

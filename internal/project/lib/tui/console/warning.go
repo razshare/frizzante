@@ -17,5 +17,5 @@ func Warning(theme themes.Theme, args ...any) string {
 	if trace := stack.Trace(); trace != "" {
 		entries[length] = "\n" + stack.Trace()
 	}
-	return Status(theme.Warning, theme.WarningLight, theme.Warning, "WARNING", strings.Join(entries, ""))
+	return Status(theme.Warning, theme.WarningDark, theme.Warning, "WARNING", strings.Join(entries, ""))
 }
