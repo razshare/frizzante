@@ -4,4 +4,4 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/events"
 )
 
-type Next func() (event events.Event, render Render)
+type Next func() (event events.Event)

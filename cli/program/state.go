@@ -1,10 +1,18 @@
 package program
 
-import "github.com/razshare/frizzante/v2/internal/project/lib/tui/hestory"
+import (
+	"sync"
+
+	"github.com/razshare/frizzante/v2/internal/project/lib/tui/events"
+	"github.com/razshare/frizzante/v2/internal/project/lib/tui/history"
+)
 
 var State struct {
-	History       []hestory.Item
-	CreateProject struct {
+	History         []history.Item
+	Mutex           sync.Mutex
+	QueuedEvent     *events.Event
+	PendingMessages map[string]string
+	CreateProject   struct {
 		Active      bool
 		ProjectName string
 		Handler     func()

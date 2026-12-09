@@ -16,7 +16,6 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/colors"
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/console"
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/events"
-	"github.com/razshare/frizzante/v2/internal/project/lib/tui/hestory"
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/keys"
 	"github.com/razshare/frizzante/v2/internal/project/lib/tui/themes"
 	flag "github.com/spf13/pflag"
@@ -41,17 +40,25 @@ var logo string
 var in = os.Stdin
 var out = os.Stdout
 var theme = themes.Theme{
-	Primary:   colors.HexToRgba("#FF5F00"),
-	Secondary: colors.HexToRgba("#FF8700"),
-	UserInput: colors.HexToRgba("#ccd1c7"),
-	Hint:      colors.HexToRgba("#605b5b"),
-	Tip:       colors.HexToRgba("#990033"),
-	Info:      colors.HexToRgba("#0099ff"),
-	Success:   colors.HexToRgba("#009933"),
-	Warning:   colors.HexToRgba("#ff9900"),
-	Danger:    colors.HexToRgba("#ff3300"),
+	Primary:      colors.HexToRgba("#FF5F00"),
+	Secondary:    colors.HexToRgba("#FF8700"),
+	UserInput:    colors.HexToRgba("#ccd1c7"),
+	Hint:         colors.HexToRgba("#605b5b"),
+	Tip:          colors.HexToRgba("#990033"),
+	Info:         colors.HexToRgba("#0099ff"),
+	InfoLight:    colors.HexToRgba("#CFECFF"),
+	InfoDark:     colors.HexToRgba("#202D42"),
+	Success:      colors.HexToRgba("#40A365"),
+	SuccessLight: colors.HexToRgba("#C7FFDC"),
+	SuccessDark:  colors.HexToRgba("#203825"),
+	Warning:      colors.HexToRgba("#ff9900"),
+	WarningLight: colors.HexToRgba("#FFDDA8"),
+	WarningDark:  colors.HexToRgba("#574737"),
+	Danger:       colors.HexToRgba("#F54927"),
+	DangerLight:  colors.HexToRgba("#FFBEB3"),
+	DangerDark:   colors.HexToRgba("#612A1F"),
 }
-var args = program.Args{
+var flags = program.Flags{
 	Go:           flag.StringP("go", "", fmt.Sprintf("go%s", extensions.Find()), "sets the go binary file location"),
 	Air:          flag.StringP("air", "", filepath.Join(".gen", "air", fmt.Sprintf("air%s", extensions.Find())), "sets the air binary file location"),
 	Bun:          flag.StringP("bun", "", filepath.Join(".gen", "bun", fmt.Sprintf("bun%s", extensions.Find())), "sets the bun binary file location"),
@@ -69,54 +76,45 @@ var builder strings.Builder
 var err = console.Run(console.RunOptions{
 	In:  in,
 	Out: out,
-	Handler: func(next console.Next, ticker *time.Ticker) {
+	Handler: func(next console.Next, consumer chan<- events.Event, render console.Render) {
 		flag.Parse()
-		defer func() { _, _ = out.WriteString("\r\n") }()
-		for event, render := next(); !events.Match(event, keys.CtrlC); event, render = next() {
-			paint(event, render, ticker)
+		stop := make(chan struct{}, 1)
+		ticker := time.NewTicker(100 * time.Millisecond)
+		go func() {
+			for {
+				select {
+				case <-ticker.C:
+					program.State.Mutex.Lock()
+					if queued := program.State.QueuedEvent; queued != nil {
+						program.State.QueuedEvent = nil
+						go func() { consumer <- *queued }()
+					}
+					program.State.Mutex.Unlock()
+				case <-stop:
+					return
+				}
+			}
+		}()
+		for event := next(); !events.Match(event, keys.CtrlC); event = next() {
+			paint(event, render)
 		}
+		_, _ = out.WriteString("\r\n")
+		stop <- struct{}{}
 	},
 })
 
-func paint(event events.Event, render console.Render, ticker *time.Ticker) {
+func paint(event events.Event, render console.Render) {
 	builder.Reset()
-	builder.WriteString(console.Color(theme.Primary))
-	builder.WriteString(console.Box(logo))
-	builder.WriteString(console.Bleach)
-	builder.WriteString("\n")
-	if length := len(program.State.History); length > 0 {
-		builder.WriteString(hestory.New(hestory.Options{
-			Id:    "trace",
-			Theme: theme,
-			Items: program.State.History,
-		}))
-	}
-	options := program.MenuOptions{
-		Args:   args,
-		Theme:  theme,
-		Event:  event,
-		Efs:    efs,
-		Ticker: ticker,
-	}
+	builder.WriteString(program.Logo(program.LogoOptions{Value: logo, Theme: theme}))
+	builder.WriteString(program.History(program.HistoryOptions{Theme: theme}))
+	builder.WriteString(program.Spinner(program.SpinnerOptions{Theme: theme}))
+	options := program.MenuOptions{Args: flag.Args(), Flags: flags, Theme: theme, Event: event, Efs: efs}
 	switch true {
 	case program.State.CreateProject.Active:
 		builder.WriteString(program.MenuCreateProject(options))
-		builder.WriteString(fmt.Sprintf(
-			"%s│ %sbackspace delete • enter submit%s\n",
-			console.Color(theme.Secondary),
-			console.Color(theme.Hint), console.Bleach,
-		))
 	default:
 		builder.WriteString(program.MenuMain(options))
-		builder.WriteString(fmt.Sprintf(
-			"%s│ %s↑ up • ↓ down • enter submit • esc back%s\n",
-			console.Color(theme.Secondary),
-			console.Color(theme.Hint), console.Bleach,
-		))
 	}
-	builder.WriteString(console.Color(theme.Secondary))
-	builder.WriteString("•")
-	builder.WriteString(console.Bleach)
 	render(&event, builder.String())
 }
 

@@ -1,4 +1,4 @@
-package hestory
+package history
 
 import "time"
 

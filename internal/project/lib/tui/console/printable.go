@@ -11,5 +11,5 @@ func Printable(value string) string {
 			return -1
 		}
 		return character
-	}, value)
+	}, RegexAnsi.ReplaceAllString(value, ""))
 }

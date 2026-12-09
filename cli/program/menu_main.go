@@ -17,10 +17,9 @@ func MenuMain(options MenuOptions) string {
 	const MainMenuPrebuild = 7
 	const MainMenuClearHistory = 8
 	return menus.New(menus.Options{
-		Id:     "main",
-		Event:  event,
-		Theme:  theme,
-		Ticker: options.Ticker,
+		Id:    "main",
+		Event: event,
+		Theme: theme,
 		Items: []menus.Item{
 			{Id: MainMenuCreateProjectId, Value: "create project"},
 			{Id: MainMenuDevId, Value: "dev"},
@@ -33,6 +32,7 @@ func MenuMain(options MenuOptions) string {
 			{Id: MainMenuClearHistory, Value: "clear history"},
 		},
 		OnActivate: func(item menus.Item) {
+			defer Tick()
 			switch item.Id {
 			case MainMenuCreateProjectId:
 				State.CreateProject.Active = true
@@ -52,11 +52,10 @@ func MenuMain(options MenuOptions) string {
 				State.PreBuild.Active = true
 			case MainMenuClearHistory:
 				clear(State.History)
-				options.Ticker.Reset(1)
 			}
 		},
 		OnDeactivate: func() {
-			// Noop.
+			defer Tick()
 		},
 	})
 }

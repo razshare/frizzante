@@ -1,6 +1,6 @@
 package program
 
-type Args struct {
+type Flags struct {
 	Go           *string
 	Air          *string
 	Bun          *string

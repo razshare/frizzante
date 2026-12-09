@@ -28,8 +28,8 @@ func New(options Options) string {
 	if options.OnTitleRender == nil {
 		options.OnTitleRender = func(title string) string {
 			return fmt.Sprintf(
-				"%s%s⩩ %s %s",
-				console.Bold, console.Color(options.Theme.Secondary), options.Id, console.Bleach,
+				"%s%s┏⩩ %s %s",
+				console.Bold, console.ColorText(options.Theme.Secondary), options.Id, console.Bleach,
 			)
 		}
 	}
@@ -38,14 +38,14 @@ func New(options Options) string {
 			if item.Current {
 				return fmt.Sprintf(
 					"%s│%s %s● %s%s",
-					console.Color(options.Theme.Secondary), console.Bleach,
-					console.Color(options.Theme.Primary), item.Value, console.Bleach,
+					console.ColorText(options.Theme.Secondary), console.Bleach,
+					console.ColorText(options.Theme.Primary), item.Value, console.Bleach,
 				)
 			}
 			return fmt.Sprintf(
 				"%s│%s ○ %s%s%s",
-				console.Color(options.Theme.Secondary), console.Bleach,
-				console.Color(options.Theme.UserInput), item.Value, console.Bleach,
+				console.ColorText(options.Theme.Secondary), console.Bleach,
+				console.ColorText(options.Theme.UserInput), item.Value, console.Bleach,
 			)
 		}
 	}
@@ -53,8 +53,8 @@ func New(options Options) string {
 		options.OnTopHintRender = func() string {
 			return fmt.Sprintf(
 				"%s│ %s↑ more above%s\n",
-				console.Color(options.Theme.Secondary),
-				console.Color(options.Theme.Hint),
+				console.ColorText(options.Theme.Secondary),
+				console.ColorText(options.Theme.Hint),
 				console.Bleach,
 			)
 		}
@@ -63,14 +63,14 @@ func New(options Options) string {
 		options.OnBottomHintRender = func() string {
 			return fmt.Sprintf(
 				"%s│ %s↓ more below%s\n",
-				console.Color(options.Theme.Secondary),
-				console.Color(options.Theme.Hint),
+				console.ColorText(options.Theme.Secondary),
+				console.ColorText(options.Theme.Hint),
 				console.Bleach,
 			)
 		}
 	}
 	length := len(options.Items)
-	current := stores.Get[int](options.Id, "current")
+	current := stores.Get[int]("menu", options.Id, "current")
 	switch true {
 	case events.Match(options.Event, keys.Enter):
 		for index, item := range options.Items {
@@ -78,12 +78,10 @@ func New(options Options) string {
 				continue
 			}
 			options.OnActivate(item)
-			options.Ticker.Reset(1)
 			break
 		}
 	case events.Match(options.Event, keys.Escape):
 		options.OnDeactivate()
-		options.Ticker.Reset(1)
 	case events.Match(options.Event, keys.ArrowDown...):
 		*current++
 		*current %= length
@@ -113,5 +111,10 @@ func New(options Options) string {
 	if view.PositionEnd < length {
 		builder.WriteString(options.OnBottomHintRender())
 	}
+	builder.WriteString(fmt.Sprintf(
+		"%s• %s↑ up • ↓ down • enter submit • esc back%s\n",
+		console.ColorText(options.Theme.Secondary),
+		console.ColorText(options.Theme.Hint), console.Bleach,
+	))
 	return builder.String()
 }

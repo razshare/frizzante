@@ -2,11 +2,12 @@ package console
 
 import (
 	"os"
-	"time"
+
+	"github.com/razshare/frizzante/v2/internal/project/lib/tui/events"
 )
 
 type RunOptions struct {
 	In      *os.File
 	Out     *os.File
-	Handler func(next Next, ticker *time.Ticker)
+	Handler func(next Next, consumer chan<- events.Event, render Render)
 }

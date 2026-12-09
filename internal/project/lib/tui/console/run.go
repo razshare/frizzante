@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 	"syscall"
-	"time"
+	"unicode/utf8"
 	"unsafe"
 
 	"github.com/charmbracelet/x/term"
@@ -88,7 +88,7 @@ func Run(options RunOptions) (err error) {
 	defer func() { _, _ = out.WriteString(UseOriginal) }()
 	//_, _ = out.WriteString(HideCursor)
 	//defer func() { _, _ = out.WriteString(ShowCursor) }()
-	var ansiRegex = regexp.MustCompile(`\x1b\[[0-?]*[ -/]*[@-~]`)
+	var regexAnsi = regexp.MustCompile(`\x1b\[[0-?]*[ -/]*[@-~]`)
 	var builder strings.Builder
 	var counter int
 	var old []string
@@ -122,13 +122,13 @@ func Run(options RunOptions) (err error) {
 			offset = 0
 		}
 		_ = offset
-		builder := out
+		//builder := out
 		builder.WriteString("\r")
 		builder.WriteString(MoveToTopLeft)
 		for index := 0; index < len(current); index++ {
 			if index < offset {
 				value := current[index]
-				if sequences := strings.Join(ansiRegex.FindAllString(value, -1), ""); sequences != "" {
+				if sequences := strings.Join(regexAnsi.FindAllString(value, -1), ""); sequences != "" {
 					builder.WriteString(sequences)
 				}
 				continue
@@ -149,17 +149,17 @@ func Run(options RunOptions) (err error) {
 				builder.WriteString(escapes.MoveDown(1))
 			} else {
 				builder.WriteString(MoveToColumnStart)
-				builder.WriteString(escapes.MoveRight(event.Width))
+				builder.WriteString("\r")
+				builder.WriteString(escapes.MoveRight(utf8.RuneCountInString(Printable(value))))
 			}
 		}
 		builder.WriteString(ClearUntilEnd)
-		//_, _ = out.WriteString(builder.String())
+		_, _ = out.WriteString(builder.String())
 	}
 	var stop bool
 	var mut sync.Mutex
 	data := make(chan []byte)
-	ticker := time.NewTicker(1 * time.Minute)
-	ticker.Stop()
+	consumer := make(chan events.Event)
 	go func() {
 		for {
 			mut.Lock()
@@ -173,28 +173,20 @@ func Run(options RunOptions) (err error) {
 			data <- dataLocal
 		}
 	}()
-	var started bool
-	var event events.Event
-	var next Next = func() (events.Event, Render) {
-		clear(event.Data)
-		if !started {
-			started = true
-			event.Type = events.EventTypeStart
-			event.Width, event.Height, _ = term.GetSize(out.Fd())
-			return event, render
-		}
+	var next Next = func() (event events.Event) {
 		select {
-		case <-ticker.C:
-			event.Type = events.EventTypeTick
+		case eventLocal := <-consumer:
+			event.Type = eventLocal.Type
+			event.Data = eventLocal.Data
 			event.Width, event.Height, _ = term.GetSize(out.Fd())
-			ticker.Stop()
 		case event.Data = <-data:
 			event.Type = events.EventTypeData
 			event.Width, event.Height, _ = term.GetSize(out.Fd())
 		}
-		return event, render
+		return
 	}
-	handler(next, ticker)
+	go func() { consumer <- events.Event{Type: events.EventTypeStart} }()
+	handler(next, consumer, render)
 	mut.Lock()
 	stop = true
 	mut.Unlock()

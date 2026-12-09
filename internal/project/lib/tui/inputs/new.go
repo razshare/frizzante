@@ -24,8 +24,8 @@ func New(options Options) string {
 	if options.OnTitleRender == nil {
 		options.OnTitleRender = func(title string) string {
 			return fmt.Sprintf(
-				"%s🗒 %s%s\n",
-				console.Color(options.Theme.Secondary), title, console.Bleach,
+				"%s┏🗒 %s%s\n",
+				console.ColorText(options.Theme.Secondary), title, console.Bleach,
 			)
 		}
 	}
@@ -33,26 +33,24 @@ func New(options Options) string {
 		options.OnValueRender = func(value string) string {
 			return fmt.Sprintf(
 				"%s│ %s⁋/>%s %s%s\n",
-				console.Color(options.Theme.Secondary),
-				console.Color(options.Theme.Hint),
+				console.ColorText(options.Theme.Secondary),
+				console.ColorText(options.Theme.Hint),
 				console.Bleach,
-				console.Color(options.Theme.UserInput), value,
+				console.ColorText(options.Theme.UserInput), value,
 			)
 		}
 	}
-	value := stores.Get[string](options.Id, "value")
+	value := stores.Get[string]("input", options.Id, "value")
 	var builder strings.Builder
 	switch true {
 	case events.Match(options.Event, keys.Enter):
 		options.OnActivate(*value)
-		options.Ticker.Reset(1)
 	case events.Match(options.Event, keys.Backspace):
 		if length := len(*value); length > 0 {
 			*value = (*value)[:length-1]
 		}
 	case events.Match(options.Event, keys.Escape):
 		options.OnDeactivate()
-		options.Ticker.Reset(1)
 	case events.Match(options.Event, keys.CtrlBackspace):
 		if length := len(*value); length > 0 {
 			var cutoff int
@@ -71,5 +69,10 @@ func New(options Options) string {
 	}
 	builder.WriteString(options.OnTitleRender(options.Id))
 	builder.WriteString(options.OnValueRender(*value))
+	builder.WriteString(fmt.Sprintf(
+		"%s• %sbackspace delete • enter submit%s\n",
+		console.ColorText(options.Theme.Secondary),
+		console.ColorText(options.Theme.Hint), console.Bleach,
+	))
 	return builder.String()
 }
