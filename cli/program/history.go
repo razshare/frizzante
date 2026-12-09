@@ -7,7 +7,7 @@ func History(options HistoryOptions) string {
 		return ""
 	}
 	return history.New(history.Options{
-		Id:    "TRACE",
+		Id:    "HISTORY",
 		Theme: options.Theme,
 		Items: State.History,
 	})

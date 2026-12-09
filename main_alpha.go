@@ -23,16 +23,38 @@ import (
 
 //go:embed logo.txt
 //go:embed version
-//go:embed internal/project
-//go:embed internal/project/.gitignore
-//go:embed internal/project/.air.toml
-//go:embed internal/project/.zed/debug.json
 //go:embed internal/project/.vscode/launch.json
 //go:embed internal/project/.vscode/tasks.json
+//go:embed internal/project/.zed/debug.json
+//go:embed internal/project/app/lib
+//go:embed internal/project/app/public
 //go:embed internal/project/app/.gitignore
 //go:embed internal/project/app/.npmrc
-//go:embed internal/project/app/.prettierrc
 //go:embed internal/project/app/.prettierignore
+//go:embed internal/project/app/.prettierrc
+//go:embed internal/project/app/app.client.ts
+//go:embed internal/project/app/app.server.ts
+//go:embed internal/project/app/bun.lock
+//go:embed internal/project/app/eslint.config.js
+//go:embed internal/project/app/exports.client.ts
+//go:embed internal/project/app/exports.server.ts
+//go:embed internal/project/app/index.html
+//go:embed internal/project/app/package.json
+//go:embed internal/project/app/svelte.config.js
+//go:embed internal/project/app/tsconfig.json
+//go:embed internal/project/app/vite.config.ts
+//go:embed internal/project/lib
+//go:embed internal/project/migrate
+//go:embed internal/project/types
+//go:embed internal/project/.air.toml
+//go:embed internal/project/.gitignore
+//go:embed internal/project/LICENSE
+//go:embed internal/project/main.go
+//go:embed internal/project/makefile
+//go:embed internal/project/queries.sql
+//go:embed internal/project/README.md
+//go:embed internal/project/schema.sql
+//go:embed internal/project/sqlc.yaml
 var efs embed.FS
 
 //go:embed logo.txt
