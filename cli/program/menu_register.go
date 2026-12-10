@@ -47,7 +47,7 @@ func MenuRegister(options MenuRegisterOptions) string {
 						Name: projectName,
 						Efs:  options.Efs,
 					}); err != nil {
-						console.AppHistoryError(app, theme, err)
+						console.AppHistoryError(app, err)
 						return
 					}
 					console.AppHistorySuccessf(app, "project %s created with success!", projectName)
