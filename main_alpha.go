@@ -13,11 +13,8 @@ import (
 
 	"github.com/razshare/frizzante/v2/cli/extensions"
 	"github.com/razshare/frizzante/v2/cli/program"
+	"github.com/razshare/frizzante/v2/internal/project/lib/console"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/colors"
-	"github.com/razshare/frizzante/v2/internal/project/lib/tui/console"
-	"github.com/razshare/frizzante/v2/internal/project/lib/tui/events"
-	"github.com/razshare/frizzante/v2/internal/project/lib/tui/keys"
-	"github.com/razshare/frizzante/v2/internal/project/lib/tui/themes"
 	flag "github.com/spf13/pflag"
 )
 
@@ -61,7 +58,7 @@ var efs embed.FS
 var logo string
 var in = os.Stdin
 var out = os.Stdout
-var theme = themes.Theme{
+var theme = console.Theme{
 	Primary:      colors.HexToRgba("#FF5F00"),
 	Secondary:    colors.HexToRgba("#FF8700"),
 	UserInput:    colors.HexToRgba("#ccd1c7"),
@@ -96,54 +93,25 @@ var flags = program.Flags{
 	Strict:       flag.BoolP("strict", "s", false, "enables strict mode; program will stop if any required arguments or flags are missing; useful in ci/cd pipelines"),
 	Incremental:  flag.BoolP("incremental", "", false, "enables incremental mode for svelte-check"),
 }
-var builder strings.Builder
-var err = console.Run(console.RunOptions{
-	In:  in,
-	Out: out,
-	Handler: func(next console.Next, consumer chan<- events.Event, render console.Render) {
-		flag.Parse()
-		stop := make(chan struct{}, 1)
-		ticker := time.NewTicker(100 * time.Millisecond)
-		go func() {
-			for {
-				select {
-				case <-ticker.C:
-					program.State.Mutex.Lock()
-					if queued := program.State.QueuedEvent; queued != nil {
-						program.State.QueuedEvent = nil
-						go func() { consumer <- *queued }()
-					}
-					program.State.Mutex.Unlock()
-				case <-stop:
-					return
-				}
-			}
-		}()
-		for event := next(); !events.Match(event, keys.CtrlC); event = next() {
-			execute(event, render)
-		}
-		_, _ = out.WriteString("\r\n")
-		stop <- struct{}{}
-	},
-})
-
-func execute(event events.Event, render console.Render) {
-	builder.Reset()
-	builder.WriteString(program.Logo(program.LogoOptions{Value: logo, Theme: theme}))
-	builder.WriteString(program.History(program.HistoryOptions{Theme: theme}))
-	builder.WriteString(program.Spinner(program.SpinnerOptions{Theme: theme}))
-	options := program.MenuOptions{Args: flag.Args(), Flags: flags, Theme: theme, Event: event, Efs: efs}
-	switch true {
-	case program.State.MenuInput.Active:
-		builder.WriteString(program.MenuInput(options))
-	default:
-		builder.WriteString(program.MenuMain(options))
-	}
-	render(&event, builder.String())
-}
 
 func main() {
-	if err != nil {
+	var err error
+	var app *console.App
+	var builder strings.Builder
+	if app, err = console.AppStart(console.AppStartOptions{Theme: theme, In: in, Out: out}); err != nil {
 		log.Fatal(err)
+	}
+	defer console.AppStop(app)
+	go console.AppConsumeEvents(app, 16*time.Millisecond)
+	for event := console.AppNextEvent(app); !console.AppEventIs(event, console.CtrlC); event = console.AppNextEvent(app) {
+		builder.Reset()
+		builder.WriteString(program.Logo(program.LogoOptions{Theme: theme, Value: logo}))
+		builder.WriteString(console.AppHistoryRegister(app))
+		builder.WriteString(console.SpinnerRegister(app))
+		builder.WriteString(program.MenuRegister(program.MenuRegisterOptions{
+			App: app, Args: flag.Args(), Flags: flags, Event: event, Efs: efs,
+		}))
+		builder.WriteString(console.AppInputRegister(app, event))
+		console.AppRender(app, event, builder.String())
 	}
 }

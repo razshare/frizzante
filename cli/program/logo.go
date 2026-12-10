@@ -1,12 +1,12 @@
 package program
 
-import "github.com/razshare/frizzante/v2/internal/project/lib/tui/boxes"
+import "github.com/razshare/frizzante/v2/internal/project/lib/console"
 
 func Logo(options LogoOptions) string {
-	return boxes.New(boxes.Options{
+	return console.Box(console.BoxOptions{
 		Value:      options.Value,
-		BorderType: boxes.TypeSecondary,
-		ValueType:  boxes.TypePrimary,
+		BorderType: console.BoxTypeSecondary,
+		ValueType:  console.BoxTypePrimary,
 		Theme:      options.Theme,
 	})
 }
