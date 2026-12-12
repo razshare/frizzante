@@ -90,9 +90,9 @@ func New(in, out *os.File) (app *App, err error) {
 				return
 			}
 			app.Mutex.Unlock()
-			app.Dispatcher <- events.Event{Type: events.EventData, Data: data}
+			app.Dispatcher <- events.Event{Type: events.EventTypeData, Data: data}
 		}
 	}()
-	go func() { app.Dispatcher <- events.Event{Type: events.EventStart} }()
+	go func() { app.Dispatcher <- events.Event{Type: events.EventTypeStart} }()
 	return
 }

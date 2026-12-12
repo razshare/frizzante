@@ -3,13 +3,12 @@ package views
 func New[T any](options ViewOptions[T]) *View[T] {
 	var start int
 	var end int
-	current := options.Current
 	height := options.Height
 	items := options.Items
-	if current < height {
+	if options.Current < height {
 		end = min(height, len(items))
 	} else {
-		end = current + 1
+		end = options.Current + 1
 	}
 	if start = end - height; start < 0 {
 		start = 0
@@ -18,12 +17,11 @@ func New[T any](options ViewOptions[T]) *View[T] {
 	invisiblePrefix := items[:start]
 	invisibleSuffix := items[end:]
 	return &View[T]{
-		ItemsAll:        items,
-		ItemsVisible:    visibleItems,
-		ItemsPrefix:     invisiblePrefix,
-		ItemsSuffix:     invisibleSuffix,
-		PositionCurrent: current,
-		PositionStart:   start,
-		PositionEnd:     end,
+		ItemsAll:      items,
+		ItemsVisible:  visibleItems,
+		ItemsPrefix:   invisiblePrefix,
+		ItemsSuffix:   invisibleSuffix,
+		PositionStart: start,
+		PositionEnd:   end,
 	}
 }

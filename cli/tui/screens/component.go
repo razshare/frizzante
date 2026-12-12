@@ -1,4 +1,4 @@
-package libraries
+package screens
 
 import (
 	"github.com/razshare/frizzante/v2/cli/tui/events"

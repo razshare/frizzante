@@ -6,6 +6,7 @@ import (
 
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
+	"github.com/razshare/frizzante/v2/cli/tui/keys"
 )
 
 func Input(options InputOptions) string {
@@ -22,7 +23,7 @@ func Input(options InputOptions) string {
 	if options.OnTitleRender == nil {
 		options.OnTitleRender = func(title string) string {
 			return fmt.Sprintf(
-				"%s┏⌯➤ %s%s\n",
+				"%s╭⌯➤ %s%s\n",
 				Color(options.Theme.Secondary), title, Bleach,
 			)
 		}
@@ -42,17 +43,17 @@ func Input(options InputOptions) string {
 	defer func() { setValue(value) }()
 	var builder strings.Builder
 	switch true {
-	case events.Is(options.Event, console.Enter):
+	case events.Is(options.Event, keys.Enter):
 		options.OnActivate(value)
 		value = ""
-	case events.Is(options.Event, console.Backspace):
+	case events.Is(options.Event, keys.Backspace):
 		if length := len(value); length > 0 {
 			value = value[:length-1]
 		}
-	case events.Is(options.Event, console.Escape):
+	case events.Is(options.Event, keys.Escape):
 		options.OnDeactivate()
 		value = ""
-	case events.Is(options.Event, console.CtrlBackspace):
+	case events.Is(options.Event, keys.CtrlBackspace):
 		if length := len(value); length > 0 {
 			var cutoff int
 			for index := length - 1; index >= 0; index-- {
@@ -72,7 +73,7 @@ func Input(options InputOptions) string {
 	builder.WriteString(options.OnTitleRender(options.Id))
 	builder.WriteString(options.OnValueRender(value))
 	builder.WriteString(fmt.Sprintf(
-		"%s• %sbackspace delete • enter submit%s\n",
+		"%s⩩ %sbackspace delete • enter submit%s\n",
 		Color(options.Theme.Secondary),
 		Color(options.Theme.Hint), Bleach,
 	))

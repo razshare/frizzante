@@ -8,7 +8,6 @@ import (
 	"log"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/razshare/frizzante/v2/cli/extensions"
 	"github.com/razshare/frizzante/v2/cli/program"
@@ -16,9 +15,8 @@ import (
 	"github.com/razshare/frizzante/v2/cli/program/menu"
 	"github.com/razshare/frizzante/v2/cli/tui/apps"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
-	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/histories"
-	"github.com/razshare/frizzante/v2/cli/tui/libraries"
+	"github.com/razshare/frizzante/v2/cli/tui/screens"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/colors"
 	flag "github.com/spf13/pflag"
 )
@@ -78,39 +76,14 @@ var flags = program.Flags{
 func main() {
 	var err error
 	var app *apps.App
-	var builder strings.Builder
 	var history histories.History
-	var library libraries.Library
+	var screen screens.Screen
 	if app, err = apps.New(in, out); err != nil {
 		log.Fatal(err)
 	}
-	libraries.Add(&library, logo.Component(theme))
-	libraries.Add(&library, histories.Component(&history, theme))
-	libraries.Add(&library, menu.Component(app.Dispatcher, &library, &history, theme, efs))
+	screens.Add(&screen, logo.Component(theme))
+	screens.Add(&screen, histories.Component(app.Dispatcher, &history, theme, 5))
+	screens.Add(&screen, menu.Component(app.Dispatcher, &screen, &history, theme, efs))
 	defer apps.Stop(app)
-	for event := <-app.Dispatcher; !events.Is(event, console.CtrlC); event = <-app.Dispatcher {
-		builder.Reset()
-		var stacks [][]*libraries.Component
-		library.Mutex.Lock()
-		items := library.Items
-		library.Mutex.Unlock()
-		for index, component := range items {
-			if component.Mode == libraries.ComponentModeDefault || index == 0 {
-				stack := make([]*libraries.Component, 1)
-				stack[0] = component
-				stacks = append(stacks, stack)
-			} else if component.Mode == libraries.ComponentModeStack {
-				stacks[index-1] = append(stacks[index-1], component)
-			}
-		}
-		for _, components := range stacks {
-			if counter := len(components); counter == 0 {
-				continue
-			} else {
-				component := components[counter-1]
-				builder.WriteString(component.Render(event))
-			}
-		}
-		apps.Render(app, builder.String())
-	}
+	apps.Start(app, &screen)
 }

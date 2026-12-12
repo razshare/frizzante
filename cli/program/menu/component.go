@@ -10,50 +10,59 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/histories"
 	"github.com/razshare/frizzante/v2/cli/tui/input"
-	"github.com/razshare/frizzante/v2/cli/tui/libraries"
+	"github.com/razshare/frizzante/v2/cli/tui/screens"
 	"github.com/razshare/frizzante/v2/cli/tui/sprint"
 )
 
 func Component(
 	dispatcher chan events.Event,
-	library *libraries.Library,
+	screen *screens.Screen,
 	history *histories.History,
 	theme console.Theme,
 	efs embed.FS,
-) libraries.Component {
-	const MainMenuCreateProjectId = 0
-	const MainMenuDevId = 1
-	const MainMenuConfigure = 2
-	const MainMenuInstall = 3
-	const MainMenuUpdate = 4
-	const MainMenuMigrate = 5
-	const MainMenuBuild = 6
-	const MainMenuPrebuild = 7
-	const MainMenuClearHistory = 8
-	return libraries.Component{
+) screens.Component {
+	const MenuCreateProjectId = 0
+	const MenuDevId = 1
+	const MenuConfigure = 2
+	const MenuInstall = 3
+	const MenuUpdate = 4
+	const MenuMigrate = 5
+	const MenuBuild = 6
+	const MenuPrebuild = 7
+	const MenuFocusHistory = 8
+	var historyWasFocusedBefore bool
+	return screens.Component{
 		Render: func(event events.Event) string {
+			isHistoryFocused, setHistoryFocused := console.Store[bool]("history", "focused")
+			defer func() { historyWasFocusedBefore = isHistoryFocused }()
 			return sprint.Menu(sprint.MenuOptions{
-				Id:    "main",
-				Event: event,
-				Theme: theme,
+				Id:       "main",
+				Event:    event,
+				Theme:    theme,
+				Disabled: isHistoryFocused,
 				Items: []sprint.MenuItem{
-					{Id: MainMenuCreateProjectId, Value: "create project"},
-					{Id: MainMenuDevId, Value: "dev"},
-					{Id: MainMenuConfigure, Value: "configure"},
-					{Id: MainMenuInstall, Value: "install"},
-					{Id: MainMenuUpdate, Value: "update"},
-					{Id: MainMenuMigrate, Value: "migrate"},
-					{Id: MainMenuBuild, Value: "build"},
-					{Id: MainMenuPrebuild, Value: "prebuild"},
-					{Id: MainMenuClearHistory, Value: "clear history"},
+					{Id: MenuFocusHistory, Value: "focus history"},
+					{Id: MenuCreateProjectId, Value: "create project"},
+					{Id: MenuDevId, Value: "dev"},
+					{Id: MenuConfigure, Value: "configure"},
+					{Id: MenuInstall, Value: "install"},
+					{Id: MenuUpdate, Value: "update"},
+					{Id: MenuMigrate, Value: "migrate"},
+					{Id: MenuBuild, Value: "build"},
+					{Id: MenuPrebuild, Value: "prebuild"},
 				},
 				OnActivate: func(item sprint.MenuItem) {
 					go events.Tick(dispatcher)
 					switch item.Id {
-					case MainMenuCreateProjectId:
+					case MenuCreateProjectId:
 						go func() {
 							defer events.Tick(dispatcher)
-							projectName := input.Prompt(dispatcher, library, theme, "give the project a name")
+							if historyWasFocusedBefore && !isHistoryFocused {
+								return
+							}
+							projectName := input.Prompt(dispatcher, screen, theme, "give the project a name")
+							histories.Successf(history, theme, "project %s created with success!", projectName)
+							return
 							if err := generations.Project(generations.ProjectOptions{
 								Name: projectName,
 								Efs:  efs,
@@ -89,22 +98,26 @@ func Component(
 							return
 						}()
 						// Noop.
-					case MainMenuDevId:
+					case MenuDevId:
 						// Noop.
-					case MainMenuConfigure:
+					case MenuConfigure:
 						// Noop.
-					case MainMenuInstall:
+					case MenuInstall:
 						// Noop.
-					case MainMenuUpdate:
+					case MenuUpdate:
 						// Noop.
-					case MainMenuMigrate:
+					case MenuMigrate:
 						// Noop.
-					case MainMenuBuild:
+					case MenuBuild:
 						// Noop.
-					case MainMenuPrebuild:
+					case MenuPrebuild:
 						// Noop.
-					case MainMenuClearHistory:
-						// Noop.
+					case MenuFocusHistory:
+						defer func() { go events.Tick(dispatcher) }()
+						if historyWasFocusedBefore && !isHistoryFocused {
+							return
+						}
+						setHistoryFocused(true)
 					}
 				},
 				OnDeactivate: func() {

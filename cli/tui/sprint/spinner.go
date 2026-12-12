@@ -29,7 +29,7 @@ func Spinner(options SpinnerOptions) string {
 		builder.WriteString(Background(options.Theme.Info))
 		builder.WriteString(Color(options.Theme.InfoDark))
 		title := fmt.Sprintf(
-			"%s┏ⴵ %s%s %s%s",
+			"%s╭ⴵ %s%s %s%s",
 			Spacer,
 			Bold,
 			options.Id,

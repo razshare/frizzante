@@ -10,11 +10,13 @@ type MenuOptions struct {
 	Items              []MenuItem
 	Theme              console.Theme
 	Event              events.Event
-	OnTitleRender      func(id string) string
+	OnHeaderRender     func() string
 	OnTopHintRender    func() string
 	OnBottomHintRender func() string
+	OnFooterRender     func() string
 	OnItemRender       func(item MenuItem) string
 	OnActivate         func(item MenuItem)
 	OnDeactivate       func()
+	Disabled           bool
 	Height             int
 }

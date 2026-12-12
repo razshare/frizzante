@@ -1,5 +1,5 @@
 package events
 
 func Tick(dispatcher chan Event) {
-	dispatcher <- Event{Type: EventTick}
+	dispatcher <- Event{Type: EventTypeTick}
 }

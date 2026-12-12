@@ -6,7 +6,9 @@ import (
 
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
+	"github.com/razshare/frizzante/v2/cli/tui/keys"
 	"github.com/razshare/frizzante/v2/cli/tui/views"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/lists"
 )
 
 func Menu(options MenuOptions) string {
@@ -23,27 +25,35 @@ func Menu(options MenuOptions) string {
 			// Noop.
 		}
 	}
-	if options.OnTitleRender == nil {
-		options.OnTitleRender = func(title string) string {
+	if options.OnHeaderRender == nil {
+		options.OnHeaderRender = func() string {
 			return fmt.Sprintf(
-				"%s%s┏⩩ %s %s",
+				"%s%s╭⛶➝ %s %s\n",
 				Bold, Color(options.Theme.Secondary), options.Id, Bleach,
 			)
 		}
 	}
 	if options.OnItemRender == nil {
 		options.OnItemRender = func(item MenuItem) (value string) {
-			if item.Current {
-				return fmt.Sprintf(
-					"%s│%s %s● %s%s",
-					Color(options.Theme.Secondary), Bleach,
-					Color(options.Theme.Primary), item.Value, Bleach,
-				)
+			var indicator string
+			if options.Disabled {
+				indicator = fmt.Sprintf("%s○%s", Color(options.Theme.UserInput), Bleach)
+			} else if item.Highlighted {
+				indicator = fmt.Sprintf("%s●%s", Color(options.Theme.Primary), Bleach)
+			} else {
+				indicator = fmt.Sprintf("%s○%s", Color(options.Theme.UserInput), Bleach)
+			}
+			var content string
+			if options.Disabled {
+				content = fmt.Sprintf("%s%s%s", Color(options.Theme.UserInput), item.Value, Bleach)
+			} else if item.Highlighted {
+				content = fmt.Sprintf("%s%s%s", Color(options.Theme.Primary), item.Value, Bleach)
+			} else {
+				content = fmt.Sprintf("%s%s%s", Color(options.Theme.UserInput), item.Value, Bleach)
 			}
 			return fmt.Sprintf(
-				"%s│%s ○ %s%s%s",
-				Color(options.Theme.Secondary), Bleach,
-				Color(options.Theme.UserInput), item.Value, Bleach,
+				"%s│%s %s %s\n",
+				Color(options.Theme.Secondary), Bleach, indicator, content,
 			)
 		}
 	}
@@ -67,53 +77,54 @@ func Menu(options MenuOptions) string {
 			)
 		}
 	}
+	if options.OnFooterRender == nil {
+		options.OnFooterRender = func() string {
+			return fmt.Sprintf(
+				"%s⩩ %s↑ up • ↓ down • enter submit • esc back%s\n",
+				Color(options.Theme.Secondary),
+				Color(options.Theme.Hint), Bleach,
+			)
+		}
+	}
 	length := len(options.Items)
 	current, setCurrent := console.Store[int]("menu", options.Id, "current")
 	defer func() { setCurrent(current) }()
-	switch true {
-	case events.Is(options.Event, console.Enter):
-		for index, item := range options.Items {
-			if item.Current = index == current; !item.Current {
-				continue
+	if !options.Disabled {
+		switch true {
+		case events.Is(options.Event, keys.Enter):
+			for index, item := range options.Items {
+				if item.Highlighted = index == current; !item.Highlighted {
+					continue
+				}
+				options.OnActivate(item)
+				break
 			}
-			options.OnActivate(item)
-			break
-		}
-	case events.Is(options.Event, console.Escape):
-		options.OnDeactivate()
-	case events.Is(options.Event, console.ArrowDown...):
-		current++
-		current %= length
-	case events.Is(options.Event, console.ArrowUp...):
-		if current <= 0 {
-			current = length - 1
-		} else {
-			current--
+		case events.Is(options.Event, keys.Escape):
+			options.OnDeactivate()
+		case events.Is(options.Event, keys.ArrowDown...):
+			current++
+			current %= length
+		case events.Is(options.Event, keys.ArrowUp...):
+			if current <= 0 {
+				current = length - 1
+			} else {
+				current--
+			}
 		}
 	}
-	view := views.New(views.ViewOptions[MenuItem]{
-		Height:  options.Height,
-		Items:   options.Items,
-		Current: current,
-	})
+	view := views.Component(
+		current, options.Height,
+		&lists.Async[MenuItem]{Items: options.Items},
+		func() string { return options.OnTopHintRender() },
+		func(_, index int, item MenuItem) string {
+			item.Highlighted = current == index
+			return options.OnItemRender(item)
+		},
+		func() string { return options.OnBottomHintRender() },
+	)
 	var builder strings.Builder
-	builder.WriteString(options.OnTitleRender(options.Id))
-	builder.WriteString("\n")
-	if view.PositionStart > 0 {
-		builder.WriteString(options.OnTopHintRender())
-	}
-	for index, item := range view.ItemsVisible {
-		item.Current = view.PositionStart+index == view.PositionCurrent
-		builder.WriteString(options.OnItemRender(item))
-		builder.WriteString("\n")
-	}
-	if view.PositionEnd < length {
-		builder.WriteString(options.OnBottomHintRender())
-	}
-	builder.WriteString(fmt.Sprintf(
-		"%s• %s↑ up • ↓ down • enter submit • esc back%s\n",
-		Color(options.Theme.Secondary),
-		Color(options.Theme.Hint), Bleach,
-	))
+	builder.WriteString(options.OnHeaderRender())
+	builder.WriteString(view.Render(options.Event))
+	builder.WriteString(options.OnFooterRender())
 	return builder.String()
 }

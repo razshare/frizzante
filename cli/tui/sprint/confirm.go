@@ -6,6 +6,7 @@ import (
 
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
+	"github.com/razshare/frizzante/v2/cli/tui/keys"
 )
 
 func Confirm(options ConfirmOptions) string {
@@ -22,7 +23,7 @@ func Confirm(options ConfirmOptions) string {
 	if options.OnTitleRender == nil {
 		options.OnTitleRender = func(title string) string {
 			return fmt.Sprintf(
-				"%s┏⌯➤ %s%s",
+				"%s╭⌯➤ %s%s",
 				Color(options.Theme.Secondary), title, Bleach,
 			)
 		}
@@ -53,7 +54,7 @@ func Confirm(options ConfirmOptions) string {
 	defer func() { setValue(value) }()
 	var builder strings.Builder
 	switch true {
-	case events.Is(options.Event, console.Enter):
+	case events.Is(options.Event, keys.Enter):
 		options.OnActivate(value)
 		value = false
 	case events.Is(options.Event, 'y'):
@@ -62,15 +63,15 @@ func Confirm(options ConfirmOptions) string {
 	case events.Is(options.Event, 'n'):
 		options.OnActivate(false)
 		value = false
-	case events.Is(options.Event, console.ArrowLeft...) ||
-		events.Is(options.Event, console.CtrlArrowLeft...):
+	case events.Is(options.Event, keys.ArrowLeft...) ||
+		events.Is(options.Event, keys.CtrlArrowLeft...):
 		if options.AllowOverflow {
 			value = !value
 		} else {
 			value = true
 		}
-	case events.Is(options.Event, console.ArrowRight...) ||
-		events.Is(options.Event, console.CtrlArrowRight...):
+	case events.Is(options.Event, keys.ArrowRight...) ||
+		events.Is(options.Event, keys.CtrlArrowRight...):
 		if options.AllowOverflow {
 			value = !value
 		} else {
@@ -80,7 +81,7 @@ func Confirm(options ConfirmOptions) string {
 	builder.WriteString(options.OnTitleRender(options.Id))
 	builder.WriteString(options.OnValueRender(value))
 	builder.WriteString(fmt.Sprintf(
-		"%s• %sarrows siwtch • enter submit%s\n",
+		"%s⩩ %sarrows siwtch • enter submit%s\n",
 		Color(options.Theme.Secondary),
 		Color(options.Theme.Hint), Bleach,
 	))
