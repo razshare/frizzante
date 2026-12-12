@@ -9,12 +9,17 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 
 	"github.com/razshare/frizzante/v2/cli/extensions"
 	"github.com/razshare/frizzante/v2/cli/program"
-	"github.com/razshare/frizzante/v2/internal/project/lib/console"
+	"github.com/razshare/frizzante/v2/cli/program/logo"
+	"github.com/razshare/frizzante/v2/cli/program/menu"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/colors"
+	"github.com/razshare/frizzante/v2/internal/project/lib/tui/apps"
+	"github.com/razshare/frizzante/v2/internal/project/lib/tui/console"
+	"github.com/razshare/frizzante/v2/internal/project/lib/tui/events"
+	"github.com/razshare/frizzante/v2/internal/project/lib/tui/histories"
+	"github.com/razshare/frizzante/v2/internal/project/lib/tui/libraries"
 	flag "github.com/spf13/pflag"
 )
 
@@ -54,8 +59,6 @@ import (
 //go:embed internal/project/sqlc.yaml
 var efs embed.FS
 
-//go:embed logo.txt
-var logo string
 var in = os.Stdin
 var out = os.Stdout
 var theme = console.Theme{
@@ -96,22 +99,40 @@ var flags = program.Flags{
 
 func main() {
 	var err error
-	var app *console.App
+	var app *apps.App
 	var builder strings.Builder
-	if app, err = console.AppStart(console.AppStartOptions{Theme: theme, In: in, Out: out}); err != nil {
+	var history histories.History
+	var library libraries.Library
+	if app, err = apps.New(in, out); err != nil {
 		log.Fatal(err)
 	}
-	defer console.AppStop(app)
-	go console.AppConsumeEvents(app, 16*time.Millisecond)
-	for event := console.AppNextEvent(app); !console.AppEventIs(event, console.CtrlC); event = console.AppNextEvent(app) {
+	libraries.Add(&library, logo.Component(theme))
+	libraries.Add(&library, histories.Component(&history, theme))
+	libraries.Add(&library, menu.Component(app.Dispatcher, &library, &history, theme, efs))
+	defer apps.Stop(app)
+	for event := <-app.Dispatcher; !events.Is(event, console.CtrlC); event = <-app.Dispatcher {
 		builder.Reset()
-		builder.WriteString(program.Logo(program.LogoOptions{Theme: theme, Value: logo}))
-		builder.WriteString(console.AppHistoryRegister(app))
-		builder.WriteString(console.SpinnerRegister(app))
-		builder.WriteString(program.MenuRegister(program.MenuRegisterOptions{
-			App: app, Args: flag.Args(), Flags: flags, Event: event, Efs: efs,
-		}))
-		builder.WriteString(console.AppInputRegister(app, event))
-		console.AppRender(app, event, builder.String())
+		var stacks [][]*libraries.Component
+		library.Mutex.Lock()
+		items := library.Items
+		library.Mutex.Unlock()
+		for index, component := range items {
+			if component.Mode == libraries.ComponentModeDefault || index == 0 {
+				stack := make([]*libraries.Component, 1)
+				stack[0] = component
+				stacks = append(stacks, stack)
+			} else if component.Mode == libraries.ComponentModeStack {
+				stacks[index-1] = append(stacks[index-1], component)
+			}
+		}
+		for _, components := range stacks {
+			if counter := len(components); counter == 0 {
+				continue
+			} else {
+				component := components[counter-1]
+				builder.WriteString(component.Render(event))
+			}
+		}
+		apps.Render(app, builder.String())
 	}
 }
