@@ -16,7 +16,7 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/apps"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/histories"
-	"github.com/razshare/frizzante/v2/cli/tui/layouts"
+	"github.com/razshare/frizzante/v2/cli/tui/layouts/grids"
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/colors"
 	flag "github.com/spf13/pflag"
@@ -82,9 +82,10 @@ func main() {
 	if app, err = apps.New(in, out); err != nil {
 		log.Fatal(err)
 	}
-	screens.Add(&screen, logo.Component(theme))
-	screens.Add(&screen, histories.Component(app.Dispatcher, &history, theme, 5))
-	screens.Add(&screen, menu.Component(app.Dispatcher, &screen, &history, theme, efs))
+	grid := grids.New()
+	screens.Add(&screen, grids.Move(grid, grids.Point{}, logo.Component(theme)))
+	screens.Add(&screen, grids.Move(grid, grids.Point{}, histories.Component(app.Dispatcher, &history, theme, 5)))
+	screens.Add(&screen, grids.Move(grid, grids.Point{}, menu.Component(app.Dispatcher, &screen, &history, theme, efs)))
 	defer apps.Stop(app)
-	apps.Start(app, layouts.Stack(&screen))
+	apps.Start(app, &screen, grid.Layout)
 }

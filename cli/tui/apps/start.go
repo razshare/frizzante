@@ -1,13 +1,16 @@
 package apps
 
 import (
+	"github.com/charmbracelet/x/term"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
 	"github.com/razshare/frizzante/v2/cli/tui/layouts"
+	"github.com/razshare/frizzante/v2/cli/tui/screens"
 )
 
-func Start(app *App, layout layouts.Function) {
+func Start(app *App, screen *screens.Screen, layout layouts.Layout) {
 	for event := <-app.Dispatcher; !events.Is(event, keys.CtrlC); event = <-app.Dispatcher {
-		Render(app, layout(event))
+		screen.Width, screen.Height, _ = term.GetSize(app.Stdout.Fd())
+		Render(app, screen, layout.Function(screen, event))
 	}
 }

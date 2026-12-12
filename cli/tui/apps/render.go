@@ -4,12 +4,11 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/charmbracelet/x/term"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/cli/tui/screens"
 )
 
-func Render(app *App, value string) {
-	_, height, _ := term.GetSize(app.Stdout.Fd())
+func Render(app *App, screen *screens.Screen, value string) {
 	const MoveToTopLeft = "\033[H"
 	const ClearUntilEnd = "\033[0J"
 	const MoveToColumnStart = "\x1b[1G"
@@ -19,7 +18,7 @@ func Render(app *App, value string) {
 	var followsCr bool
 	defer func() {
 		app.Content = content
-		app.Height = height
+		app.Height = screen.Height
 		builder.Reset()
 	}()
 	for _, character := range value {
@@ -38,7 +37,7 @@ func Render(app *App, value string) {
 		followsCr = character == '\r'
 	}
 	var offset int
-	if offset = len(content) - height; offset < 0 {
+	if offset = len(content) - screen.Height; offset < 0 {
 		offset = 0
 	}
 	_ = offset
@@ -57,7 +56,7 @@ func Render(app *App, value string) {
 		if index < len(app.Content) {
 			expected = app.Content[index]
 		}
-		if changed := frame != expected || app.Height != height || offset > 0; changed {
+		if changed := frame != expected || app.Height != screen.Height || offset > 0; changed {
 			builder.WriteString(ClearLine)
 			builder.WriteString(frame)
 		}
