@@ -1,0 +1,80 @@
+package sprint
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/cli/tui/events"
+)
+
+func Input(options InputOptions) string {
+	if options.OnActivate == nil {
+		options.OnActivate = func(value string) {
+			// Noop.
+		}
+	}
+	if options.OnDeactivate == nil {
+		options.OnDeactivate = func() {
+			// Noop.
+		}
+	}
+	if options.OnTitleRender == nil {
+		options.OnTitleRender = func(title string) string {
+			return fmt.Sprintf(
+				"%s┏⌯➤ %s%s\n",
+				Color(options.Theme.Secondary), title, Bleach,
+			)
+		}
+	}
+	if options.OnValueRender == nil {
+		options.OnValueRender = func(value string) string {
+			return fmt.Sprintf(
+				"%s│ %s⁋/>%s %s%s\n",
+				Color(options.Theme.Secondary),
+				Color(options.Theme.Hint),
+				Bleach,
+				Color(options.Theme.UserInput), value,
+			)
+		}
+	}
+	value, setValue := console.Store[string]("input", options.Id, "value")
+	defer func() { setValue(value) }()
+	var builder strings.Builder
+	switch true {
+	case events.Is(options.Event, console.Enter):
+		options.OnActivate(value)
+		value = ""
+	case events.Is(options.Event, console.Backspace):
+		if length := len(value); length > 0 {
+			value = value[:length-1]
+		}
+	case events.Is(options.Event, console.Escape):
+		options.OnDeactivate()
+		value = ""
+	case events.Is(options.Event, console.CtrlBackspace):
+		if length := len(value); length > 0 {
+			var cutoff int
+			for index := length - 1; index >= 0; index-- {
+				if character := value[index]; character == ' ' {
+					cutoff = index
+					break
+				}
+
+			}
+			value = value[:cutoff]
+		}
+	default:
+		content := string(options.Event.Data)
+		newValue := value + content
+		value = console.Printable(newValue)
+	}
+	builder.WriteString(options.OnTitleRender(options.Id))
+	builder.WriteString(options.OnValueRender(value))
+	builder.WriteString(fmt.Sprintf(
+		"%s• %sbackspace delete • enter submit%s\n",
+		Color(options.Theme.Secondary),
+		Color(options.Theme.Hint), Bleach,
+	))
+	return builder.String()
+}
