@@ -63,6 +63,7 @@ func New(in, out *os.File) (app *App, err error) {
 	app = &App{
 		Stop:       make(chan struct{}),
 		Dispatcher: make(chan events.Event, 1),
+		Terminal:   oldState,
 		Stdout:     out,
 		Stdin:      in,
 	}
