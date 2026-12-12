@@ -11,7 +11,7 @@ import (
 func Fatal(args ...any) {
 	length := len(args)
 	entries := make([]string, length)
-	for i := 0; i < length; i++ {
+	for i := range length {
 		entries[i] = fmt.Sprintf("%s", args[i])
 	}
 	Status("ERROR", strings.Join(entries, ""), configs.Colors.Error, "233", configs.Colors.Error)

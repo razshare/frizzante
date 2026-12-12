@@ -11,7 +11,7 @@ import (
 func Error(args ...any) {
 	length := len(args)
 	entries := make([]string, length+1)
-	for i := 0; i < length; i++ {
+	for i := range length {
 		entries[i] = fmt.Sprintf("%s", args[i])
 	}
 	if trace := stack.Trace(); trace != "" {

@@ -17,8 +17,8 @@ var Generate = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "air" },
 			Choice: search.Choice{Id: "air", Description: "air binaries, a live reload program for Go apps"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("generate ▷ air"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("generate ▸ air"))
 				return generations.Air(generations.AirOptions{Air: *app.Air})
 			},
 		},
@@ -26,8 +26,8 @@ var Generate = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "air-config" },
 			Choice: search.Choice{Id: "air-config", Description: "air configuration file air.toml"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("generate ▷ air config"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("generate ▸ air config"))
 				if err = generations.AirConfig(generations.AirConfigOptions{
 					Efs: app.Efs,
 				}); err != nil {
@@ -40,8 +40,8 @@ var Generate = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "bun" },
 			Choice: search.Choice{Id: "bun", Description: "bun binaries, a fast javascript all-in-one toolkit"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("generate ▷ bun"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("generate ▸ bun"))
 				err = generations.Bun(generations.BunOptions{Bun: *app.Bun})
 				return
 			},
@@ -50,8 +50,8 @@ var Generate = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "sqlc" },
 			Choice: search.Choice{Id: "sqlc", Description: "sqlc binaries, a sql compiler written in go"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("generate ▷ sqlc"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("generate ▸ sqlc"))
 				err = generations.Sqlc(generations.SqlcOptions{Sqlc: *app.Sqlc})
 				return
 			},
@@ -60,8 +60,8 @@ var Generate = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "migration" },
 			Choice: search.Choice{Id: "migration", Description: "migration file named using the current date and time"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("generate ▷ migration"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("generate ▸ migration"))
 				err = generations.Migration(generations.MigrationOptions{
 					Sqlc:     *app.Sqlc,
 					Strict:   *app.Strict,
@@ -74,8 +74,8 @@ var Generate = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "types" },
 			Choice: search.Choice{Id: "types", Description: "typescript type definitions from go types"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("generate ▷ types"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("generate ▸ types"))
 				err = generations.Types(generations.TypesOptions{
 					Go:   *app.Go,
 					Tags: *app.Tags,
@@ -88,8 +88,8 @@ var Generate = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "schema" },
 			Choice: search.Choice{Id: "schema", Description: "go schema"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("generate ▷ schema"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("generate ▸ schema"))
 				err = generations.Schema(generations.SchemaOptions{
 					Strict:   *app.Strict,
 					Sqlc:     *app.Sqlc,
@@ -102,8 +102,8 @@ var Generate = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "makefile" },
 			Choice: search.Choice{Id: "makefile", Description: "makefile"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("generate ▷ makefile"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("generate ▸ makefile"))
 				err = generations.Makefile(generations.MakefileOptions{
 					Efs:    app.Efs,
 					Strict: *app.Strict,
@@ -115,8 +115,8 @@ var Generate = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "snapshot" },
 			Choice: search.Choice{Id: "snapshot", Description: "generates static pages, data and assets"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("generate ▷ snapshot"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("generate ▸ snapshot"))
 				err = generations.Snapshot(generations.SnapshotOptions{
 					StaticsUrl: value,
 					Strict:     *app.Strict,
@@ -128,8 +128,8 @@ var Generate = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "core" },
 			Choice: search.Choice{Id: "core", Description: "core package"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("generate ▷ core"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("generate ▸ core"))
 				err = generations.Core(generations.CoreOptions{
 					Efs:    app.Efs,
 					Strict: *app.Strict,
@@ -141,8 +141,8 @@ var Generate = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "databases" },
 			Choice: search.Choice{Id: "databases", Description: "databases package"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("generate ▷ databases"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("generate ▸ databases"))
 				err = generations.Databases(generations.DatabasesOptions{
 					Efs:    app.Efs,
 					Strict: *app.Strict,
@@ -154,8 +154,8 @@ var Generate = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "icons" },
 			Choice: search.Choice{Id: "icons", Description: "icons components"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("generate ▷ icons"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("generate ▸ icons"))
 				err = generations.Icons(generations.IconsOptions{
 					Strict: *app.Strict,
 					Bun:    *app.Bun,

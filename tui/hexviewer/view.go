@@ -10,7 +10,7 @@ import (
 func (model *Model) View() string {
 	var builder strings.Builder
 	builder.Grow(1024)
-	builder.WriteString(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
+	builder.WriteString(configs.Styles.Menu.PaddingRight(1).Render("■"))
 	builder.WriteString(configs.Styles.Menu.Render(model.Prompt))
 	if model.Search.Value != "" {
 		builder.WriteString(configs.Styles.UserInput.Render(" ⁋/" + model.Search.Value))
@@ -23,12 +23,12 @@ func (model *Model) View() string {
 		builder.WriteString(configs.Styles.Menu.PaddingRight(2).Render("│"))
 		builder.WriteString(configs.Styles.UserGuide.Render("ⓘ  no matches found"))
 		builder.WriteString("\n")
-		builder.WriteString(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-		builder.WriteString(configs.Styles.UserGuide.Render("↑ up • ↓ down"))
+		builder.WriteString(configs.Styles.Menu.PaddingRight(1).Render("■"))
+		builder.WriteString(configs.Styles.UserGuide.Render("↑ up ■ ↓ down"))
 		if model.Search.Active {
-			builder.WriteString(configs.Styles.UserGuide.Render(" • esc clear"))
+			builder.WriteString(configs.Styles.UserGuide.Render(" ■ esc clear"))
 		} else {
-			builder.WriteString(configs.Styles.UserGuide.Render(" • esc back"))
+			builder.WriteString(configs.Styles.UserGuide.Render(" ■ esc back"))
 		}
 		return builder.String()
 	}
@@ -66,12 +66,12 @@ func (model *Model) View() string {
 		builder.WriteString(configs.Styles.Status(configs.Colors.Muted).Render("↓ more below"))
 		builder.WriteString("\n")
 	}
-	builder.WriteString(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-	builder.WriteString(configs.Styles.UserGuide.Render("↑ up • ↓ down"))
+	builder.WriteString(configs.Styles.Menu.PaddingRight(1).Render("■"))
+	builder.WriteString(configs.Styles.UserGuide.Render("↑ up ■ ↓ down"))
 	if model.Search.Active {
-		builder.WriteString(configs.Styles.UserGuide.Render(" • esc clear"))
+		builder.WriteString(configs.Styles.UserGuide.Render(" ■ esc clear"))
 	} else {
-		builder.WriteString(configs.Styles.UserGuide.Render(" • esc back"))
+		builder.WriteString(configs.Styles.UserGuide.Render(" ■ esc back"))
 	}
 	return builder.String()
 }

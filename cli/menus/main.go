@@ -21,8 +21,8 @@ var Main = Menu{
 			},
 			Choice: search.Choice{Id: "create project", Description: "creates a new project"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ create project"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ create project"))
 				err = actions.CreateProject(actions.CreateProjectOptions{
 					Strict: *app.Strict,
 					Efs:    app.Efs,
@@ -37,8 +37,8 @@ var Main = Menu{
 			},
 			Choice: search.Choice{Id: "dev", Description: "runs air and vite in parallel"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ dev"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ dev"))
 				err = actions.Dev(actions.DevOptions{
 					Go:  *app.Go,
 					Air: *app.Air,
@@ -52,8 +52,8 @@ var Main = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "configure" },
 			Choice: search.Choice{Id: "configure", Description: "generates binaries, installs packages and creates app/dist"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ configure"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ configure"))
 				err = actions.Configure(actions.ConfigureOptions{
 					Go:     *app.Go,
 					Air:    *app.Air,
@@ -70,8 +70,8 @@ var Main = Menu{
 			},
 			Choice: search.Choice{Id: "install", Description: "installs packages"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ install"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ install"))
 				err = actions.Install(actions.InstallOptions{
 					Go:  *app.Go,
 					Bun: *app.Bun,
@@ -85,8 +85,8 @@ var Main = Menu{
 			},
 			Choice: search.Choice{Id: "update", Description: "updates packages"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ update"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ update"))
 				err = actions.Update(actions.UpdateOptions{
 					Go:  *app.Go,
 					Bun: *app.Bun,
@@ -98,8 +98,8 @@ var Main = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "add" },
 			Choice: search.Choice{Id: "add", Description: "adds packages"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ add"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ add"))
 				if *app.Strict {
 					err = errors.New("adding packages in strict mode is not allowed")
 					return
@@ -114,8 +114,8 @@ var Main = Menu{
 			},
 			Choice: search.Choice{Id: "migrate", Description: "migrate project database"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ migrate"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ migrate"))
 				err = actions.Migrate(actions.MigrateOptions{
 					Go:   *app.Go,
 					Tags: *app.Tags,
@@ -130,8 +130,8 @@ var Main = Menu{
 			},
 			Choice: search.Choice{Id: "build", Description: "builds project"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ build"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ build"))
 				err = actions.Build(actions.BuildOptions{
 					Go:     *app.Go,
 					Bun:    *app.Bun,
@@ -149,8 +149,8 @@ var Main = Menu{
 			},
 			Choice: search.Choice{Id: "prebuild", Description: "executes the ./pre project"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ prebuild"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ prebuild"))
 				err = actions.PreBuild(actions.PreBuildOptions{
 					Go:   *app.Go,
 					Tags: *app.Tags,
@@ -165,8 +165,8 @@ var Main = Menu{
 			},
 			Choice: search.Choice{Id: "postbuild", Description: "executes the ./post project"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ postbuild"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ postbuild"))
 				err = actions.PostBuild(actions.PostBuildOptions{
 					Go:   *app.Go,
 					Tags: *app.Tags,
@@ -181,8 +181,8 @@ var Main = Menu{
 			},
 			Choice: search.Choice{Id: "package", Description: "packages app"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ package"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ package"))
 				err = actions.Package(actions.PackageOptions{
 					Go:  *app.Go,
 					Bun: *app.Bun,
@@ -194,8 +194,8 @@ var Main = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "package-watch" },
 			Choice: search.Choice{Id: "package-watch", Description: "watches app and packages it"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ package-watch"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ package-watch"))
 				err = actions.PackageWatch(actions.PackageWatchOptions{Bun: *app.Bun})
 				return
 			},
@@ -214,8 +214,8 @@ var Main = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "asm" },
 			Choice: search.Choice{Id: "assembly explorer", Description: "starts the assembly explorer"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ assembly explorer"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ assembly explorer"))
 				err = actions.AssemblyExplorer(actions.AssemblyExplorerOptions{
 					Go:   *app.Go,
 					Bun:  *app.Bun,
@@ -228,8 +228,8 @@ var Main = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "check" },
 			Choice: search.Choice{Id: "check", Description: "checks for code errors"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ check"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ check"))
 				err = actions.Check(actions.CheckOptions{
 					Go:          *app.Go,
 					Bun:         *app.Bun,
@@ -244,8 +244,8 @@ var Main = Menu{
 			},
 			Choice: search.Choice{Id: "format", Description: "formats svelte and go code"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ format"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ format"))
 				return actions.Format(actions.FormatOptions{
 					Go:  *app.Go,
 					Bun: *app.Bun,
@@ -256,8 +256,8 @@ var Main = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "clean" },
 			Choice: search.Choice{Id: "clean", Description: "deletes .gen, .vite, app/{dist,node_modules}"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ clean"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ clean"))
 				err = actions.CleanProject(actions.CleanProjectOptions{Go: *app.Go})
 				return
 			},
@@ -266,8 +266,8 @@ var Main = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "reset" },
 			Choice: search.Choice{Id: "reset", Description: "deletes global cache"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ reset"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ reset"))
 				err = actions.Reset(actions.ResetOptions{})
 				return
 			},
@@ -276,8 +276,8 @@ var Main = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "clear" },
 			Choice: search.Choice{Id: "clear", Description: "clears terminal screen"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ clear"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ clear"))
 				err = actions.Clear(actions.ClearOptions{})
 				return
 			},
@@ -286,8 +286,8 @@ var Main = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "lock-packages" },
 			Choice: search.Choice{Id: "lock packages", Description: "locks js packages to the current exact version"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ lock packages"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ lock packages"))
 				err = actions.LockPackages(actions.LockPackagesOptions{})
 				return
 			},
@@ -296,8 +296,8 @@ var Main = Menu{
 			Active: func(menu *Menu, app apps.App, value string, query []string) bool { return value == "test" },
 			Choice: search.Choice{Id: "test", Description: "runts tests"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ test"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ test"))
 				err = actions.Test(actions.TestOptions{
 					Go:  *app.Go,
 					Bun: *app.Bun,
@@ -311,8 +311,8 @@ var Main = Menu{
 			},
 			Choice: search.Choice{Id: "version", Description: "shows binary version"},
 			Handle: func(menu *Menu, app apps.App, value string, query []string, depth int) (err error) {
-				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("⎚"))
-				fmt.Println(configs.Styles.Menu.Render("running ▷ version"))
+				fmt.Print(configs.Styles.Menu.PaddingRight(1).Render("■"))
+				fmt.Println(configs.Styles.Menu.Render("running ▸ version"))
 				err = actions.Version(actions.VersionOptions{Efs: app.Efs})
 				return
 			},

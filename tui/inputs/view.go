@@ -9,7 +9,7 @@ import (
 func (model *Model) View() string {
 	var builder strings.Builder
 	builder.WriteString(configs.Styles.Menu.Render("│"))
-	builder.WriteString(configs.Styles.Menu.PaddingLeft(1).Render("⏣ " + model.Prompt))
+	builder.WriteString(configs.Styles.Menu.PaddingLeft(1).Render("» " + model.Prompt))
 	builder.WriteString("\n")
 	builder.WriteString(configs.Styles.Menu.Render("│"))
 	builder.WriteString(configs.Styles.UserGuide.PaddingLeft(3).Render("⁋/> "))
@@ -33,9 +33,9 @@ func (model *Model) View() string {
 	builder.WriteString(configs.Styles.Menu.Render("│"))
 	builder.WriteString(configs.Styles.UserGuide.Render("enter submit"))
 	if model.Value != "" {
-		builder.WriteString(configs.Styles.UserGuide.Render(" • esc clear"))
+		builder.WriteString(configs.Styles.UserGuide.Render(" ■ esc clear"))
 	} else {
-		builder.WriteString(configs.Styles.UserGuide.Render(" • esc back"))
+		builder.WriteString(configs.Styles.UserGuide.Render(" ■ esc back"))
 	}
 	return builder.String()
 }
