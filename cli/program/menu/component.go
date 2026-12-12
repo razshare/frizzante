@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/razshare/frizzante/v2/cli/generations"
+	"github.com/razshare/frizzante/v2/cli/tui/components"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/histories"
@@ -20,7 +21,7 @@ func Component(
 	history *histories.History,
 	theme console.Theme,
 	efs embed.FS,
-) screens.Component {
+) components.Component {
 	const MenuCreateProjectId = 0
 	const MenuDevId = 1
 	const MenuConfigure = 2
@@ -31,7 +32,7 @@ func Component(
 	const MenuPrebuild = 7
 	const MenuFocusHistory = 8
 	var historyWasFocusedBefore bool
-	return screens.Component{
+	return components.Component{
 		Render: func(event events.Event) string {
 			isHistoryFocused, setHistoryFocused := console.Store[bool]("history", "focused")
 			defer func() { historyWasFocusedBefore = isHistoryFocused }()

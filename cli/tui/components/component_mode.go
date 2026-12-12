@@ -1,4 +1,4 @@
-package screens
+package components
 
 type ComponentMode int
 

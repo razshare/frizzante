@@ -1,6 +1,7 @@
 package input
 
 import (
+	"github.com/razshare/frizzante/v2/cli/tui/components"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
@@ -14,8 +15,8 @@ func Prompt(
 	message string,
 ) string {
 	result := make(chan string)
-	remove := screens.Add(screen, screens.Component{
-		Mode: screens.ComponentModeStack,
+	remove := screens.Add(screen, components.Component{
+		Mode: components.ComponentModeStack,
 		Render: func(event events.Event) string {
 			return sprint.Input(sprint.InputOptions{
 				Id:    message,

@@ -16,6 +16,7 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/apps"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/histories"
+	"github.com/razshare/frizzante/v2/cli/tui/layouts"
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/colors"
 	flag "github.com/spf13/pflag"
@@ -85,5 +86,5 @@ func main() {
 	screens.Add(&screen, histories.Component(app.Dispatcher, &history, theme, 5))
 	screens.Add(&screen, menu.Component(app.Dispatcher, &screen, &history, theme, efs))
 	defer apps.Stop(app)
-	apps.Start(app, &screen)
+	apps.Start(app, layouts.Stack(&screen))
 }

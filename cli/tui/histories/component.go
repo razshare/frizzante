@@ -5,10 +5,10 @@ import (
 	colors "image/color"
 	"strings"
 
+	"github.com/razshare/frizzante/v2/cli/tui/components"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
-	"github.com/razshare/frizzante/v2/cli/tui/screens"
 	"github.com/razshare/frizzante/v2/cli/tui/sprint"
 	"github.com/razshare/frizzante/v2/cli/tui/views"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/lists"
@@ -19,8 +19,8 @@ func Component(
 	history *History,
 	theme console.Theme,
 	height int,
-) screens.Component {
-	return screens.Component{
+) components.Component {
+	return components.Component{
 		Render: func(event events.Event) string {
 			var count int
 			if count = len(history.Items); count == 0 {

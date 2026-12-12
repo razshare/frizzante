@@ -3,8 +3,8 @@ package views
 import (
 	"strings"
 
+	"github.com/razshare/frizzante/v2/cli/tui/components"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
-	"github.com/razshare/frizzante/v2/cli/tui/screens"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/lists"
 )
 
@@ -15,7 +15,7 @@ func Component[T any](
 	onTopHintRender func() string,
 	onItemRender func(count, index int, item T) string,
 	onBottomHintRender func() string,
-) screens.Component {
+) components.Component {
 	if onTopHintRender == nil {
 		onTopHintRender = func() string {
 			return ""
@@ -31,7 +31,7 @@ func Component[T any](
 			return ""
 		}
 	}
-	return screens.Component{
+	return components.Component{
 		Render: func(event events.Event) string {
 			list.Mutex.Lock()
 			defer list.Mutex.Unlock()
