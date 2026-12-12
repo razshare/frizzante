@@ -35,13 +35,13 @@ func Component(
 		Render: func(event events.Event) string {
 			isHistoryFocused, setHistoryFocused := console.Store[bool]("history", "focused")
 			defer func() { historyWasFocusedBefore = isHistoryFocused }()
-			return sprint.Menu(sprint.MenuOptions{
-				Id:       "main",
-				Event:    event,
-				Theme:    theme,
-				Disabled: isHistoryFocused,
-				Items: []sprint.MenuItem{
-					{Id: MenuFocusHistory, Value: "focus history"},
+			var items []sprint.MenuItem
+			if len(history.Items) > 1 {
+				items = append(items, sprint.MenuItem{Id: MenuFocusHistory, Value: "focus history"})
+			}
+			items = append(
+				items,
+				[]sprint.MenuItem{
 					{Id: MenuCreateProjectId, Value: "create project"},
 					{Id: MenuDevId, Value: "dev"},
 					{Id: MenuConfigure, Value: "configure"},
@@ -50,7 +50,14 @@ func Component(
 					{Id: MenuMigrate, Value: "migrate"},
 					{Id: MenuBuild, Value: "build"},
 					{Id: MenuPrebuild, Value: "prebuild"},
-				},
+				}...,
+			)
+			return sprint.Menu(sprint.MenuOptions{
+				Id:       "main",
+				Event:    event,
+				Theme:    theme,
+				Disabled: isHistoryFocused,
+				Items:    items,
 				OnActivate: func(item sprint.MenuItem) {
 					go events.Tick(dispatcher)
 					switch item.Id {

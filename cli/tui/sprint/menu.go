@@ -36,10 +36,12 @@ func Menu(options MenuOptions) string {
 	if options.OnItemRender == nil {
 		options.OnItemRender = func(item MenuItem) (value string) {
 			var indicator string
-			if options.Disabled {
-				indicator = fmt.Sprintf("%s○%s", Color(options.Theme.UserInput), Bleach)
-			} else if item.Highlighted {
-				indicator = fmt.Sprintf("%s●%s", Color(options.Theme.Primary), Bleach)
+			if item.Highlighted {
+				if options.Disabled {
+					indicator = fmt.Sprintf("%s●%s", Color(options.Theme.UserInput), Bleach)
+				} else {
+					indicator = fmt.Sprintf("%s●%s", Color(options.Theme.Primary), Bleach)
+				}
 			} else {
 				indicator = fmt.Sprintf("%s○%s", Color(options.Theme.UserInput), Bleach)
 			}
