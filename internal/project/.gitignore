@@ -74,3 +74,5 @@ __debug*
 /main
 /cover.*
 /*.sqlite
+/.start
+/.start.exe
