@@ -28,7 +28,7 @@ func Menu(options MenuOptions) string {
 	if options.OnHeaderRender == nil {
 		options.OnHeaderRender = func() string {
 			return fmt.Sprintf(
-				"%s%s╭⛶➝ %s%s\n",
+				"%s%s┌⛶➝ %s%s\n",
 				Bold, Color(options.Theme.Secondary), options.Id, Bleach,
 			)
 		}
@@ -38,12 +38,12 @@ func Menu(options MenuOptions) string {
 			var indicator string
 			if item.Highlighted {
 				if options.Disabled {
-					indicator = fmt.Sprintf("%s●%s", Color(options.Theme.UserInput), Bleach)
+					indicator = fmt.Sprintf("%s◈%s", Color(options.Theme.UserInput), Bleach)
 				} else {
-					indicator = fmt.Sprintf("%s●%s", Color(options.Theme.Primary), Bleach)
+					indicator = fmt.Sprintf("%s◈%s", Color(options.Theme.Primary), Bleach)
 				}
 			} else {
-				indicator = fmt.Sprintf("%s○%s", Color(options.Theme.UserInput), Bleach)
+				indicator = fmt.Sprintf("%s◇%s", Color(options.Theme.UserInput), Bleach)
 			}
 			var content string
 			if options.Disabled {

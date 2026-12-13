@@ -23,7 +23,7 @@ func Confirm(options ConfirmOptions) string {
 	if options.OnTitleRender == nil {
 		options.OnTitleRender = func(title string) string {
 			return fmt.Sprintf(
-				"%s╭⌯➤ %s%s",
+				"%s┌⌯➤ %s%s",
 				Color(options.Theme.Secondary), title, Bleach,
 			)
 		}

@@ -81,6 +81,7 @@ func main() {
 	if app, err = apps.New(in, out); err != nil {
 		log.Fatal(err)
 	}
+	history.Width = 30
 	grid := grids.New(true, true)
 	screens.Add(&screen, grids.Move(grid, grids.Point{}, logo.Component(theme)))
 	screens.Add(&screen, grids.Move(grid, grids.Point{}, histories.Component(app.Dispatcher, &history, theme, 5)))

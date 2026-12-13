@@ -23,7 +23,7 @@ func Input(options InputOptions) string {
 	if options.OnTitleRender == nil {
 		options.OnTitleRender = func(title string) string {
 			return fmt.Sprintf(
-				"%s╭⌯➤ %s%s\n",
+				"%s┌⌯➤ %s%s\n",
 				Color(options.Theme.Secondary), title, Bleach,
 			)
 		}
