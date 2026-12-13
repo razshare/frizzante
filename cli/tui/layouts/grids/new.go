@@ -7,9 +7,9 @@ import (
 	"weak"
 
 	"github.com/razshare/frizzante/v2/cli/tui/components"
-	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
+	"github.com/razshare/frizzante/v2/cli/tui/sprint"
 )
 
 func New(justify, align bool) *Grid {
@@ -23,7 +23,7 @@ func New(justify, align bool) *Grid {
 		var lines []Line
 		for value := range strings.SplitSeq(original, "\n") {
 			line := Line{
-				Width: utf8.RuneCountInString(console.Printable(value)),
+				Width: utf8.RuneCountInString(sprint.Printable(value)),
 				Value: value,
 			}
 			componentWidth = max(componentWidth, line.Width)

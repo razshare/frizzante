@@ -85,5 +85,5 @@ func Confirm(options ConfirmOptions) string {
 		Color(options.Theme.Secondary),
 		Color(options.Theme.Hint), Bleach,
 	))
-	return builder.String()
+	return Fill(options.Theme, strings.TrimSpace(builder.String()), "")
 }

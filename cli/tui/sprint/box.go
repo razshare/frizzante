@@ -4,8 +4,6 @@ import (
 	"fmt"
 	"strings"
 	"unicode/utf8"
-
-	"github.com/razshare/frizzante/v2/cli/tui/console"
 )
 
 func Box(options BoxOptions) string {
@@ -58,7 +56,7 @@ func Box(options BoxOptions) string {
 			fmt.Sprintf("%s%s%s", valueColor, trimmed, Bleach),
 			borderColor, Bleach,
 		))
-		if widthLocal := utf8.RuneCountInString(console.Printable(trimmed)); widthLocal > width {
+		if widthLocal := utf8.RuneCountInString(Printable(trimmed)); widthLocal > width {
 			width = widthLocal
 		}
 		builder.WriteString(content + "\n")

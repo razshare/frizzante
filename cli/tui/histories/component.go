@@ -26,6 +26,32 @@ func Component(
 			if count = len(history.Items); count == 0 {
 				return ""
 			}
+			type Item struct {
+				Height int
+				Lines  []string
+			}
+			type ItemLine struct {
+				Item  *Item
+				Value string
+			}
+			var items []Item
+			var itemsLines []ItemLine
+			var countItemsLines int
+			for _, section := range history.Items {
+				if trimmed := strings.TrimSpace(sprint.Printable(section.Value)); trimmed == "" {
+					continue
+				}
+				var item Item
+				for line := range strings.SplitSeq(section.Value, "\n") {
+					item.Height++
+					countItemsLines++
+					itemsLines = append(itemsLines, ItemLine{
+						Item:  &item,
+						Value: line,
+					})
+				}
+				items = append(items, item)
+			}
 			current, setCurrent := console.Store[int]("history", "current")
 			defer func() { setCurrent(current) }()
 			focused, setFocused := console.Store[bool]("history", "focused")
@@ -38,18 +64,21 @@ func Component(
 					defer func() { go events.Tick(dispatcher) }()
 				case events.Is(event, keys.ArrowDown...):
 					if focused {
-						current++
-						current %= count
+						value := itemsLines[current].Item.Height
+						current += value
+						current %= countItemsLines
 					}
 				case events.Is(event, keys.ArrowUp...):
 					if focused {
-						if current--; current < 0 {
-							current = count - 1
+						value := itemsLines[current].Item.Height
+						if current -= value; current < 0 {
+							current = countItemsLines - 1
 						}
 					}
 				}
 			} else {
-				current = count - 1
+				value := itemsLines[current].Item.Height
+				current = countItemsLines - value
 			}
 			var builder strings.Builder
 			builder.WriteString(sprint.Color(theme.Info))
@@ -57,19 +86,12 @@ func Component(
 			builder.WriteString(fmt.Sprintf("╭⏱ %s\n", "history"))
 			builder.WriteString(sprint.Bleach)
 			builder.WriteString(sprint.Color(theme.Info))
-			var lines []string
-			for _, section := range history.Items {
-				if trimmed := strings.TrimSpace(console.Printable(section.Value)); trimmed == "" {
-					continue
-				}
-				lines = append(lines, strings.Split(section.Value, "\n")...)
-			}
 			var content strings.Builder
-			view := views.Component[string](
+			view := views.Component[ItemLine](
 				current, height,
-				&lists.Async[string]{Items: lines},
+				&lists.Async[ItemLine]{Items: itemsLines},
 				func() string { return "" },
-				func(count, index int, line string) string {
+				func(count, index int, line ItemLine) string {
 					content.Reset()
 					var indicator string
 					if isLineHighlighted := current == index; isLineHighlighted {
@@ -79,29 +101,30 @@ func Component(
 						} else {
 							color = theme.Hint
 						}
-						indicator = fmt.Sprintf("%s➤%s",
+						indicator = fmt.Sprintf(
+							"%s➤%s",
 							sprint.Color(color), sprint.Bleach,
 						)
 					} else {
 						indicator = " "
 					}
-					if isLastLine := index+1 == count; isLastLine {
+					if isLastItem := index+1 == count; isLastItem {
 						content.WriteString(fmt.Sprintf(
 							"%s⩩%s%s%s%s\n",
-							sprint.Color(theme.Info), indicator, sprint.Bleach, line, sprint.Bleach,
+							sprint.Color(theme.Info), indicator, sprint.Bleach, line.Value, sprint.Bleach,
 						))
 						return content.String()
 					}
 					content.WriteString(fmt.Sprintf(
 						"%s│%s%s%s%s\n",
-						sprint.Color(theme.Info), indicator, sprint.Bleach, line, sprint.Bleach,
+						sprint.Color(theme.Info), indicator, sprint.Bleach, line.Value, sprint.Bleach,
 					))
 					return content.String()
 				},
 				func() string { return "" },
 			)
 			builder.WriteString(view.Render(event))
-			return builder.String()
+			return sprint.Fill(theme, strings.TrimSpace(builder.String()), ".")
 		},
 	}
 }

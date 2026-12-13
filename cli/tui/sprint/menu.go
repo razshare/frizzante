@@ -28,7 +28,7 @@ func Menu(options MenuOptions) string {
 	if options.OnHeaderRender == nil {
 		options.OnHeaderRender = func() string {
 			return fmt.Sprintf(
-				"%s%s╭⛶➝ %s %s\n",
+				"%s%s╭⛶➝ %s%s\n",
 				Bold, Color(options.Theme.Secondary), options.Id, Bleach,
 			)
 		}
@@ -128,5 +128,5 @@ func Menu(options MenuOptions) string {
 	builder.WriteString(options.OnHeaderRender())
 	builder.WriteString(view.Render(options.Event))
 	builder.WriteString(options.OnFooterRender())
-	return builder.String()
+	return Fill(options.Theme, strings.TrimSpace(builder.String()), ".")
 }

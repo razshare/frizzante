@@ -68,7 +68,7 @@ func Input(options InputOptions) string {
 	default:
 		content := string(options.Event.Data)
 		newValue := value + content
-		value = console.Printable(newValue)
+		value = Printable(newValue)
 	}
 	builder.WriteString(options.OnTitleRender(options.Id))
 	builder.WriteString(options.OnValueRender(value))
@@ -77,5 +77,5 @@ func Input(options InputOptions) string {
 		Color(options.Theme.Secondary),
 		Color(options.Theme.Hint), Bleach,
 	))
-	return builder.String()
+	return Fill(options.Theme, strings.TrimSpace(builder.String()), ".")
 }

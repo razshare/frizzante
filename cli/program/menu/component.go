@@ -69,7 +69,7 @@ func Component(
 								return
 							}
 							projectName := input.Prompt(dispatcher, screen, theme, "give the project a name")
-							histories.Successf(history, theme, "project %s created with success!", projectName)
+							histories.Successf(history, theme, "project %s\n created with success!", projectName)
 							return
 							if err := generations.Project(generations.ProjectOptions{
 								Name: projectName,

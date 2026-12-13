@@ -37,7 +37,7 @@ func Spinner(options SpinnerOptions) string {
 			Spacer,
 		)
 		builder.WriteString(title)
-		if delta := width - utf8.RuneCountInString(console.Printable(title)); delta > 0 {
+		if delta := width - utf8.RuneCountInString(Printable(title)); delta > 0 {
 			builder.WriteString(strings.Repeat(Spacer, delta))
 		}
 		builder.WriteString(Bleach)
@@ -50,7 +50,7 @@ func Spinner(options SpinnerOptions) string {
 				builder.WriteString(Color(options.Theme.InfoDark))
 				lineLocal := fmt.Sprintf("%s│  %s%s", Spacer, line, Spacer)
 				builder.WriteString(lineLocal)
-				if delta := width - utf8.RuneCountInString(console.Printable(lineLocal)); delta > 0 {
+				if delta := width - utf8.RuneCountInString(Printable(lineLocal)); delta > 0 {
 					builder.WriteString(strings.Repeat(Spacer, delta))
 				}
 				builder.WriteString(Bleach)
@@ -61,7 +61,7 @@ func Spinner(options SpinnerOptions) string {
 		builder.WriteString(Color(options.Theme.InfoDark))
 		tail := fmt.Sprintf("%s•%s", Spacer, Spacer)
 		builder.WriteString(tail)
-		if delta := width - utf8.RuneCountInString(console.Printable(tail)); delta > 0 {
+		if delta := width - utf8.RuneCountInString(Printable(tail)); delta > 0 {
 			builder.WriteString(strings.Repeat(Spacer, delta))
 		}
 		builder.WriteString(Bleach)
@@ -70,7 +70,7 @@ func Spinner(options SpinnerOptions) string {
 	}
 	var width int
 	for line := range strings.SplitSeq(draw(0), "\n") {
-		if widthLine := utf8.RuneCountInString(console.Printable(line)); widthLine > width {
+		if widthLine := utf8.RuneCountInString(Printable(line)); widthLine > width {
 			width = widthLine
 		}
 	}

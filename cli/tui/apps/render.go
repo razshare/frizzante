@@ -6,6 +6,7 @@ import (
 
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
+	"github.com/razshare/frizzante/v2/cli/tui/sprint"
 )
 
 func Render(app *App, screen *screens.Screen, value string) {
@@ -66,7 +67,7 @@ func Render(app *App, screen *screens.Screen, value string) {
 		} else {
 			builder.WriteString(MoveToColumnStart)
 			builder.WriteString("\r")
-			builder.WriteString(console.MoveRight(utf8.RuneCountInString(console.Printable(frame))))
+			builder.WriteString(console.MoveRight(utf8.RuneCountInString(sprint.Printable(frame))))
 		}
 	}
 	builder.WriteString(ClearUntilEnd)

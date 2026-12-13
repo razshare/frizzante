@@ -35,7 +35,6 @@ import (
 //go:embed internal/project/app/.prettierrc
 //go:embed internal/project/app/.prettierignore
 var efs embed.FS
-
 var in = os.Stdin
 var out = os.Stdout
 var theme = console.Theme{
