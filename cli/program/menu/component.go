@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/razshare/frizzante/v2/cli/generations"
 	"github.com/razshare/frizzante/v2/cli/tui/components"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
@@ -68,13 +69,13 @@ func Component(
 								return
 							}
 							projectName := input.Prompt(dispatcher, screen, theme, "give the project a name")
-							//if err := generations.Project(generations.ProjectOptions{
-							//	Name: projectName,
-							//	Efs:  efs,
-							//}); err != nil {
-							//	histories.Add(history, sprint.Error(theme, err))
-							//	return
-							//}
+							if err := generations.Project(generations.ProjectOptions{
+								Name: projectName,
+								Efs:  efs,
+							}); err != nil {
+								histories.Add(history, sprint.Error(theme, err))
+								return
+							}
 							histories.Add(history, sprint.Success(theme, fmt.Sprintf("project %s created with success!", projectName)))
 							step1 := fmt.Sprintf("1. cd %s", projectName)
 							step2 := fmt.Sprintf("2. frizzante configure")
