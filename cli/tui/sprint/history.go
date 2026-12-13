@@ -38,10 +38,9 @@ func History(options HistoryOptions) string {
 		var item Item
 		for line := range strings.SplitSeq(section, "\n") {
 			item.Height++
-			itemsLines = append(itemsLines, ItemLine{
-				Item:  &item,
-				Value: line,
-			})
+			itemLine := ItemLine{Item: &item, Value: line}
+			item.Lines = append(item.Lines, line)
+			itemsLines = append(itemsLines, itemLine)
 		}
 		items = append(items, item)
 	}
@@ -57,18 +56,15 @@ func History(options HistoryOptions) string {
 			setFocused(focused)
 			defer func() { go events.Tick(dispatcher) }()
 		case events.Is(event, keys.ArrowDown...):
-			value := itemsLines[current].Item.Height
-			current += value
+			current++
 			current %= countItemsLines
 		case events.Is(event, keys.ArrowUp...):
-			value := itemsLines[current].Item.Height
-			if current -= value; current < 0 {
-				current = countItemsLines + current
+			if current--; current < 0 {
+				current = countItemsLines - 1
 			}
 		}
 	} else {
-		value := itemsLines[current].Item.Height
-		current = countItemsLines - value
+		current = countItemsLines - 1
 	}
 	var builder strings.Builder
 	builder.WriteString(Color(theme.Info))
@@ -99,7 +95,7 @@ func History(options HistoryOptions) string {
 					color = theme.Hint
 				}
 				indicator = fmt.Sprintf(
-					"%s➤%s",
+					"%s▶%s",
 					Color(color), Bleach,
 				)
 			} else {
