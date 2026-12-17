@@ -29,7 +29,7 @@ func Sqlc(options SqlcOptions) (err error) {
 	}); err != nil {
 		return
 	}
-	err = caches.Install(caches.InstallOptions{
+	err = caches.Init(caches.InstallOptions{
 		FromFileName:    fileName,
 		ToDirectoryName: filepath.Dir(options.Sqlc),
 	})

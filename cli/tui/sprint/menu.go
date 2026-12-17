@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
 	"github.com/razshare/frizzante/v2/cli/tui/views"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/lists"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 func Menu(options MenuOptions) string {
@@ -89,13 +89,12 @@ func Menu(options MenuOptions) string {
 		}
 	}
 	length := len(options.Items)
-	current, setCurrent := console.Store[int]("menu", options.Id, "current")
-	defer func() { setCurrent(current) }()
+	current, setCurrent := stores.Writable[int]("menu", options.Id, "current")
 	if !options.Disabled {
 		switch true {
 		case events.Is(options.Event, keys.Enter):
 			for index, item := range options.Items {
-				if item.Highlighted = index == current; !item.Highlighted {
+				if item.Highlighted = index == current(); !item.Highlighted {
 					continue
 				}
 				options.OnActivate(item)
@@ -104,23 +103,22 @@ func Menu(options MenuOptions) string {
 		case events.Is(options.Event, keys.Escape):
 			options.OnDeactivate()
 		case events.Is(options.Event, keys.ArrowDown...):
-			current++
-			current %= length
+			setCurrent((current() + 1) % length)
 		case events.Is(options.Event, keys.ArrowUp...):
-			if current <= 0 {
-				current = length - 1
+			if current() <= 0 {
+				setCurrent(length - 1)
 			} else {
-				current--
+				setCurrent(current() - 1)
 			}
 		}
 	}
 	view := views.Component(
 		options.Id,
-		current, options.Height,
+		current(), options.Height,
 		&lists.Async[MenuItem]{Items: options.Items},
 		func() string { return options.OnTopHintRender() },
 		func(_, index int, item MenuItem) string {
-			item.Highlighted = current == index
+			item.Highlighted = current() == index
 			return options.OnItemRender(item)
 		},
 		func() string { return options.OnBottomHintRender() },

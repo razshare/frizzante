@@ -13,4 +13,5 @@ type ProjectOptions struct {
 	Confirm     console.Confirm
 	Info        console.Info
 	Success     console.Success
+	Failure     console.Failure
 }

@@ -3,9 +3,10 @@ package menu
 import (
 	"embed"
 	"fmt"
-	"strings"
 
-	"github.com/razshare/frizzante/v2/cli/generations"
+	"github.com/razshare/frizzante/v2/cli/program"
+	"github.com/razshare/frizzante/v2/cli/program/actions"
+	"github.com/razshare/frizzante/v2/cli/tui/animations"
 	"github.com/razshare/frizzante/v2/cli/tui/components"
 	"github.com/razshare/frizzante/v2/cli/tui/confirms"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
@@ -14,6 +15,7 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/inputs"
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
 	"github.com/razshare/frizzante/v2/cli/tui/sprint"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 func Component(
@@ -22,6 +24,7 @@ func Component(
 	history *histories.History,
 	theme console.Theme,
 	efs embed.FS,
+	flags program.Flags,
 ) components.Component {
 	const MenuCreateProjectId = 0
 	const MenuDevId = 1
@@ -51,20 +54,27 @@ func Component(
 	var confirm console.Confirm = func(message string) bool {
 		return confirms.Prompt(dispatcher, screen, theme, message)
 	}
+	configuring, setConfiguring := stores.Writable[bool]("menu", "configuring")
 	return components.Component{
 		Render: func(event events.Event) string {
-			isHistoryFocused, setHistoryFocused := console.Store[bool]("history", "focused")
-			defer func() { historyWasFocusedBefore = isHistoryFocused }()
+			isHistoryFocused, setHistoryFocused := stores.Writable[bool]("history", "focused")
+			defer func() { historyWasFocusedBefore = isHistoryFocused() }()
 			var items []sprint.MenuItem
 			if len(history.Items) > 1 {
 				items = append(items, sprint.MenuItem{Id: MenuFocusHistory, Value: "focus history"})
+			}
+			var configure string
+			if configuring() {
+				configure = fmt.Sprintf("configure %s", animations.Frame("spinner"))
+			} else {
+				configure = "configure"
 			}
 			items = append(
 				items,
 				[]sprint.MenuItem{
 					{Id: MenuCreateProjectId, Value: "create project"},
 					{Id: MenuDevId, Value: "dev"},
-					{Id: MenuConfigure, Value: "configure"},
+					{Id: MenuConfigure, Value: configure},
 					{Id: MenuInstall, Value: "install"},
 					{Id: MenuUpdate, Value: "update"},
 					{Id: MenuMigrate, Value: "migrate"},
@@ -76,7 +86,7 @@ func Component(
 				Id:       "main",
 				Event:    event,
 				Theme:    theme,
-				Disabled: isHistoryFocused,
+				Disabled: isHistoryFocused(),
 				Items:    items,
 				OnActivate: func(item sprint.MenuItem) {
 					go events.Tick(dispatcher)
@@ -84,7 +94,7 @@ func Component(
 					case MenuCreateProjectId:
 						go func() {
 							defer events.Tick(dispatcher)
-							if historyWasFocusedBefore && !isHistoryFocused {
+							if historyWasFocusedBefore && !isHistoryFocused() {
 								return
 							}
 							var projectName string
@@ -92,48 +102,26 @@ func Component(
 								failure("project name cannot be empty")
 								return
 							}
-							if err := generations.Project(generations.ProjectOptions{
-								Name:    projectName,
-								Efs:     efs,
-								Confirm: confirm,
-								Info:    info,
-								Success: success,
-							}); err != nil {
-								failure(err.Error())
+							if !actions.GenerateProject(failure, info, success, tip, confirm, efs, []string{}, projectName) {
 								return
 							}
-							success(fmt.Sprintf("project %s created with success!", projectName))
-							step1 := fmt.Sprintf("1. cd %s", projectName)
-							step2 := fmt.Sprintf("2. frizzante configure")
-							step3 := fmt.Sprintf("3. frizzante migrate")
-							step4 := fmt.Sprintf("4. frizzante dev")
-							length1 := len(step1)
-							length2 := len(step2)
-							length3 := len(step3)
-							length4 := len(step4)
-							width := max(length1, length2)
-							padding1 := strings.Repeat(" ", width-length1)
-							padding2 := strings.Repeat(" ", width-length2)
-							padding3 := strings.Repeat(" ", width-length3)
-							padding4 := strings.Repeat(" ", width-length4)
-							comment1 := fmt.Sprintf("%s#changes directory to %s", padding1, projectName)
-							comment2 := fmt.Sprintf("%s#configures the project", padding2)
-							comment3 := fmt.Sprintf("%s#migrates local database", padding3)
-							comment4 := fmt.Sprintf("%s#starts development mode", padding4)
-							tip(strings.Join([]string{
-								"## next steps",
-								fmt.Sprintf("%s %s", step1, comment1),
-								fmt.Sprintf("%s %s", step2, comment2),
-								fmt.Sprintf("%s %s", step3, comment3),
-								fmt.Sprintf("%s %s", step4, comment4),
-							}, "\n"))
-							return
 						}()
 						// Noop.
 					case MenuDevId:
 						// Noop.
 					case MenuConfigure:
-						// Noop.
+						if configuring() {
+							return
+						}
+						go events.Tick(dispatcher)
+						setConfiguring(true)
+						go func() {
+							actions.ConfigureProject(
+								failure, info, success,
+								*flags.Tags, *flags.Go, *flags.Bun, *flags.Air,
+							)
+							setConfiguring(false)
+						}()
 					case MenuInstall:
 						// Noop.
 					case MenuUpdate:
@@ -146,7 +134,7 @@ func Component(
 						// Noop.
 					case MenuFocusHistory:
 						defer func() { go events.Tick(dispatcher) }()
-						if historyWasFocusedBefore && !isHistoryFocused {
+						if historyWasFocusedBefore && !isHistoryFocused() {
 							return
 						}
 						setHistoryFocused(true)

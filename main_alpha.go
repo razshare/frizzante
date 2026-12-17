@@ -8,11 +8,13 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/razshare/frizzante/v2/cli/extensions"
 	"github.com/razshare/frizzante/v2/cli/program"
 	"github.com/razshare/frizzante/v2/cli/program/logo"
 	"github.com/razshare/frizzante/v2/cli/program/menu"
+	"github.com/razshare/frizzante/v2/cli/tui/animations"
 	"github.com/razshare/frizzante/v2/cli/tui/apps"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/histories"
@@ -83,9 +85,13 @@ func main() {
 	}
 	history.Width = 30
 	grid := grids.New(true, true)
+	animations.Register("pointer", "▶", "▷")
+	animations.Register("spinner", "⯌ ", "⯏ ", "⯎ ", "⯍ ")
+	stopAnimations := animations.Play(app.Dispatcher, 1*time.Second)
+	defer stopAnimations()
 	screens.Add(&screen, grids.Move(grid, grids.Point{}, logo.Component(theme)))
 	screens.Add(&screen, grids.Move(grid, grids.Point{}, histories.Component(app.Dispatcher, &history, theme, 5)))
-	screens.Add(&screen, grids.Move(grid, grids.Point{}, menu.Component(app.Dispatcher, &screen, &history, theme, efs)))
+	screens.Add(&screen, grids.Move(grid, grids.Point{}, menu.Component(app.Dispatcher, &screen, &history, theme, efs, flags)))
 	defer apps.Stop(app)
 	apps.Start(app, &screen, grid.Layout)
 }

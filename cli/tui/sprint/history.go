@@ -4,13 +4,13 @@ import (
 	"fmt"
 	colors "image/color"
 	"strings"
-	"time"
 
-	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/cli/tui/animations"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
 	"github.com/razshare/frizzante/v2/cli/tui/views"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/lists"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 func History(options HistoryOptions) string {
@@ -46,26 +46,23 @@ func History(options HistoryOptions) string {
 		items = append(items, item)
 	}
 	countItemsLines := len(itemsLines)
-	current, setCurrent := console.Store[int]("history", "current")
-	defer func() { setCurrent(current) }()
-	focused, setFocused := console.Store[bool]("history", "focused")
-	if focused {
+	current, setCurrent := stores.Writable[int]("history", "current")
+	focused, setFocused := stores.Writable[bool]("history", "focused")
+	if focused() {
 		switch true {
 		case events.Is(event, keys.Escape),
 			events.Is(event, keys.Enter):
-			focused = false
-			setFocused(focused)
+			setFocused(false)
 			defer func() { go events.Tick(dispatcher) }()
 		case events.Is(event, keys.ArrowDown...):
-			current++
-			current %= countItemsLines
+			setCurrent((current() + 1) % countItemsLines)
 		case events.Is(event, keys.ArrowUp...):
-			if current--; current < 0 {
-				current = countItemsLines - 1
+			if setCurrent(current() - 1); current() < 0 {
+				setCurrent(countItemsLines - 1)
 			}
 		}
 	} else {
-		current = countItemsLines - 1
+		setCurrent(countItemsLines - 1)
 	}
 	var builder strings.Builder
 	builder.WriteString(Color(theme.Info))
@@ -76,7 +73,7 @@ func History(options HistoryOptions) string {
 	var content strings.Builder
 	view := views.Component(
 		options.Id,
-		current, height,
+		current(), height,
 		&lists.Async[ItemLine]{Items: itemsLines},
 		func() string {
 			return fmt.Sprintf(
@@ -89,16 +86,16 @@ func History(options HistoryOptions) string {
 		func(count, index int, line ItemLine) string {
 			content.Reset()
 			var indicator string
-			if isLineHighlighted := current == index; isLineHighlighted {
+			if isLineHighlighted := current() == index; isLineHighlighted {
 				var color colors.RGBA
-				if focused {
+				if focused() {
 					color = theme.Info
 				} else {
 					color = theme.Hint
 				}
 				var pointer string
-				if focused {
-					pointer, _ = Animation(dispatcher, 1*time.Second, "▶", "▷")
+				if focused() {
+					pointer = animations.Frame("pointer")
 				} else {
 					pointer = "▶"
 				}

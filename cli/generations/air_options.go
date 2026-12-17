@@ -1,5 +1,8 @@
 package generations
 
+import "github.com/razshare/frizzante/v2/cli/tui/console"
+
 type AirOptions struct {
-	Air string
+	Air     string
+	Failure console.Failure
 }

@@ -4,9 +4,9 @@ import (
 	"strings"
 
 	"github.com/razshare/frizzante/v2/cli/tui/components"
-	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/lists"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 func Component[T any](
@@ -37,21 +37,24 @@ func Component[T any](
 		Render: func(event events.Event) string {
 			list.Mutex.Lock()
 			defer list.Mutex.Unlock()
-			previous, setPrevious := console.Store[View[T]]("view", id, "previous")
-			defer func() { setPrevious(previous) }()
-			if countItems := len(previous.Items); countItems == 0 {
-				previous.Items = list.Items
-				previous.Start = 0
-				previous.End = height
-			} else if listHasChanged := countItems != len(list.Items); listHasChanged {
-				previous.Items = list.Items
+			previous, setPrevious := stores.Writable[View[T]]("view", id, "previous")
+			if countItems := len(previous().Items); countItems == 0 {
+				setPrevious(View[T]{
+					Items: list.Items,
+					Start: 0,
+					End:   height,
+				})
+			} else {
+				value := previous()
+				value.Items = list.Items
+				setPrevious(value)
 			}
 			view := New(ViewOptions[T]{
 				Height:   height,
 				Position: position,
-				Previous: previous,
+				Previous: previous(),
 			})
-			previous = *view
+			setPrevious(*view)
 			length := len(list.Items)
 			var builder strings.Builder
 			if hasMoreAbove := view.Start > 0; hasMoreAbove {
