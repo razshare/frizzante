@@ -115,6 +115,7 @@ func Menu(options MenuOptions) string {
 		}
 	}
 	view := views.Component(
+		options.Id,
 		current, options.Height,
 		&lists.Async[MenuItem]{Items: options.Items},
 		func() string { return options.OnTopHintRender() },

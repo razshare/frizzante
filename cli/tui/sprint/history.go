@@ -74,6 +74,7 @@ func History(options HistoryOptions) string {
 	builder.WriteString(Color(theme.Info))
 	var content strings.Builder
 	view := views.Component[ItemLine](
+		options.Id,
 		current, height,
 		&lists.Async[ItemLine]{Items: itemsLines},
 		func() string {

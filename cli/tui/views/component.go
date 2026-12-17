@@ -4,12 +4,14 @@ import (
 	"strings"
 
 	"github.com/razshare/frizzante/v2/cli/tui/components"
+	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/lists"
 )
 
 func Component[T any](
-	current int,
+	id string,
+	position int,
 	height int,
 	list *lists.Async[T],
 	onTopHintRender func() string,
@@ -35,22 +37,31 @@ func Component[T any](
 		Render: func(event events.Event) string {
 			list.Mutex.Lock()
 			defer list.Mutex.Unlock()
+			previous, setPrevious := console.Store[View[T]]("view", id, "previous")
+			if len(previous.Items) == 0 {
+				previous.Items = list.Items
+				previous.Start = 0
+				previous.End = height
+			}
+			defer func() { setPrevious(previous) }()
 			view := New(ViewOptions[T]{
-				Height:  height,
-				Items:   list.Items,
-				Current: current,
+				Height:   height,
+				Position: position,
+				Previous: previous,
 			})
+			previous = *view
 			length := len(list.Items)
 			var builder strings.Builder
-			if hasMoreAbove := view.PositionStart > 0; hasMoreAbove {
+			if hasMoreAbove := view.Start > 0; hasMoreAbove {
 				builder.WriteString(onTopHintRender())
 			}
-			relativeCount := view.PositionStart + len(view.ItemsVisible)
-			for index, item := range view.ItemsVisible {
-				relativeIndex := view.PositionStart + index
+			window := view.Items[view.Start:view.End]
+			relativeCount := view.Start + len(window)
+			for index, item := range window {
+				relativeIndex := view.Start + index
 				builder.WriteString(onItemRender(relativeCount, relativeIndex, item))
 			}
-			if hasMoreBelow := view.PositionEnd < length; hasMoreBelow {
+			if hasMoreBelow := view.End < length; hasMoreBelow {
 				builder.WriteString(onBottomHintRender())
 			}
 			return builder.String()

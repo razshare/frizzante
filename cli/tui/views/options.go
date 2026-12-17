@@ -1,7 +1,7 @@
 package views
 
 type ViewOptions[T any] struct {
-	Items   []T
-	Current int
-	Height  int
+	Previous View[T]
+	Position int
+	Height   int
 }

@@ -1,27 +1,43 @@
 package views
 
 func New[T any](options ViewOptions[T]) *View[T] {
-	var start int
-	var end int
+	previous := options.Previous
+	previousStart := previous.Start
+	previousEnd := previous.End
+	position := options.Position
 	height := options.Height
-	items := options.Items
-	if options.Current < height {
-		end = min(height, len(items))
-	} else {
-		end = options.Current + 1
+	items := previous.Items
+	if len(items) > 0 {
+		if position < previousStart {
+			start := position
+			end := start + height
+			if countItems := len(items); end+1 > countItems {
+				if end = countItems - 1; end < 0 {
+					end = 0
+				}
+			}
+			return &View[T]{
+				Items: items,
+				Start: start,
+				End:   end,
+			}
+		}
+		if position >= previousEnd {
+			end := position + 1
+			var start int
+			if start = end - height; start < 0 {
+				start = 0
+			}
+			return &View[T]{
+				Items: items,
+				Start: start,
+				End:   end,
+			}
+		}
 	}
-	if start = end - height; start < 0 {
-		start = 0
-	}
-	visibleItems := items[start:end]
-	invisiblePrefix := items[:start]
-	invisibleSuffix := items[end:]
 	return &View[T]{
-		ItemsAll:      items,
-		ItemsVisible:  visibleItems,
-		ItemsPrefix:   invisiblePrefix,
-		ItemsSuffix:   invisibleSuffix,
-		PositionStart: start,
-		PositionEnd:   end,
+		Items: items,
+		Start: previousStart,
+		End:   previousEnd,
 	}
 }
