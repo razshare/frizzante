@@ -39,10 +39,12 @@ func Component[T any](
 			defer list.Mutex.Unlock()
 			previous, setPrevious := console.Store[View[T]]("view", id, "previous")
 			defer func() { setPrevious(previous) }()
-			if len(previous.Items) == 0 {
+			if countItems := len(previous.Items); countItems == 0 {
 				previous.Items = list.Items
 				previous.Start = 0
 				previous.End = height
+			} else if listHasChanged := countItems != len(list.Items); listHasChanged {
+				previous.Items = list.Items
 			}
 			view := New(ViewOptions[T]{
 				Height:   height,

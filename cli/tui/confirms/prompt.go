@@ -1,4 +1,4 @@
-package input
+package confirms
 
 import (
 	"github.com/razshare/frizzante/v2/cli/tui/components"
@@ -13,20 +13,20 @@ func Prompt(
 	screen *screens.Screen,
 	theme console.Theme,
 	message string,
-) string {
-	result := make(chan string)
+) bool {
+	result := make(chan bool)
 	remove := screens.Add(screen, components.Component{
 		Mode: components.ComponentModeStack,
 		Render: func(event events.Event) string {
-			return sprint.Input(sprint.InputOptions{
+			return sprint.Confirm(sprint.ConfirmOptions{
 				Id:    message,
 				Event: event,
 				Theme: theme,
-				OnActivate: func(value string) {
+				OnActivate: func(value bool) {
 					result <- value
 				},
 				OnDeactivate: func() {
-					result <- ""
+					result <- false
 				},
 			})
 		},

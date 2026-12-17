@@ -12,9 +12,7 @@ func New[T any](options ViewOptions[T]) *View[T] {
 			start := position
 			end := start + height
 			if countItems := len(items); end+1 > countItems {
-				if end = countItems - 1; end < 0 {
-					end = 0
-				}
+				end = countItems
 			}
 			return &View[T]{
 				Items: items,
@@ -24,6 +22,9 @@ func New[T any](options ViewOptions[T]) *View[T] {
 		}
 		if position >= previousEnd {
 			end := position + 1
+			if countItems := len(items); end > countItems {
+				end = countItems
+			}
 			var start int
 			if start = end - height; start < 0 {
 				start = 0
@@ -35,9 +36,14 @@ func New[T any](options ViewOptions[T]) *View[T] {
 			}
 		}
 	}
+	start := previousStart
+	end := previousEnd
+	if countItems := len(items); end > countItems {
+		end = countItems
+	}
 	return &View[T]{
 		Items: items,
-		Start: previousStart,
-		End:   previousEnd,
+		Start: start,
+		End:   end,
 	}
 }

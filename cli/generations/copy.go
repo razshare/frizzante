@@ -8,8 +8,6 @@ import (
 
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/embeds"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/files"
-	"github.com/razshare/frizzante/v2/tui/confirm"
-	"github.com/razshare/frizzante/v2/tui/messages"
 )
 
 func Copy(options CopyOptions) (err error) {
@@ -18,11 +16,7 @@ func Copy(options CopyOptions) (err error) {
 			err = fmt.Errorf("%s already exists", options.To)
 			return
 		}
-		var yesRemove bool
-		if yesRemove, err = confirm.Sendf(true, "%s already exists. Remove?", options.To); err != nil {
-			return
-		}
-		if !yesRemove {
+		if !options.Confirm(fmt.Sprintf("%s already exists. Remove?", options.To)) {
 			err = fmt.Errorf("%s already exists", options.To)
 			return
 		}
@@ -37,7 +31,7 @@ func Copy(options CopyOptions) (err error) {
 		}
 		for _, entry := range entries {
 			if os.Getenv("DEBUG") == "1" {
-				messages.Infof("embedded file: %s", entry)
+				options.Info(fmt.Sprintf("embedded file: %s", entry))
 			}
 			if options.Ignore != nil {
 				var ignored bool
@@ -71,6 +65,6 @@ func Copy(options CopyOptions) (err error) {
 		err = fmt.Errorf("%s not found", options.From)
 		return
 	}
-	messages.Successf("%s created", options.To)
+	options.Success(fmt.Sprintf("%s created", options.To))
 	return
 }

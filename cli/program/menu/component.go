@@ -7,10 +7,11 @@ import (
 
 	"github.com/razshare/frizzante/v2/cli/generations"
 	"github.com/razshare/frizzante/v2/cli/tui/components"
+	"github.com/razshare/frizzante/v2/cli/tui/confirms"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/histories"
-	"github.com/razshare/frizzante/v2/cli/tui/input"
+	"github.com/razshare/frizzante/v2/cli/tui/inputs"
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
 	"github.com/razshare/frizzante/v2/cli/tui/sprint"
 )
@@ -32,6 +33,24 @@ func Component(
 	const MenuPrebuild = 7
 	const MenuFocusHistory = 8
 	var historyWasFocusedBefore bool
+	var success console.Success = func(message string) {
+		histories.Add(history, sprint.Success(theme, message))
+	}
+	var failure console.Failure = func(message string) {
+		histories.Add(history, sprint.Failure(theme, message))
+	}
+	var tip console.Tip = func(message string) {
+		histories.Add(history, sprint.Tip(theme, message))
+	}
+	var info console.Info = func(message string) {
+		histories.Add(history, sprint.Info(theme, message))
+	}
+	var input console.Input = func(message string) string {
+		return inputs.Prompt(dispatcher, screen, theme, message)
+	}
+	var confirm console.Confirm = func(message string) bool {
+		return confirms.Prompt(dispatcher, screen, theme, message)
+	}
 	return components.Component{
 		Render: func(event events.Event) string {
 			isHistoryFocused, setHistoryFocused := console.Store[bool]("history", "focused")
@@ -68,15 +87,22 @@ func Component(
 							if historyWasFocusedBefore && !isHistoryFocused {
 								return
 							}
-							projectName := input.Prompt(dispatcher, screen, theme, "give the project a name")
-							if err := generations.Project(generations.ProjectOptions{
-								Name: projectName,
-								Efs:  efs,
-							}); err != nil {
-								histories.Add(history, sprint.Error(theme, err))
+							var projectName string
+							if projectName = input("give the project a name"); projectName == "" {
+								failure("project name cannot be empty")
 								return
 							}
-							histories.Add(history, sprint.Success(theme, fmt.Sprintf("project %s created with success!", projectName)))
+							if err := generations.Project(generations.ProjectOptions{
+								Name:    projectName,
+								Efs:     efs,
+								Confirm: confirm,
+								Info:    info,
+								Success: success,
+							}); err != nil {
+								failure(err.Error())
+								return
+							}
+							success(fmt.Sprintf("project %s created with success!", projectName))
 							step1 := fmt.Sprintf("1. cd %s", projectName)
 							step2 := fmt.Sprintf("2. frizzante configure")
 							step3 := fmt.Sprintf("3. frizzante migrate")
@@ -94,13 +120,13 @@ func Component(
 							comment2 := fmt.Sprintf("%s#configures the project", padding2)
 							comment3 := fmt.Sprintf("%s#migrates local database", padding3)
 							comment4 := fmt.Sprintf("%s#starts development mode", padding4)
-							histories.Add(history, sprint.Tip(theme, strings.Join([]string{
+							tip(strings.Join([]string{
 								"## next steps",
 								fmt.Sprintf("%s %s", step1, comment1),
 								fmt.Sprintf("%s %s", step2, comment2),
 								fmt.Sprintf("%s %s", step3, comment3),
 								fmt.Sprintf("%s %s", step4, comment4),
-							}, "\n")))
+							}, "\n"))
 							return
 						}()
 						// Noop.

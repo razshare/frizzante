@@ -4,6 +4,7 @@ import (
 	"fmt"
 	colors "image/color"
 	"strings"
+	"time"
 
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
@@ -73,7 +74,7 @@ func History(options HistoryOptions) string {
 	builder.WriteString(Bleach)
 	builder.WriteString(Color(theme.Info))
 	var content strings.Builder
-	view := views.Component[ItemLine](
+	view := views.Component(
 		options.Id,
 		current, height,
 		&lists.Async[ItemLine]{Items: itemsLines},
@@ -95,9 +96,15 @@ func History(options HistoryOptions) string {
 				} else {
 					color = theme.Hint
 				}
+				var pointer string
+				if focused {
+					pointer, _ = Animation(dispatcher, 1*time.Second, "▶", "▷")
+				} else {
+					pointer = "▶"
+				}
 				indicator = fmt.Sprintf(
-					"%s▶%s",
-					Color(color), Bleach,
+					"%s%s%s",
+					Color(color), pointer, Bleach,
 				)
 			} else {
 				indicator = " "

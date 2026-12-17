@@ -9,9 +9,12 @@ import (
 
 func Project(options ProjectOptions) (err error) {
 	if err = Copy(CopyOptions{
-		From: "internal/project",
-		To:   options.Name,
-		Efs:  options.Efs,
+		From:    "internal/project",
+		To:      options.Name,
+		Efs:     options.Efs,
+		Confirm: options.Confirm,
+		Info:    options.Info,
+		Success: options.Success,
 		Ignore: []string{
 			"internal/project/LICENSE",
 		},
