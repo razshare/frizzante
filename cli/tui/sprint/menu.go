@@ -36,6 +36,9 @@ func Menu(options MenuOptions) string {
 	if options.RenderItem == nil {
 		options.RenderItem = func(item MenuItem) (value string) {
 			var indicator string
+			if item.RenderValue == nil {
+				item.RenderValue = func() string { return "" }
+			}
 			if item.Highlighted {
 				if options.Disabled {
 					indicator = fmt.Sprintf("%s◈%s", Color(options.Theme.UserInput), Bleach)
@@ -47,11 +50,11 @@ func Menu(options MenuOptions) string {
 			}
 			var content string
 			if options.Disabled {
-				content = fmt.Sprintf("%s%s%s", Color(options.Theme.UserInput), item.Value, Bleach)
+				content = fmt.Sprintf("%s%s%s", Color(options.Theme.UserInput), item.RenderValue(), Bleach)
 			} else if item.Highlighted {
-				content = fmt.Sprintf("%s%s%s", Color(options.Theme.Primary), item.Value, Bleach)
+				content = fmt.Sprintf("%s%s%s", Color(options.Theme.Primary), item.RenderValue(), Bleach)
 			} else {
-				content = fmt.Sprintf("%s%s%s", Color(options.Theme.UserInput), item.Value, Bleach)
+				content = fmt.Sprintf("%s%s%s", Color(options.Theme.UserInput), item.RenderValue(), Bleach)
 			}
 			return fmt.Sprintf(
 				"%s│%s %s %s\n",

@@ -2,6 +2,6 @@ package sprint
 
 type MenuItem struct {
 	Id          int
-	Value       string
+	RenderValue func() string
 	Highlighted bool
 }

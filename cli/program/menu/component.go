@@ -2,9 +2,11 @@ package menu
 
 import (
 	"embed"
+	"fmt"
 
 	"github.com/razshare/frizzante/v2/cli/program"
 	"github.com/razshare/frizzante/v2/cli/program/actions"
+	"github.com/razshare/frizzante/v2/cli/tui/animations"
 	"github.com/razshare/frizzante/v2/cli/tui/components"
 	"github.com/razshare/frizzante/v2/cli/tui/confirms"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
@@ -62,15 +64,27 @@ func Component(
 		OnMount: func() {
 			setFocus("menu")
 			setItems([]sprint.MenuItem{
-				{Id: MenuCreateProjectId, Value: "create project"},
-				{Id: MenuDevId, Value: "dev"},
-				{Id: MenuConfigure, Value: "configure"},
-				{Id: MenuInstall, Value: "install"},
-				{Id: MenuUpdate, Value: "update"},
-				{Id: MenuMigrate, Value: "migrate"},
-				{Id: MenuBuild, Value: "build"},
-				{Id: MenuPrebuild, Value: "prebuild"},
-				{Id: MenuFocusHistory, Value: "focus history"},
+				{Id: MenuCreateProjectId, RenderValue: func() string { return "create project" }},
+				{Id: MenuDevId, RenderValue: func() string { return "dev" }},
+				{Id: MenuConfigure, RenderValue: func() string {
+					if focus() == "configure" {
+						spinner := animations.Frame("spinner", func() { events.Tick(dispatcher) })
+						return fmt.Sprintf("configuring... %s", spinner)
+					}
+					return "configure"
+				}},
+				{Id: MenuInstall, RenderValue: func() string {
+					if focus() == "install" {
+						spinner := animations.Frame("spinner", func() { events.Tick(dispatcher) })
+						return fmt.Sprintf("installing... %s", spinner)
+					}
+					return "install"
+				}},
+				{Id: MenuUpdate, RenderValue: func() string { return "update" }},
+				{Id: MenuMigrate, RenderValue: func() string { return "migrate" }},
+				{Id: MenuBuild, RenderValue: func() string { return "build" }},
+				{Id: MenuPrebuild, RenderValue: func() string { return "prebuild" }},
+				{Id: MenuFocusHistory, RenderValue: func() string { return "focus history" }},
 			})
 		},
 		Render: func(event events.Event) string {
@@ -97,11 +111,19 @@ func Component(
 					case MenuDevId:
 						// Noop.
 					case MenuConfigure:
+						defer func() { go events.Tick(dispatcher) }()
+						defer setFocus("menu")
+						setFocus("configure")
+						go events.Tick(dispatcher)
 						actions.ConfigureProject(
 							failure, info, success,
 							*flags.Tags, *flags.Go, *flags.Bun, *flags.Air,
 						)
 					case MenuInstall:
+						defer func() { go events.Tick(dispatcher) }()
+						defer setFocus("menu")
+						setFocus("install")
+						go events.Tick(dispatcher)
 						actions.Install(
 							failure, info, success,
 							*flags.Go, *flags.Bun,
