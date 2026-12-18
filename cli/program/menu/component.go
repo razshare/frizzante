@@ -13,7 +13,7 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/inputs"
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
 	"github.com/razshare/frizzante/v2/cli/tui/sprint"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/storage"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 func Component(
@@ -34,31 +34,29 @@ func Component(
 	const MenuPrebuild = 7
 	const MenuFocusHistory = 8
 	var success console.Success = func(message string) {
-		defer func() { go events.Tick(dispatcher) }()
 		histories.Add(history, sprint.Success(theme, message))
+		go events.Tick(dispatcher)
 	}
 	var failure console.Failure = func(message string) {
-		defer func() { go events.Tick(dispatcher) }()
 		histories.Add(history, sprint.Failure(theme, message))
+		go events.Tick(dispatcher)
 	}
 	var tip console.Tip = func(message string) {
-		defer func() { go events.Tick(dispatcher) }()
 		histories.Add(history, sprint.Tip(theme, message))
+		go events.Tick(dispatcher)
 	}
 	var info console.Info = func(message string) {
-		defer func() { go events.Tick(dispatcher) }()
 		histories.Add(history, sprint.Info(theme, message))
+		go events.Tick(dispatcher)
 	}
 	var input console.Input = func(message string) string {
-		defer func() { go events.Tick(dispatcher) }()
-		return inputs.Prompt(screen, theme, message)
+		return inputs.Prompt(dispatcher, screen, theme, message)
 	}
 	var confirm console.Confirm = func(message string) bool {
-		defer func() { go events.Tick(dispatcher) }()
-		return confirms.Prompt(screen, theme, message)
+		return confirms.Prompt(dispatcher, screen, theme, message)
 	}
-	items, setItems := storage.Value[[]sprint.MenuItem]("menu/items")
-	focus, setFocus := storage.Value[string]("app/focus")
+	items, setItems := stores.Value[[]sprint.MenuItem]("menu/items")
+	focus, setFocus := stores.Value[string]("app/focus")
 	return components.Component{
 		Id: "menu",
 		OnMount: func() {
@@ -84,7 +82,7 @@ func Component(
 				Disabled: disabled,
 				Items:    items(),
 				OnActivate: func(item sprint.MenuItem) {
-					go events.Tick(dispatcher)
+					defer func() { go events.Tick(dispatcher) }()
 					switch item.Id {
 					case MenuCreateProjectId:
 						var projectName string

@@ -7,7 +7,7 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/components"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/lists"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/storage"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 func Component[T any](
@@ -38,7 +38,7 @@ func Component[T any](
 		Render: func(event events.Event) string {
 			list.Mutex.Lock()
 			defer list.Mutex.Unlock()
-			previous, setPrevious := storage.Value[View[T]](fmt.Sprintf("views/component/previous/%s", title))
+			previous, setPrevious := stores.Value[View[T]](fmt.Sprintf("views/component/previous/%s", title))
 			if countItems := len(previous().Items); countItems == 0 {
 				setPrevious(View[T]{
 					Items: list.Items,

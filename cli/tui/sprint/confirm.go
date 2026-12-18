@@ -6,7 +6,7 @@ import (
 
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/storage"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 func Confirm(options ConfirmOptions) string {
@@ -45,7 +45,7 @@ func Confirm(options ConfirmOptions) string {
 			)
 		}
 	}
-	value, setValue := storage.Value[bool](fmt.Sprintf("confirm", options.Id, "value"))
+	value, setValue := stores.Value[bool](fmt.Sprintf("confirm", options.Id, "value"))
 	var builder strings.Builder
 	switch true {
 	case events.Is(options.Event, keys.Enter):

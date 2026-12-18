@@ -1,8 +1,12 @@
 package animation
 
 func Get(id string) string {
-	Groups.Mutex.Lock()
-	defer Groups.Mutex.Unlock()
-	animation := Groups.Items[id]
-	return animation.Frames[animation.Index]
+	Registrations.Mutex.Lock()
+	defer Registrations.Mutex.Unlock()
+	for _, animation := range Registrations.Items {
+		if animation.Id == id {
+			return animation.Frame
+		}
+	}
+	return ""
 }

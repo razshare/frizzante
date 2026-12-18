@@ -9,6 +9,7 @@ import (
 )
 
 func Prompt(
+	dispatcher chan events.Event,
 	screen *screens.Screen,
 	theme console.Theme,
 	message string,
@@ -28,6 +29,8 @@ func Prompt(
 		},
 	})
 	defer remove()
+	go events.Tick(dispatcher)
 	value := <-result
+	go events.Tick(dispatcher)
 	return value
 }

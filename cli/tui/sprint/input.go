@@ -6,7 +6,7 @@ import (
 
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/storage"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 func Input(options InputOptions) string {
@@ -34,7 +34,7 @@ func Input(options InputOptions) string {
 			)
 		}
 	}
-	value, setValue := storage.Value[string](fmt.Sprintf("input/%s/value", options.Id))
+	value, setValue := stores.Value[string](fmt.Sprintf("input/%s/value", options.Id))
 	var builder strings.Builder
 	switch true {
 	case events.Is(options.Event, keys.Enter):

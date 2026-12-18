@@ -6,7 +6,7 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
 	"github.com/razshare/frizzante/v2/cli/tui/sprint"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/storage"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 func Component(
@@ -16,7 +16,7 @@ func Component(
 	theme console.Theme,
 	height int,
 ) components.Component {
-	focus, setFocus := storage.Value[string]("app/focus")
+	focus, setFocus := stores.Value[string]("app/focus")
 	return components.Component{
 		Render: func(event events.Event) string {
 			disabled := focus() != "history"
@@ -27,13 +27,14 @@ func Component(
 			}
 			history.Mutex.Unlock()
 			return sprint.History(sprint.HistoryOptions{
-				Disabled: disabled,
-				Title:    "history",
-				Items:    items,
-				Height:   height,
-				Screen:   screen,
-				Theme:    theme,
-				Event:    event,
+				Dispatcher: dispatcher,
+				Disabled:   disabled,
+				Title:      "history",
+				Items:      items,
+				Height:     height,
+				Screen:     screen,
+				Theme:      theme,
+				Event:      event,
 				OnDeactivate: func() {
 					setFocus("menu")
 					go events.Tick(dispatcher)

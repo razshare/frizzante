@@ -8,7 +8,7 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
 	"github.com/razshare/frizzante/v2/cli/tui/views"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/lists"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/storage"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 func Menu(options MenuOptions) string {
@@ -89,7 +89,7 @@ func Menu(options MenuOptions) string {
 		}
 	}
 	length := len(options.Items)
-	current, setCurrent := storage.Value[int](fmt.Sprintf("menu/%s/current", options.Title))
+	current, setCurrent := stores.Value[int](fmt.Sprintf("menu/%s/current", options.Title))
 	if !options.Disabled {
 		switch true {
 		case events.Is(options.Event, keys.Enter):

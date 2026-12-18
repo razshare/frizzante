@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/razshare/frizzante/v2/cli/extensions"
 	"github.com/razshare/frizzante/v2/cli/program"
@@ -84,8 +85,8 @@ func main() {
 	screen := screens.New()
 	history := histories.New(30)
 	grid := grids.New(true, true)
-	animation.Register("pointer", "▶", "▷")
-	animation.Register("spinner", "⯌ ", "⯏ ", "⯎ ", "⯍ ")
+	animation.Register("pointer", time.Second, "▶", "▷")
+	animation.Register("spinner", time.Second, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
 	screens.Add(screen, grids.Move(grid, grids.Point{}, logo.Component(theme)))
 	screens.Add(screen, grids.Move(grid, grids.Point{}, histories.Component(dispatcher, screen, history, theme, 5)))
 	screens.Add(screen, grids.Move(grid, grids.Point{}, menu.Component(dispatcher, screen, history, theme, efs, flags)))

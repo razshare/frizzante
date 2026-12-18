@@ -10,7 +10,7 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
 	"github.com/razshare/frizzante/v2/cli/tui/views"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/lists"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/storage"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 func History(options HistoryOptions) string {
@@ -52,7 +52,7 @@ func History(options HistoryOptions) string {
 		items = append(items, item)
 	}
 	countItemsLines := len(itemsLines)
-	current, setCurrent := storage.Value[int]("history/current")
+	current, setCurrent := stores.Value[int]("history/current")
 	if !disabled {
 		switch true {
 		case events.Is(event, keys.Escape),
@@ -104,7 +104,10 @@ func History(options HistoryOptions) string {
 				} else {
 					pointer = animation.Get("pointer")
 					_ = dispatcher
-					//animation.Next(dispatcher, "pointer", 1*time.Second)
+					//go func() {
+					//	time.Sleep(time.Second)
+					//	events.Tick(dispatcher)
+					//}()
 				}
 				indicator = fmt.Sprintf(
 					"%s%s%s",

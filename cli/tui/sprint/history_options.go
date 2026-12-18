@@ -7,10 +7,10 @@ import (
 )
 
 type HistoryOptions struct {
-	Dispatcher   chan events.Event
 	Title        string
 	Event        events.Event
 	Disabled     bool
+	Dispatcher   chan events.Event
 	OnDeactivate func()
 	Screen       *screens.Screen
 	Theme        console.Theme

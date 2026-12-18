@@ -2,9 +2,9 @@ package animation
 
 import "sync"
 
-type Registration struct {
+type Animation struct {
+	Id     string
 	Mutex  sync.Mutex
 	Booked bool
-	Frames []string
-	Index  int
+	Frame  string
 }
