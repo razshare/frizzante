@@ -4,10 +4,11 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
-func Frame(id string, refresh func()) string {
+func Frame(dispatcher chan events.Event, id string) string {
 	type State struct {
 		Index  int
 		Booked bool
@@ -24,8 +25,8 @@ func Frame(id string, refresh func()) string {
 				setBooked(true)
 				go func() {
 					time.Sleep(animation.Refresh)
-					refresh()
 					setIndex((index() + 1) % count)
+					events.Tick(dispatcher)
 					setBooked(false)
 				}()
 			}
