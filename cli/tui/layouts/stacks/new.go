@@ -10,6 +10,7 @@ import (
 
 func New() *Stack {
 	var builder strings.Builder
+	tracker := make(map[string]bool)
 	return &Stack{
 		Function: func(screen *screens.Screen, event events.Event) string {
 			builder.Reset()
@@ -30,6 +31,12 @@ func New() *Stack {
 					continue
 				} else {
 					component := section[counter-1]
+					if mounted, tracked := tracker[component.Id]; !tracked || !mounted {
+						tracker[component.Id] = true
+						if component.OnMount != nil {
+							component.OnMount()
+						}
+					}
 					builder.WriteString(component.Render(event))
 				}
 			}

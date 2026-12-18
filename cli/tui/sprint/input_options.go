@@ -6,11 +6,10 @@ import (
 )
 
 type InputOptions struct {
-	Id            string
-	Theme         console.Theme
-	Event         events.Event
-	OnTitleRender func(title string) string
-	OnValueRender func(value string) string
-	OnActivate    func(value string)
-	OnDeactivate  func()
+	Id          string
+	Theme       console.Theme
+	Event       events.Event
+	RenderTitle func(title string) string
+	RenderValue func(value string) string
+	OnActivate  func(value string)
 }

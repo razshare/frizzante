@@ -1,5 +1,5 @@
-package animations
+package animation
 
 import "github.com/razshare/frizzante/v2/internal/project/lib/core/maps"
 
-var Map maps.Async[string, *Animation]
+var Groups = maps.NewAsync[string, *Registration]()

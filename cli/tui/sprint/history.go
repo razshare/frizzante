@@ -5,23 +5,29 @@ import (
 	colors "image/color"
 	"strings"
 
-	"github.com/razshare/frizzante/v2/cli/tui/animations"
+	"github.com/razshare/frizzante/v2/cli/tui/animation"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
 	"github.com/razshare/frizzante/v2/cli/tui/views"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/lists"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/storage"
 )
 
 func History(options HistoryOptions) string {
 	if len(options.Items) == 0 {
 		return ""
 	}
-	id := options.Id
+	if options.OnDeactivate == nil {
+		options.OnDeactivate = func() {
+			// Noop.
+		}
+	}
+	id := options.Title
 	event := options.Event
-	dispatcher := options.Dispatcher
 	theme := options.Theme
 	height := options.Height
+	disabled := options.Disabled
+	dispatcher := options.Dispatcher
 	type Item struct {
 		Height int
 		Lines  []string
@@ -46,14 +52,13 @@ func History(options HistoryOptions) string {
 		items = append(items, item)
 	}
 	countItemsLines := len(itemsLines)
-	current, setCurrent := stores.Writable[int]("history", "current")
-	focused, setFocused := stores.Writable[bool]("history", "focused")
-	if focused() {
+	current, setCurrent := storage.Value[int]("history/current")
+	if !disabled {
 		switch true {
 		case events.Is(event, keys.Escape),
 			events.Is(event, keys.Enter):
-			setFocused(false)
-			defer func() { go events.Tick(dispatcher) }()
+			go options.OnDeactivate()
+
 		case events.Is(event, keys.ArrowDown...):
 			setCurrent((current() + 1) % countItemsLines)
 		case events.Is(event, keys.ArrowUp...):
@@ -72,7 +77,7 @@ func History(options HistoryOptions) string {
 	builder.WriteString(Color(theme.Info))
 	var content strings.Builder
 	view := views.Component(
-		options.Id,
+		options.Title,
 		current(), height,
 		&lists.Async[ItemLine]{Items: itemsLines},
 		func() string {
@@ -88,16 +93,18 @@ func History(options HistoryOptions) string {
 			var indicator string
 			if isLineHighlighted := current() == index; isLineHighlighted {
 				var color colors.RGBA
-				if focused() {
-					color = theme.Info
-				} else {
+				if disabled {
 					color = theme.Hint
+				} else {
+					color = theme.Info
 				}
 				var pointer string
-				if focused() {
-					pointer = animations.Frame("pointer")
-				} else {
+				if disabled {
 					pointer = "▶"
+				} else {
+					pointer = animation.Get("pointer")
+					_ = dispatcher
+					//animation.Next(dispatcher, "pointer", 1*time.Second)
 				}
 				indicator = fmt.Sprintf(
 					"%s%s%s",

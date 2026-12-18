@@ -8,7 +8,7 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
 	"github.com/razshare/frizzante/v2/cli/tui/views"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/lists"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/storage"
 )
 
 func Menu(options MenuOptions) string {
@@ -25,16 +25,16 @@ func Menu(options MenuOptions) string {
 			// Noop.
 		}
 	}
-	if options.OnHeaderRender == nil {
-		options.OnHeaderRender = func() string {
+	if options.RenderHeader == nil {
+		options.RenderHeader = func() string {
 			return fmt.Sprintf(
 				"%s%s┌⛶➝ %s%s\n",
-				Bold, Color(options.Theme.Secondary), options.Id, Bleach,
+				Bold, Color(options.Theme.Secondary), options.Title, Bleach,
 			)
 		}
 	}
-	if options.OnItemRender == nil {
-		options.OnItemRender = func(item MenuItem) (value string) {
+	if options.RenderItem == nil {
+		options.RenderItem = func(item MenuItem) (value string) {
 			var indicator string
 			if item.Highlighted {
 				if options.Disabled {
@@ -59,8 +59,8 @@ func Menu(options MenuOptions) string {
 			)
 		}
 	}
-	if options.OnTopHintRender == nil {
-		options.OnTopHintRender = func() string {
+	if options.RenderTopHint == nil {
+		options.RenderTopHint = func() string {
 			return fmt.Sprintf(
 				"%s│ %s↑ more above%s\n",
 				Color(options.Theme.Secondary),
@@ -69,8 +69,8 @@ func Menu(options MenuOptions) string {
 			)
 		}
 	}
-	if options.OnBottomHintRender == nil {
-		options.OnBottomHintRender = func() string {
+	if options.RenderBottomHint == nil {
+		options.RenderBottomHint = func() string {
 			return fmt.Sprintf(
 				"%s│ %s↓ more below%s\n",
 				Color(options.Theme.Secondary),
@@ -79,8 +79,8 @@ func Menu(options MenuOptions) string {
 			)
 		}
 	}
-	if options.OnFooterRender == nil {
-		options.OnFooterRender = func() string {
+	if options.RenderFooter == nil {
+		options.RenderFooter = func() string {
 			return fmt.Sprintf(
 				"%s⩩ %s↑ up • ↓ down • enter submit • esc back%s\n",
 				Color(options.Theme.Secondary),
@@ -89,7 +89,7 @@ func Menu(options MenuOptions) string {
 		}
 	}
 	length := len(options.Items)
-	current, setCurrent := stores.Writable[int]("menu", options.Id, "current")
+	current, setCurrent := storage.Value[int](fmt.Sprintf("menu/%s/current", options.Title))
 	if !options.Disabled {
 		switch true {
 		case events.Is(options.Event, keys.Enter):
@@ -97,11 +97,11 @@ func Menu(options MenuOptions) string {
 				if item.Highlighted = index == current(); !item.Highlighted {
 					continue
 				}
-				options.OnActivate(item)
+				go options.OnActivate(item)
 				break
 			}
 		case events.Is(options.Event, keys.Escape):
-			options.OnDeactivate()
+			go options.OnDeactivate()
 		case events.Is(options.Event, keys.ArrowDown...):
 			setCurrent((current() + 1) % length)
 		case events.Is(options.Event, keys.ArrowUp...):
@@ -113,19 +113,19 @@ func Menu(options MenuOptions) string {
 		}
 	}
 	view := views.Component(
-		options.Id,
+		options.Title,
 		current(), options.Height,
 		&lists.Async[MenuItem]{Items: options.Items},
-		func() string { return options.OnTopHintRender() },
+		func() string { return options.RenderTopHint() },
 		func(_, index int, item MenuItem) string {
 			item.Highlighted = current() == index
-			return options.OnItemRender(item)
+			return options.RenderItem(item)
 		},
-		func() string { return options.OnBottomHintRender() },
+		func() string { return options.RenderBottomHint() },
 	)
 	var builder strings.Builder
-	builder.WriteString(options.OnHeaderRender())
+	builder.WriteString(options.RenderHeader())
 	builder.WriteString(view.Render(options.Event))
-	builder.WriteString(options.OnFooterRender())
+	builder.WriteString(options.RenderFooter())
 	return Fill(options.Theme, strings.TrimSpace(builder.String()), ".")
 }

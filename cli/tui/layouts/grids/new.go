@@ -13,6 +13,7 @@ import (
 )
 
 func New(justify, align bool) *Grid {
+	tracker := make(map[string]bool)
 	var justifyComponent = func(screen *screens.Screen, event events.Event, component *components.Component) string {
 		type Line struct {
 			Width int
@@ -97,6 +98,12 @@ func New(justify, align bool) *Grid {
 					continue
 				} else {
 					component := section[counter-1]
+					if mounted, tracked := tracker[component.Id]; !tracked || !mounted {
+						tracker[component.Id] = true
+						if component.OnMount != nil {
+							component.OnMount()
+						}
+					}
 					if justify {
 						builder.WriteString(justifyComponent(screen, event, component))
 					} else {

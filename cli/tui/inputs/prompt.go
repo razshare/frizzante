@@ -9,7 +9,6 @@ import (
 )
 
 func Prompt(
-	dispatcher chan events.Event,
 	screen *screens.Screen,
 	theme console.Theme,
 	message string,
@@ -25,15 +24,10 @@ func Prompt(
 				OnActivate: func(value string) {
 					result <- value
 				},
-				OnDeactivate: func() {
-					result <- ""
-				},
 			})
 		},
 	})
 	defer remove()
-	go events.Tick(dispatcher)
 	value := <-result
-	go events.Tick(dispatcher)
 	return value
 }

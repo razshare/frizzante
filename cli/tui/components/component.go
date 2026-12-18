@@ -5,6 +5,8 @@ import (
 )
 
 type Component struct {
-	Mode   ComponentMode
-	Render func(event events.Event) string
+	Id      string
+	Mode    ComponentMode
+	OnMount func()
+	Render  func(event events.Event) string
 }

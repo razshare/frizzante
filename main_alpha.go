@@ -8,13 +8,12 @@ import (
 	"log"
 	"os"
 	"path/filepath"
-	"time"
 
 	"github.com/razshare/frizzante/v2/cli/extensions"
 	"github.com/razshare/frizzante/v2/cli/program"
 	"github.com/razshare/frizzante/v2/cli/program/logo"
 	"github.com/razshare/frizzante/v2/cli/program/menu"
-	"github.com/razshare/frizzante/v2/cli/tui/animations"
+	"github.com/razshare/frizzante/v2/cli/tui/animation"
 	"github.com/razshare/frizzante/v2/cli/tui/apps"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/histories"
@@ -78,20 +77,18 @@ var flags = program.Flags{
 func main() {
 	var err error
 	var app *apps.App
-	var history histories.History
-	var screen screens.Screen
 	if app, err = apps.New(in, out); err != nil {
 		log.Fatal(err)
 	}
-	history.Width = 30
+	dispatcher := app.Dispatcher
+	screen := screens.New()
+	history := histories.New(30)
 	grid := grids.New(true, true)
-	animations.Register("pointer", "▶", "▷")
-	animations.Register("spinner", "⯌ ", "⯏ ", "⯎ ", "⯍ ")
-	stopAnimations := animations.Play(app.Dispatcher, 1*time.Second)
-	defer stopAnimations()
-	screens.Add(&screen, grids.Move(grid, grids.Point{}, logo.Component(theme)))
-	screens.Add(&screen, grids.Move(grid, grids.Point{}, histories.Component(app.Dispatcher, &history, theme, 5)))
-	screens.Add(&screen, grids.Move(grid, grids.Point{}, menu.Component(app.Dispatcher, &screen, &history, theme, efs, flags)))
-	defer apps.Stop(app)
-	apps.Start(app, &screen, grid.Layout)
+	animation.Register("pointer", "▶", "▷")
+	animation.Register("spinner", "⯌ ", "⯏ ", "⯎ ", "⯍ ")
+	screens.Add(screen, grids.Move(grid, grids.Point{}, logo.Component(theme)))
+	screens.Add(screen, grids.Move(grid, grids.Point{}, histories.Component(dispatcher, screen, history, theme, 5)))
+	screens.Add(screen, grids.Move(grid, grids.Point{}, menu.Component(dispatcher, screen, history, theme, efs, flags)))
+	apps.Start(app, screen, grid.Layout)
+	apps.Stop(app)
 }

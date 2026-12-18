@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"syscall"
+	"time"
 	"unsafe"
 
 	"github.com/razshare/frizzante/v2/cli/tui/events"
@@ -61,6 +62,7 @@ func New(in, out *os.File) (app *App, err error) {
 	_, _ = out.WriteString(MoveToTopLeft)
 	_, _ = out.WriteString(HideCursor)
 	app = &App{
+		Refresh:    100 * time.Millisecond,
 		Stop:       make(chan struct{}),
 		Dispatcher: make(chan events.Event, 1),
 		Terminal:   oldState,

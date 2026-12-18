@@ -9,7 +9,8 @@ import (
 )
 
 func Start(app *App, screen *screens.Screen, layout layouts.Layout) {
-	for event := <-app.Dispatcher; !events.Is(event, keys.CtrlC); event = <-app.Dispatcher {
+	dispatcher := app.Dispatcher
+	for event := <-dispatcher; !events.Is(event, keys.CtrlC); event = <-dispatcher {
 		screen.Width, screen.Height, _ = term.GetSize(app.Stdout.Fd())
 		Render(app, screen, layout.Function(screen, event))
 	}

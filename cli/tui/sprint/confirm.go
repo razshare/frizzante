@@ -6,17 +6,12 @@ import (
 
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/storage"
 )
 
 func Confirm(options ConfirmOptions) string {
 	if options.OnActivate == nil {
 		options.OnActivate = func(confirmed bool) {
-			// Noop.
-		}
-	}
-	if options.OnDeactivate == nil {
-		options.OnDeactivate = func() {
 			// Noop.
 		}
 	}
@@ -50,17 +45,18 @@ func Confirm(options ConfirmOptions) string {
 			)
 		}
 	}
-	value, setValue := stores.Writable[bool]("confirm", options.Id, "value")
+	value, setValue := storage.Value[bool](fmt.Sprintf("confirm", options.Id, "value"))
 	var builder strings.Builder
 	switch true {
 	case events.Is(options.Event, keys.Enter):
-		options.OnActivate(value())
+		capture := value()
+		go options.OnActivate(capture)
 		setValue(false)
 	case events.Is(options.Event, 'y'):
-		options.OnActivate(true)
+		go options.OnActivate(true)
 		setValue(false)
 	case events.Is(options.Event, 'n'):
-		options.OnActivate(false)
+		go options.OnActivate(false)
 		setValue(false)
 	case events.Is(options.Event, keys.ArrowLeft...) ||
 		events.Is(options.Event, keys.CtrlArrowLeft...):

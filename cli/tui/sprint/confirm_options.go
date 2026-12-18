@@ -13,5 +13,4 @@ type ConfirmOptions struct {
 	OnTitleRender func(title string) string
 	OnValueRender func(value bool) string
 	OnActivate    func(value bool)
-	OnDeactivate  func()
 }

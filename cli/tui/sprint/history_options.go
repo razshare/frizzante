@@ -3,13 +3,17 @@ package sprint
 import (
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
+	"github.com/razshare/frizzante/v2/cli/tui/screens"
 )
 
 type HistoryOptions struct {
-	Id         string
-	Event      events.Event
-	Dispatcher chan events.Event
-	Theme      console.Theme
-	Height     int
-	Items      []string
+	Dispatcher   chan events.Event
+	Title        string
+	Event        events.Event
+	Disabled     bool
+	OnDeactivate func()
+	Screen       *screens.Screen
+	Theme        console.Theme
+	Height       int
+	Items        []string
 }
