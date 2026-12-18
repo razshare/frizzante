@@ -14,7 +14,7 @@ import (
 	"github.com/razshare/frizzante/v2/cli/program"
 	"github.com/razshare/frizzante/v2/cli/program/logo"
 	"github.com/razshare/frizzante/v2/cli/program/menu"
-	"github.com/razshare/frizzante/v2/cli/tui/animation"
+	"github.com/razshare/frizzante/v2/cli/tui/animations"
 	"github.com/razshare/frizzante/v2/cli/tui/apps"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/histories"
@@ -85,8 +85,8 @@ func main() {
 	screen := screens.New()
 	history := histories.New(30)
 	grid := grids.New(true, true)
-	animation.Register("pointer", time.Second, "▶", "▷")
-	animation.Register("spinner", time.Second, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
+	animations.Register("pointer", time.Second, "▶", "▷")
+	animations.Register("spinner", time.Second, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
 	screens.Add(screen, grids.Move(grid, grids.Point{}, logo.Component(theme)))
 	screens.Add(screen, grids.Move(grid, grids.Point{}, histories.Component(dispatcher, screen, history, theme, 5)))
 	screens.Add(screen, grids.Move(grid, grids.Point{}, menu.Component(dispatcher, screen, history, theme, efs, flags)))

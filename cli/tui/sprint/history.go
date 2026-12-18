@@ -5,7 +5,7 @@ import (
 	colors "image/color"
 	"strings"
 
-	"github.com/razshare/frizzante/v2/cli/tui/animation"
+	"github.com/razshare/frizzante/v2/cli/tui/animations"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
 	"github.com/razshare/frizzante/v2/cli/tui/views"
@@ -102,12 +102,7 @@ func History(options HistoryOptions) string {
 				if disabled {
 					pointer = "▶"
 				} else {
-					pointer = animation.Get("pointer")
-					_ = dispatcher
-					//go func() {
-					//	time.Sleep(time.Second)
-					//	events.Tick(dispatcher)
-					//}()
+					pointer = animations.Frame(dispatcher, "pointer")
 				}
 				indicator = fmt.Sprintf(
 					"%s%s%s",
