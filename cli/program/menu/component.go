@@ -82,9 +82,9 @@ func Component(
 				Disabled: disabled,
 				Items:    items(),
 				OnActivate: func(item sprint.MenuItem) {
-					defer func() { go events.Tick(dispatcher) }()
 					switch item.Id {
 					case MenuCreateProjectId:
+						defer func() { go events.Tick(dispatcher) }()
 						var projectName string
 						if projectName = input("give the project a name"); projectName == "" {
 							failure("project name cannot be empty")
@@ -115,6 +115,7 @@ func Component(
 					case MenuPrebuild:
 						// Noop.
 					case MenuFocusHistory:
+						defer func() { go events.Tick(dispatcher) }()
 						setFocus("history")
 					}
 				},

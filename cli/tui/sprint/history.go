@@ -102,7 +102,7 @@ func History(options HistoryOptions) string {
 				if disabled {
 					pointer = "▶"
 				} else {
-					pointer = animations.Frame(dispatcher, "pointer")
+					pointer = animations.Frame("pointer", func() { events.Tick(dispatcher) })
 				}
 				indicator = fmt.Sprintf(
 					"%s%s%s",
