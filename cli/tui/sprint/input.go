@@ -41,17 +41,17 @@ func Input(options InputOptions) string {
 		capture := value()
 		go options.OnActivate(capture)
 		setValue("")
-	case events.Is(options.Event, keys.Backspace):
-		if length := len(value()); length > 0 {
-			setValue(value()[:length-1])
-		}
 	case events.Is(options.Event, keys.Escape):
 		go options.OnActivate("")
 		setValue("")
+	case events.Is(options.Event, keys.Backspace):
+		if count := len(value()); count > 0 {
+			setValue(value()[:count-1])
+		}
 	case events.Is(options.Event, keys.CtrlBackspace):
-		if length := len(value()); length > 0 {
+		if count := len(value()); count > 0 {
 			var cutoff int
-			for index := length - 1; index >= 0; index-- {
+			for index := count - 1; index >= 0; index-- {
 				if character := value()[index]; character == ' ' {
 					cutoff = index
 					break

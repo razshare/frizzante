@@ -10,10 +10,10 @@ type MenuOptions struct {
 	Items            []MenuItem
 	Theme            console.Theme
 	Event            events.Event
-	RenderHeader     func() string
-	RenderTopHint    func() string
-	RenderBottomHint func() string
-	RenderFooter     func() string
+	RenderHeader     func(search string) string
+	RenderTopHint    func(search string) string
+	RenderBottomHint func(search string) string
+	RenderFooter     func(search string) string
 	RenderItem       func(item MenuItem) string
 	OnActivate       func(item MenuItem)
 	OnDeactivate     func()

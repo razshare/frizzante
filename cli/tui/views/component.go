@@ -42,12 +42,12 @@ func Component[T any](
 			if countItems := len(previous().Items); countItems == 0 {
 				setPrevious(View[T]{
 					Items: list.Items,
-					Start: 0,
 					End:   height,
 				})
 			} else {
 				value := previous()
 				value.Items = list.Items
+				value.End = height
 				setPrevious(value)
 			}
 			view := New(ViewOptions[T]{
@@ -65,7 +65,8 @@ func Component[T any](
 			relativeCount := view.Start + len(window)
 			for index, item := range window {
 				relativeIndex := view.Start + index
-				builder.WriteString(onItemRender(relativeCount, relativeIndex, item))
+				content := onItemRender(relativeCount, relativeIndex, item)
+				builder.WriteString(content)
 			}
 			if hasMoreBelow := view.End < length; hasMoreBelow {
 				builder.WriteString(onBottomHintRender())

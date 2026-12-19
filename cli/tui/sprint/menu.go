@@ -26,10 +26,11 @@ func Menu(options MenuOptions) string {
 		}
 	}
 	if options.RenderHeader == nil {
-		options.RenderHeader = func() string {
+		options.RenderHeader = func(search string) string {
 			return fmt.Sprintf(
-				"%s%s┌⛶➝ %s%s\n",
-				Bold, Color(options.Theme.Secondary), options.Title, Bleach,
+				"%s%s┌⛶➝ %s %s⁋/> %s%s%s\n",
+				Bold, Color(options.Theme.Secondary), options.Title,
+				Color(options.Theme.Hint), Color(options.Theme.UserInput), search, Bleach,
 			)
 		}
 	}
@@ -63,7 +64,7 @@ func Menu(options MenuOptions) string {
 		}
 	}
 	if options.RenderTopHint == nil {
-		options.RenderTopHint = func() string {
+		options.RenderTopHint = func(_ string) string {
 			return fmt.Sprintf(
 				"%s│ %s↑ more above%s\n",
 				Color(options.Theme.Secondary),
@@ -73,7 +74,7 @@ func Menu(options MenuOptions) string {
 		}
 	}
 	if options.RenderBottomHint == nil {
-		options.RenderBottomHint = func() string {
+		options.RenderBottomHint = func(_ string) string {
 			return fmt.Sprintf(
 				"%s│ %s↓ more below%s\n",
 				Color(options.Theme.Secondary),
@@ -83,7 +84,7 @@ func Menu(options MenuOptions) string {
 		}
 	}
 	if options.RenderFooter == nil {
-		options.RenderFooter = func() string {
+		options.RenderFooter = func(_ string) string {
 			return fmt.Sprintf(
 				"%s⩩ %s↑ up • ↓ down • enter submit • esc back%s\n",
 				Color(options.Theme.Secondary),
@@ -91,13 +92,15 @@ func Menu(options MenuOptions) string {
 			)
 		}
 	}
-	length := len(options.Items)
-	current, setCurrent := stores.Value[int](fmt.Sprintf("menu/%s/current", options.Title))
+	items := options.Items
+	height := options.Height
+	position, setPosition := stores.Value[int](fmt.Sprintf("menu/%s/current", options.Title))
+	search, setSearch := stores.Value[string](fmt.Sprintf("menu/%s/search", options.Title))
 	if !options.Disabled {
 		switch true {
 		case events.Is(options.Event, keys.Enter):
-			for index, item := range options.Items {
-				if item.Highlighted = index == current(); !item.Highlighted {
+			for index, item := range items {
+				if item.Highlighted = index == position(); !item.Highlighted {
 					continue
 				}
 				go options.OnActivate(item)
@@ -106,29 +109,57 @@ func Menu(options MenuOptions) string {
 		case events.Is(options.Event, keys.Escape):
 			go options.OnDeactivate()
 		case events.Is(options.Event, keys.ArrowDown...):
-			setCurrent((current() + 1) % length)
+			setPosition((position() + 1) % len(items))
 		case events.Is(options.Event, keys.ArrowUp...):
-			if current() <= 0 {
-				setCurrent(length - 1)
+			if position() <= 0 {
+				setPosition(len(items) - 1)
 			} else {
-				setCurrent(current() - 1)
+				setPosition(position() - 1)
 			}
+		case events.Is(options.Event, keys.Backspace):
+			if count := len(search()); count > 0 {
+				setSearch(search()[:count-1])
+			}
+		case events.Is(options.Event, keys.CtrlBackspace):
+			if count := len(search()); count > 0 {
+				var cutoff int
+				for index := count - 1; index >= 0; index-- {
+					if character := search()[index]; character == ' ' {
+						cutoff = index
+						break
+					}
+
+				}
+				setSearch(search()[:cutoff])
+			}
+		default:
+			setSearch(Printable(search() + string(options.Event.Data)))
 		}
+	}
+	var filtered []MenuItem
+	for _, item := range items {
+		if !strings.Contains(item.RenderValue(), search()) {
+			continue
+		}
+		filtered = append(filtered, item)
+	}
+	if count := len(filtered); count != len(items) {
+		setPosition(position() % count)
 	}
 	view := views.Component(
 		options.Title,
-		current(), options.Height,
-		&lists.Async[MenuItem]{Items: options.Items},
-		func() string { return options.RenderTopHint() },
+		position(), height,
+		&lists.Async[MenuItem]{Items: filtered},
+		func() string { return options.RenderTopHint(search()) },
 		func(_, index int, item MenuItem) string {
-			item.Highlighted = current() == index
+			item.Highlighted = position() == index
 			return options.RenderItem(item)
 		},
-		func() string { return options.RenderBottomHint() },
+		func() string { return options.RenderBottomHint(search()) },
 	)
 	var builder strings.Builder
-	builder.WriteString(options.RenderHeader())
+	builder.WriteString(options.RenderHeader(search()))
 	builder.WriteString(view.Render(options.Event))
-	builder.WriteString(options.RenderFooter())
+	builder.WriteString(options.RenderFooter(search()))
 	return Fill(options.Theme, strings.TrimSpace(builder.String()), ".")
 }
