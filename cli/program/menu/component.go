@@ -53,13 +53,17 @@ func Component(
 		histories.Add(history, sprint.Info(theme, message))
 		go events.Tick(dispatcher)
 	}
-	var input console.Input = func(message string) string {
+	var input console.Input = func(message string) (value string) {
 		go events.Tick(dispatcher)
-		return inputs.Prompt(dispatcher, screen, theme, message, func() { go events.Tick(dispatcher) })
+		value = inputs.Prompt(screen, theme, message)
+		go events.Tick(dispatcher)
+		return
 	}
-	var confirm console.Confirm = func(message string) bool {
+	var confirm console.Confirm = func(message string) (yes bool) {
 		go events.Tick(dispatcher)
-		return confirms.Prompt(dispatcher, screen, theme, message, func() { go events.Tick(dispatcher) })
+		yes = confirms.Prompt(screen, theme, message)
+		go events.Tick(dispatcher)
+		return
 	}
 	ctx, setContext := stores.Value[context.Context]("menu/context")
 	cancel, setCancel := stores.Value[context.CancelFunc]("menu/cancel")

@@ -9,11 +9,9 @@ import (
 )
 
 func Prompt(
-	dispatcher chan events.Event,
 	screen *screens.Screen,
 	theme console.Theme,
 	message string,
-	onValueAvailable func(),
 ) bool {
 	result := make(chan bool)
 	remove := screens.Add(screen, components.Component{
@@ -31,6 +29,5 @@ func Prompt(
 	})
 	defer remove()
 	value := <-result
-	onValueAvailable()
 	return value
 }

@@ -148,7 +148,11 @@ func Menu(options MenuOptions) string {
 			}
 		}
 	}
-	setPosition(position() % len(items))
+	if count := len(items); count > 0 {
+		setPosition(position() % len(items))
+	} else {
+		setPosition(0)
+	}
 	view := views.Component(
 		options.Title,
 		position(), height,
