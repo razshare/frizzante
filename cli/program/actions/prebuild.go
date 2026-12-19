@@ -1,19 +1,21 @@
 package actions
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 
 	tags_ "github.com/razshare/frizzante/v2/cli/tags"
+	"github.com/razshare/frizzante/v2/cli/tui/commands"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/files"
-	"github.com/razshare/frizzante/v2/tui/messages"
 )
 
 func Prebuild(
-	failure console.Failure,
+	ctx context.Context,
+	failure console.Failure, info console.Info,
 	tags, g string, args ...string,
 ) (ok bool) {
 	if !files.IsDirectory("pre") {
@@ -44,11 +46,12 @@ func Prebuild(
 	}
 	preBuildArgs = append(preBuildArgs, fmt.Sprintf(".%spre", string(filepath.Separator)))
 	preBuildArgs = append(preBuildArgs, args...)
-	if !messages.Command(messages.CommandOptions{
-		Environment: os.Environ(),
-		Program:     g,
-		Args:        preBuildArgs,
-	}) {
+	//if !messages.Command(messages.CommandOptions{
+	//	Environment: os.Environ(),
+	//	Program:     g,
+	//	Args:        preBuildArgs,
+	//}) {
+	if !commands.Run(ctx, failure, info, "", os.Environ(), g, preBuildArgs...) {
 		failure("something went wrong while running prebuild")
 		return
 	}

@@ -13,6 +13,7 @@ func Prompt(
 	screen *screens.Screen,
 	theme console.Theme,
 	message string,
+	onValueAvailable func(),
 ) bool {
 	result := make(chan bool)
 	remove := screens.Add(screen, components.Component{
@@ -29,8 +30,7 @@ func Prompt(
 		},
 	})
 	defer remove()
-	go events.Tick(dispatcher)
 	value := <-result
-	go events.Tick(dispatcher)
+	onValueAvailable()
 	return value
 }

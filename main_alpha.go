@@ -87,6 +87,7 @@ func main() {
 	grid := grids.New(true, true)
 	animations.Register("pointer", 1*time.Second, "▶", "▷")
 	animations.Register("spinner", 300*time.Millisecond, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
+	animations.Register("spinner/slow", 2*time.Second, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
 	screens.Add(screen, grids.Move(grid, grids.Point{}, logo.Component(theme)))
 	screens.Add(screen, grids.Move(grid, grids.Point{}, histories.Component(dispatcher, screen, history, theme, 5)))
 	screens.Add(screen, grids.Move(grid, grids.Point{}, menu.Component(dispatcher, screen, history, theme, efs, flags)))

@@ -17,6 +17,7 @@ func Component(
 	height int,
 ) components.Component {
 	focus, setFocus := stores.Value[string]("app/focus")
+	_, setMessage := stores.Value[string]("app/message")
 	return components.Component{
 		Render: func(event events.Event) string {
 			disabled := focus() != "history"
@@ -37,6 +38,7 @@ func Component(
 				Event:      event,
 				OnDeactivate: func() {
 					setFocus("menu")
+					setMessage("skip_activate")
 					go events.Tick(dispatcher)
 				},
 			})

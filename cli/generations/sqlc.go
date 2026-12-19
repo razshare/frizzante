@@ -1,8 +1,6 @@
 package generations
 
 import (
-	"path/filepath"
-
 	"github.com/razshare/frizzante/v2/cli/caches"
 	"github.com/razshare/frizzante/v2/platforms"
 )
@@ -29,9 +27,10 @@ func Sqlc(options SqlcOptions) (err error) {
 	}); err != nil {
 		return
 	}
-	err = caches.Init(caches.InstallOptions{
-		FromFileName:    fileName,
-		ToDirectoryName: filepath.Dir(options.Sqlc),
-	})
+	_ = fileName
+	//err = caches.Init(caches.InstallOptions{
+	//	FromFileName:    fileName,
+	//	ToDirectoryName: filepath.Dir(options.Sqlc),
+	//})
 	return
 }
