@@ -103,6 +103,7 @@ func Menu(options MenuOptions) string {
 				if item.Highlighted = index == position(); !item.Highlighted {
 					continue
 				}
+				setSearch("")
 				go options.OnActivate(item)
 				break
 			}
@@ -144,7 +145,8 @@ func Menu(options MenuOptions) string {
 		filtered = append(filtered, item)
 	}
 	if count := len(filtered); count != len(items) {
-		setPosition(position() % count)
+		index := position() % count
+		setPosition(index)
 	}
 	view := views.Component(
 		options.Title,
