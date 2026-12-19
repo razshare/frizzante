@@ -25,6 +25,11 @@ func Menu(options MenuOptions) string {
 			// Noop.
 		}
 	}
+	if options.OnSearch == nil {
+		options.OnSearch = func(_ string) {
+			// Noop.
+		}
+	}
 	if options.RenderHeader == nil {
 		options.RenderHeader = func(search string) string {
 			return fmt.Sprintf(
@@ -104,6 +109,7 @@ func Menu(options MenuOptions) string {
 					continue
 				}
 				setSearch("")
+				options.OnSearch(search())
 				go options.OnActivate(item)
 				break
 			}
@@ -120,6 +126,7 @@ func Menu(options MenuOptions) string {
 		case events.Is(options.Event, keys.Backspace):
 			if count := len(search()); count > 0 {
 				setSearch(search()[:count-1])
+				options.OnSearch(search())
 			}
 		case events.Is(options.Event, keys.CtrlBackspace):
 			if count := len(search()); count > 0 {
@@ -132,26 +139,20 @@ func Menu(options MenuOptions) string {
 
 				}
 				setSearch(search()[:cutoff])
+				options.OnSearch(search())
 			}
 		default:
-			setSearch(Printable(search() + string(options.Event.Data)))
+			if content := Printable(string(options.Event.Data)); content != "" {
+				setSearch(search() + content)
+				options.OnSearch(search())
+			}
 		}
 	}
-	var filtered []MenuItem
-	for _, item := range items {
-		if !strings.Contains(item.RenderValue(), search()) {
-			continue
-		}
-		filtered = append(filtered, item)
-	}
-	if count := len(filtered); count != len(items) {
-		index := position() % count
-		setPosition(index)
-	}
+	setPosition(position() % len(items))
 	view := views.Component(
 		options.Title,
 		position(), height,
-		&lists.Async[MenuItem]{Items: filtered},
+		&lists.Async[MenuItem]{Items: items},
 		func() string { return options.RenderTopHint(search()) },
 		func(_, index int, item MenuItem) string {
 			item.Highlighted = position() == index

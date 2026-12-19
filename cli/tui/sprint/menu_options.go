@@ -16,6 +16,7 @@ type MenuOptions struct {
 	RenderFooter     func(search string) string
 	RenderItem       func(item MenuItem) string
 	OnActivate       func(item MenuItem)
+	OnSearch         func(search string)
 	OnDeactivate     func()
 	Disabled         bool
 	Height           int

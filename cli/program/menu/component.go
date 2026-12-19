@@ -4,6 +4,7 @@ import (
 	"context"
 	"embed"
 	"fmt"
+	"strings"
 
 	"github.com/razshare/frizzante/v2/cli/program"
 	"github.com/razshare/frizzante/v2/cli/program/actions"
@@ -65,6 +66,7 @@ func Component(
 	focus, setFocus := stores.Value[string]("app/focus")
 	message, setMessage := stores.Value[string]("app/message")
 	items, setItems := stores.Value[[]sprint.MenuItem]("menu/items")
+	filteredItems, setFilteredItems := stores.Value[[]sprint.MenuItem]("menu/filtered_items")
 	dev, setDev := stores.Value[bool]("menu/dev")
 	create, setCreate := stores.Value[bool]("menu/create")
 	configure, setConfigure := stores.Value[bool]("menu/configure")
@@ -139,6 +141,7 @@ func Component(
 				}},
 				{Id: MenuFocusHistory, RenderValue: func() string { return "focus history" }},
 			})
+			setFilteredItems(items())
 		},
 		Render: func(event events.Event) string {
 			return sprint.Menu(sprint.MenuOptions{
@@ -146,7 +149,17 @@ func Component(
 				Event:    event,
 				Theme:    theme,
 				Disabled: focus() != "menu",
-				Items:    items(),
+				Items:    filteredItems(),
+				OnSearch: func(search string) {
+					var filtered []sprint.MenuItem
+					for _, item := range items() {
+						if strings.Contains(item.RenderValue(), search) {
+							filtered = append(filtered, item)
+						}
+					}
+					setFilteredItems(filtered)
+					go events.Tick(dispatcher)
+				},
 				OnActivate: func(item sprint.MenuItem) {
 					if message() == "skip_activate" {
 						setMessage("")

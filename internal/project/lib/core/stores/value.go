@@ -25,6 +25,9 @@ func Value[T any](id string) (get func() T, set func(T)) {
 		Values.Mutex.Lock()
 		defer Values.Mutex.Unlock()
 		store.Value = value
+		for _, subscriber := range store.Subscribers {
+			subscriber(value)
+		}
 	}
 	return
 }
