@@ -1,5 +1,5 @@
 package layouts
 
 type Layout struct {
-	Function Function
+	Render Function
 }

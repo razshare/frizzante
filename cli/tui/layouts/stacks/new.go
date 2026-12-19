@@ -1,18 +1,83 @@
 package stacks
 
 import (
+	"math"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/razshare/frizzante/v2/cli/tui/components"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
+	"github.com/razshare/frizzante/v2/cli/tui/sprint"
 )
 
-func New() *Stack {
-	var builder strings.Builder
+func New() *Grid {
 	tracker := make(map[string]bool)
-	return &Stack{
-		Function: func(screen *screens.Screen, event events.Event) string {
+	var justifyComponent = func(screen *screens.Screen, event events.Event, component *components.Component) string {
+		type Line struct {
+			Width int
+			Value string
+		}
+		original := component.Render(event)
+		var componentWidth int
+		var lines []Line
+		for value := range strings.SplitSeq(original, "\n") {
+			line := Line{
+				Width: utf8.RuneCountInString(sprint.Printable(value)),
+				Value: value,
+			}
+			componentWidth = max(componentWidth, line.Width)
+			lines = append(lines, line)
+		}
+		const HorizontalSpacer = " "
+		var builder strings.Builder
+		screen.Mutex.Lock()
+		screenWidth := screen.Width
+		screen.Mutex.Unlock()
+		for _, line := range lines {
+			deltaWidth := screenWidth - componentWidth
+			var horizontalFiller string
+			if deltaWidth > 0 {
+				horizontalFiller = strings.Repeat(HorizontalSpacer, int(math.Floor(float64(deltaWidth/2))))
+				builder.WriteString(horizontalFiller)
+			}
+			builder.WriteString(line.Value)
+			if deltaWidth > 0 {
+				builder.WriteString(horizontalFiller)
+			}
+			builder.WriteString("\n")
+		}
+		return builder.String()
+	}
+	var alignContent = func(screen *screens.Screen, event events.Event, original string) string {
+		var contentHeight int
+		var lines []string
+		for value := range strings.SplitSeq(original, "\n") {
+			contentHeight++
+			lines = append(lines, value)
+		}
+		const VerticalSpacer = "\n"
+		var builder strings.Builder
+		screen.Mutex.Lock()
+		deltaHeight := screen.Height - contentHeight
+		screen.Mutex.Unlock()
+		var verticalFiller string
+		if deltaHeight > 0 {
+			verticalFiller = strings.Repeat(VerticalSpacer, int(math.Floor(float64(deltaHeight/2))))
+			builder.WriteString(verticalFiller)
+		}
+		for _, line := range lines {
+			builder.WriteString(line)
+			builder.WriteString("\n")
+		}
+		if deltaHeight > 0 {
+			builder.WriteString(verticalFiller)
+		}
+		return builder.String()
+	}
+	var builder strings.Builder
+	return &Grid{
+		Render: func(screen *screens.Screen, event events.Event) string {
 			builder.Reset()
 			screen.Mutex.Lock()
 			var sections [][]*components.Component
@@ -37,10 +102,10 @@ func New() *Stack {
 							component.OnMount()
 						}
 					}
-					builder.WriteString(component.Render(event))
+					builder.WriteString(justifyComponent(screen, event, component))
 				}
 			}
-			return builder.String()
+			return alignContent(screen, event, builder.String())
 		},
 	}
 }

@@ -18,7 +18,7 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/apps"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/histories"
-	"github.com/razshare/frizzante/v2/cli/tui/layouts/grids"
+	"github.com/razshare/frizzante/v2/cli/tui/layouts/stacks"
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/colors"
 	flag "github.com/spf13/pflag"
@@ -84,13 +84,13 @@ func main() {
 	dispatcher := app.Dispatcher
 	screen := screens.New()
 	history := histories.New(30)
-	grid := grids.New(true, true)
+	grid := stacks.New()
 	animations.Register("pointer", 1*time.Second, "▶", "▷")
 	animations.Register("spinner", 300*time.Millisecond, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
 	animations.Register("spinner/slow", 2*time.Second, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
-	screens.Add(screen, grids.Move(grid, grids.Point{}, logo.Component(theme)))
-	screens.Add(screen, grids.Move(grid, grids.Point{}, histories.Component(dispatcher, screen, history, theme, 5)))
-	screens.Add(screen, grids.Move(grid, grids.Point{}, menu.Component(dispatcher, screen, history, theme, efs, flags)))
+	screens.Add(screen, logo.Component(theme))
+	screens.Add(screen, histories.Component(dispatcher, screen, history, theme, 5))
+	screens.Add(screen, menu.Component(dispatcher, screen, history, theme, efs, flags))
 	apps.Start(app, screen, grid.Layout)
 	apps.Stop(app)
 }
