@@ -4,28 +4,28 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/cli/tui/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/files"
 )
 
 func Init(
-	failure console.Failure, success console.Success,
+	h *history.Component,
 	fromFileName, toDirectoryName string,
 ) (ok bool) {
 	ext := filepath.Ext(fromFileName)
 	if ext == ".zip" {
 		if err := files.UnzipFile(fromFileName, toDirectoryName); err != nil {
-			failure(err.Error())
+			h.Failure(err.Error())
 			return
 		}
 	} else {
 		local := filepath.Join(toDirectoryName, filepath.Base(toDirectoryName)+ext)
 		if err := files.CopyFile(fromFileName, local); err != nil {
-			failure(err.Error())
+			h.Failure(err.Error())
 			return
 		}
 	}
-	success(fmt.Sprintf("%s installed", toDirectoryName))
+	h.Success(fmt.Sprintf("%s installed", toDirectoryName))
 	ok = true
 	return
 }

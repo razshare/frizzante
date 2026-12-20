@@ -8,10 +8,9 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
 )
 
-func Start(app *App, screen *screens.Screen, layout layouts.Layout) {
-	dispatcher := app.Dispatcher
-	for event := <-dispatcher; !events.Is(event, keys.CtrlC); event = <-dispatcher {
-		screen.Width, screen.Height, _ = term.GetSize(app.Stdout.Fd())
-		Render(app, screen, layout.Render(screen, event))
+func Start(app *App, dis chan events.Event, scr *screens.Screen, lay layouts.Layout) {
+	for ev := <-dis; !events.Is(ev, keys.CtrlC); ev = <-dis {
+		scr.Width, scr.Height, _ = term.GetSize(app.Stdout.Fd())
+		Render(app, scr, lay.Render(scr, ev))
 	}
 }

@@ -7,33 +7,29 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
-func Frame(id string, onNextFrameAvailable func()) string {
-	type State struct {
-		Index  int
-		Booked bool
-	}
+func Frame(id string, nxt func()) string {
 	Registrations.Mutex.Lock()
 	defer Registrations.Mutex.Unlock()
-	for _, animation := range Registrations.Items {
-		animation.Mutex.Lock()
-		if animation.Id == id {
-			var frame string
-			count := len(animation.Frames)
-			index, setIndex := stores.Value[int](fmt.Sprintf("animations/%s/index", id))
-			if booked, setBooked := stores.Value[bool](fmt.Sprintf("animations/%s/booked", id)); !booked() {
-				setBooked(true)
+	for _, anm := range Registrations.Items {
+		anm.Mutex.Lock()
+		if anm.Id == id {
+			var frm string
+			c := len(anm.Frames)
+			i, setI := stores.Global[int](fmt.Sprintf("animations/%s/index", id))
+			if bkd, setBkd := stores.Global[bool](fmt.Sprintf("animations/%s/booked", id)); !bkd() {
+				setBkd(true)
 				go func() {
-					time.Sleep(animation.Refresh)
-					setIndex((index() + 1) % count)
-					onNextFrameAvailable()
-					setBooked(false)
+					time.Sleep(anm.Refresh)
+					setI((i() + 1) % c)
+					nxt()
+					setBkd(false)
 				}()
 			}
-			frame = animation.Frames[index()%count]
-			animation.Mutex.Unlock()
-			return frame
+			frm = anm.Frames[i()%c]
+			anm.Mutex.Unlock()
+			return frm
 		}
-		animation.Mutex.Unlock()
+		anm.Mutex.Unlock()
 	}
 	return ""
 }

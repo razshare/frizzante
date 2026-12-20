@@ -4,28 +4,27 @@ import (
 	"fmt"
 	"os"
 	"syscall"
-	"time"
 	"unsafe"
 
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 )
 
 // New creates a new tui app.
-func New(in, out *os.File) (app *App, err error) {
+func New(dis chan events.Event, in, out *os.File) (app *App, err error) {
 	fd := int(in.Fd())
-	var errno syscall.Errno
-	var oldState syscall.Termios
-	if _, _, errno = syscall.Syscall(
+	var eno syscall.Errno
+	var ost syscall.Termios
+	if _, _, eno = syscall.Syscall(
 		syscall.SYS_IOCTL,
 		uintptr(fd),
 		uintptr(syscall.TCGETS),
-		uintptr(unsafe.Pointer(&oldState)),
-	); errno != 0 {
-		err = fmt.Errorf("syscall to ioctl failed with code %d", errno)
+		uintptr(unsafe.Pointer(&ost)),
+	); eno != 0 {
+		err = fmt.Errorf("syscall to ioctl failed with code %d", eno)
 		return
 	}
-	newState := oldState
-	newState.Iflag &^= syscall.IXON |
+	nst := ost
+	nst.Iflag &^= syscall.IXON |
 		syscall.IXOFF |
 		syscall.ICRNL |
 		syscall.INLCR |
@@ -34,25 +33,25 @@ func New(in, out *os.File) (app *App, err error) {
 		syscall.PARMRK |
 		syscall.ISTRIP |
 		syscall.INPCK
-	newState.Oflag &^= syscall.OPOST
-	newState.Lflag &^= syscall.ICANON |
+	nst.Oflag &^= syscall.OPOST
+	nst.Lflag &^= syscall.ICANON |
 		syscall.ECHO |
 		syscall.ECHOE |
 		syscall.ECHOK |
 		syscall.ECHONL |
 		syscall.ISIG |
 		syscall.IEXTEN
-	newState.Cflag &^= syscall.CSIZE | syscall.PARENB
-	newState.Cflag |= syscall.CS8
-	newState.Cc[syscall.VMIN] = 1
-	newState.Cc[syscall.VTIME] = 0
-	if _, _, errno = syscall.Syscall(
+	nst.Cflag &^= syscall.CSIZE | syscall.PARENB
+	nst.Cflag |= syscall.CS8
+	nst.Cc[syscall.VMIN] = 1
+	nst.Cc[syscall.VTIME] = 0
+	if _, _, eno = syscall.Syscall(
 		syscall.SYS_IOCTL,
 		uintptr(fd),
 		uintptr(syscall.TCSETS),
-		uintptr(unsafe.Pointer(&newState)),
-	); errno != 0 {
-		err = fmt.Errorf("syscall to ioctl failed with code %d", errno)
+		uintptr(unsafe.Pointer(&nst)),
+	); eno != 0 {
+		err = fmt.Errorf("syscall to ioctl failed with code %d", eno)
 		return
 	}
 	const MoveToTopLeft = "\033[H"
@@ -62,39 +61,38 @@ func New(in, out *os.File) (app *App, err error) {
 	_, _ = out.WriteString(MoveToTopLeft)
 	_, _ = out.WriteString(HideCursor)
 	app = &App{
-		Refresh:    100 * time.Millisecond,
+		Dispatcher: dis,
 		Stop:       make(chan struct{}),
-		Dispatcher: make(chan events.Event, 1),
-		Terminal:   oldState,
+		Terminal:   ost,
 		Stdout:     out,
 		Stdin:      in,
 	}
-	var stop bool
+	var end bool
 	go func() {
 		<-app.Stop
-		stop = true
+		end = true
 	}()
 	go func() {
 		for {
 			app.Mutex.Lock()
-			if stop {
+			if end {
 				app.Mutex.Unlock()
 				_, _ = out.WriteString("\r\n")
 				return
 			}
 			app.Mutex.Unlock()
-			data := make([]byte, 9)
-			_, _ = in.Read(data)
+			d := make([]byte, 9)
+			_, _ = in.Read(d)
 			app.Mutex.Lock()
-			if stop {
+			if end {
 				app.Mutex.Unlock()
 				_, _ = out.WriteString("\r\n")
 				return
 			}
 			app.Mutex.Unlock()
-			app.Dispatcher <- events.Event{Type: events.EventTypeData, Data: data}
+			dis <- events.Event{Type: events.EventTypeData, Data: d}
 		}
 	}()
-	go func() { app.Dispatcher <- events.Event{Type: events.EventTypeStart} }()
+	go func() { dis <- events.Event{Type: events.EventTypeStart} }()
 	return
 }

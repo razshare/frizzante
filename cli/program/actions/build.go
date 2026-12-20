@@ -9,18 +9,18 @@ import (
 
 	tags_ "github.com/razshare/frizzante/v2/cli/tags"
 	"github.com/razshare/frizzante/v2/cli/tui/commands"
-	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/cli/tui/history"
 )
 
 func Build(
 	ctx context.Context,
-	failure console.Failure, info console.Info, success console.Success,
+	h *history.Component,
 	tags, g, bun, output string, args ...string,
 ) (ok bool) {
-	if !Prebuild(ctx, failure, info, tags, g, args...) {
+	if !Prebuild(ctx, h, tags, g, args...) {
 		return
 	}
-	if !Package(failure, info, success, bun) {
+	if !Package(h, bun) {
 		return
 	}
 	buildOutput := filepath.Join(strings.ReplaceAll(output, "/", string(filepath.Separator)), "start")
@@ -29,7 +29,7 @@ func Build(
 		var err error
 		var parsedTags []string
 		if parsedTags, err = tags_.Parse(tags); err != nil {
-			failure(err.Error())
+			h.Failure(err.Error())
 			return
 		}
 		tagsLocal := make([]string, 0)
@@ -41,15 +41,15 @@ func Build(
 	buildArgs := []string{"build", fmt.Sprintf("-o=%s", buildOutput)}
 	buildArgs = append(buildArgs, buildTags...)
 	buildArgs = append(buildArgs, ".")
-	if !commands.Run(ctx, failure, info, "", os.Environ(), g, buildArgs...) {
-		failure("something went wrong while building start\"")
+	if !commands.Run(ctx, h, "", os.Environ(), g, buildArgs...) {
+		h.Failure("something went wrong while building start\"")
 		return
 	}
-	success(fmt.Sprintf("start binary built into %s", buildOutput))
-	if !BuildMigrate(ctx, failure, info, success, tags, g, output) {
+	h.Success(fmt.Sprintf("start binary built into %s", buildOutput))
+	if !BuildMigrate(ctx, h, tags, g, output) {
 		return
 	}
-	if !Postbuild(ctx, failure, info, tags, g, args...) {
+	if !Postbuild(ctx, h, tags, g, args...) {
 		return
 	}
 	ok = true

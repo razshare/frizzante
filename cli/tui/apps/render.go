@@ -5,71 +5,71 @@ import (
 	"unicode/utf8"
 
 	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/cli/tui/draw"
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
-	"github.com/razshare/frizzante/v2/cli/tui/sprint"
 )
 
-func Render(app *App, screen *screens.Screen, value string) {
+func Render(app *App, scr *screens.Screen, val string) {
 	const MoveToTopLeft = "\033[H"
 	const ClearUntilEnd = "\033[0J"
 	const MoveToColumnStart = "\x1b[1G"
 	const ClearLine = "\x1b[2K"
-	var builder strings.Builder
-	var content []string
-	var followsCr bool
+	var bld strings.Builder
+	var cnt []string
+	var fcr bool
 	defer func() {
-		app.Content = content
-		app.Height = screen.Height
-		builder.Reset()
+		app.Content = cnt
+		app.Height = scr.Height
+		bld.Reset()
 	}()
-	for _, character := range value {
-		if character == '\n' {
-			if !followsCr {
-				builder.WriteRune('\r')
+	for _, ch := range val {
+		if ch == '\n' {
+			if !fcr {
+				bld.WriteRune('\r')
 			}
-			builder.WriteRune(character)
-			line := builder.String()
-			lineLength := len(line)
-			content = append(content, line[:lineLength-2])
-			builder.Reset()
+			bld.WriteRune(ch)
+			l := bld.String()
+			llen := len(l)
+			cnt = append(cnt, l[:llen-2])
+			bld.Reset()
 			continue
 		}
-		builder.WriteRune(character)
-		followsCr = character == '\r'
+		bld.WriteRune(ch)
+		fcr = ch == '\r'
 	}
-	var offset int
-	if offset = len(content) - screen.Height; offset < 0 {
-		offset = 0
+	var off int
+	if off = len(cnt) - scr.Height; off < 0 {
+		off = 0
 	}
-	_ = offset
-	builder.WriteString("\r")
-	builder.WriteString(MoveToTopLeft)
-	for index := 0; index < len(content); index++ {
-		if index < offset {
-			frame := content[index]
-			if sequences := strings.Join(console.RegexAnsi.FindAllString(frame, -1), ""); sequences != "" {
-				builder.WriteString(sequences)
+	_ = off
+	bld.WriteString("\r")
+	bld.WriteString(MoveToTopLeft)
+	for i := 0; i < len(cnt); i++ {
+		if i < off {
+			frm := cnt[i]
+			if seq := strings.Join(console.RegexAnsi.FindAllString(frm, -1), ""); seq != "" {
+				bld.WriteString(seq)
 			}
 			continue
 		}
-		frame := content[index]
-		var expected string
-		if index < len(app.Content) {
-			expected = app.Content[index]
+		frm := cnt[i]
+		var exp string
+		if i < len(app.Content) {
+			exp = app.Content[i]
 		}
-		if changed := frame != expected || app.Height != screen.Height || offset > 0; changed {
-			builder.WriteString(ClearLine)
-			builder.WriteString(frame)
+		if dif := frm != exp || app.Height != scr.Height || off > 0; dif {
+			bld.WriteString(ClearLine)
+			bld.WriteString(frm)
 		}
-		if index+1 < len(content) {
-			builder.WriteString(MoveToColumnStart)
-			builder.WriteString(console.MoveDown(1))
+		if i+1 < len(cnt) {
+			bld.WriteString(MoveToColumnStart)
+			bld.WriteString(console.MoveDown(1))
 		} else {
-			builder.WriteString(MoveToColumnStart)
-			builder.WriteString("\r")
-			builder.WriteString(console.MoveRight(utf8.RuneCountInString(sprint.Printable(frame))))
+			bld.WriteString(MoveToColumnStart)
+			bld.WriteString("\r")
+			bld.WriteString(console.MoveRight(utf8.RuneCountInString(draw.Printable(frm))))
 		}
 	}
-	builder.WriteString(ClearUntilEnd)
-	_, _ = app.Stdout.WriteString(builder.String())
+	bld.WriteString(ClearUntilEnd)
+	_, _ = app.Stdout.WriteString(bld.String())
 }

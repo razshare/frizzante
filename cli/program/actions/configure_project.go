@@ -3,31 +3,31 @@ package actions
 import (
 	"context"
 
-	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/cli/tui/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/files"
 )
 
 func ConfigureProject(
 	ctx context.Context,
-	failure console.Failure, info console.Info, success console.Success,
+	h *history.Component,
 	tags, g, bun, air string,
 ) (ok bool) {
-	if !files.IsFile(bun) && !GenerateBun(failure, success, bun) {
+	if !files.IsFile(bun) && !GenerateBun(h, bun) {
 		return
 	}
-	if !files.IsFile(air) && !GenerateAir(failure, success, air) {
+	if !files.IsFile(air) && !GenerateAir(h, air) {
 		return
 	}
-	if !Install(ctx, failure, info, success, g, bun) {
+	if !Install(ctx, h, g, bun) {
 		return
 	}
-	if !Package(failure, info, success, bun) {
+	if !Package(h, bun) {
 		return
 	}
-	if !Prebuild(ctx, failure, info, tags, g) {
+	if !Prebuild(ctx, h, tags, g) {
 		return
 	}
-	success("project configured")
+	h.Success("project configured")
 	ok = true
 	return
 }

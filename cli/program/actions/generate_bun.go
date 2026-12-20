@@ -6,13 +6,13 @@ import (
 	"syscall"
 
 	"github.com/razshare/frizzante/v2/cli/caches"
-	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/cli/tui/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/files"
 	"github.com/razshare/frizzante/v2/platforms"
 )
 
 func GenerateBun(
-	failure console.Failure, success console.Success,
+	h *history.Component,
 	bun string,
 ) (ok bool) {
 	platform := platforms.Detect()
@@ -33,10 +33,10 @@ func GenerateBun(
 	var err error
 	var fileName string
 	if fileName, err = caches.DownloadFile(caches.DownloadFileOptions{Url: url}); err != nil {
-		failure(err.Error())
+		h.Failure(err.Error())
 		return
 	}
-	if !caches.Init(failure, success, fileName, filepath.Dir(bun)) {
+	if !caches.Init(h, fileName, filepath.Dir(bun)) {
 		return
 	}
 	if platform == platforms.DarwinArm64 {
@@ -53,7 +53,7 @@ func GenerateBun(
 		err = files.Move(filepath.Join(filepath.Dir(bun), "bun-windows-x64-baseline", "bun.exe"), bun)
 	}
 	if err != nil {
-		failure(err.Error())
+		h.Failure(err.Error())
 		return
 	}
 	if platform == platforms.DarwinArm64 {
@@ -70,12 +70,12 @@ func GenerateBun(
 		err = os.Remove(filepath.Join(filepath.Dir(bun), "bun-windows-x64-baseline"))
 	}
 	if err != nil {
-		failure(err.Error())
+		h.Failure(err.Error())
 		return
 	}
 	if platform != platforms.WindowsArm64 && platform != platforms.WindowsAmd64 && filepath.Separator != '\\' {
 		if err = syscall.Chmod(bun, 0755); err != nil {
-			failure(err.Error())
+			h.Failure(err.Error())
 			return
 		}
 	}

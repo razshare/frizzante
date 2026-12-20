@@ -9,13 +9,13 @@ import (
 
 	tags_ "github.com/razshare/frizzante/v2/cli/tags"
 	"github.com/razshare/frizzante/v2/cli/tui/commands"
-	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/cli/tui/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/files"
 )
 
 func BuildMigrate(
 	ctx context.Context,
-	failure console.Failure, info console.Info, success console.Success,
+	h *history.Component,
 	tags, g, output string,
 ) (ok bool) {
 	if !files.IsDirectory("migrate") {
@@ -24,7 +24,7 @@ func BuildMigrate(
 	var err error
 	var fileNames []string
 	if fileNames, err = files.FindWithSuffix("migrate", ".go"); err != nil {
-		failure(err.Error())
+		h.Failure(err.Error())
 		return
 	}
 	if len(fileNames) == 0 {
@@ -46,11 +46,11 @@ func BuildMigrate(
 	buildMigrateArgs := []string{"build", fmt.Sprintf("-o=%s", buildOutput)}
 	buildMigrateArgs = append(buildMigrateArgs, buildTags...)
 	buildMigrateArgs = append(buildMigrateArgs, fmt.Sprintf(".%smigrate", string(filepath.Separator)))
-	if !commands.Run(ctx, failure, info, "", os.Environ(), g, buildMigrateArgs...) {
-		failure("something went wrong while building migrate")
+	if !commands.Run(ctx, h, "", os.Environ(), g, buildMigrateArgs...) {
+		h.Failure("something went wrong while building migrate")
 		return
 	}
-	success(fmt.Sprintf("project migrate built into %s", buildOutput))
+	h.Success(fmt.Sprintf("project migrate built into %s", buildOutput))
 	ok = true
 	return
 }

@@ -4,13 +4,11 @@ import (
 	"os"
 	"sync"
 	"syscall"
-	"time"
 
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 )
 
 type App struct {
-	Refresh    time.Duration
 	Terminal   syscall.Termios
 	Dispatcher chan events.Event
 	Mutex      sync.Mutex

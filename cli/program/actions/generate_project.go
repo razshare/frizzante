@@ -7,15 +7,16 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/cli/tui/history"
+	"github.com/razshare/frizzante/v2/cli/tui/input"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/files"
 )
 
 func GenerateProject(
-	failure console.Failure, info console.Info, success console.Success, tip console.Tip, confirm console.Confirm,
+	h *history.Component, i *input.Component,
 	efs embed.FS, ignore []string, projectName string,
 ) (ok bool) {
-	if !Copy(failure, info, success, confirm, efs, ignore, "internal/project", projectName) {
+	if !Copy(h, i, efs, ignore, "internal/project", projectName) {
 		return
 	}
 	if !files.IsFile(filepath.Join(projectName, "go.mod")) {
@@ -24,15 +25,14 @@ func GenerateProject(
 			[]byte("module main\n\ngo 1.27"),
 			os.ModePerm,
 		); err != nil {
-			failure(err.Error())
+			h.Failure(err.Error())
 			return
 		}
 	}
-	if !FixImports(failure, projectName) {
+	if !FixImports(h, projectName) {
 		return
 	}
-
-	success(fmt.Sprintf("project %s created with success!", projectName))
+	h.Success(fmt.Sprintf("project %s created with success!", projectName))
 	step1 := fmt.Sprintf("1. cd %s", projectName)
 	step2 := fmt.Sprintf("2. frizzante configure")
 	step3 := fmt.Sprintf("3. frizzante migrate")
@@ -50,7 +50,7 @@ func GenerateProject(
 	comment2 := fmt.Sprintf("%s#configures the project", padding2)
 	comment3 := fmt.Sprintf("%s#migrates local database", padding3)
 	comment4 := fmt.Sprintf("%s#starts development mode", padding4)
-	tip(strings.Join([]string{
+	h.Tip(strings.Join([]string{
 		"## next steps",
 		fmt.Sprintf("%s %s", step1, comment1),
 		fmt.Sprintf("%s %s", step2, comment2),

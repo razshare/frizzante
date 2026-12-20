@@ -9,13 +9,13 @@ import (
 
 	tags_ "github.com/razshare/frizzante/v2/cli/tags"
 	"github.com/razshare/frizzante/v2/cli/tui/commands"
-	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/cli/tui/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/files"
 )
 
 func Migrate(
 	ctx context.Context,
-	failure console.Failure, info console.Info, success console.Success,
+	h *history.Component,
 	tags, g string, args ...string,
 ) (ok bool) {
 	if !files.IsDirectory("migrate") {
@@ -24,7 +24,7 @@ func Migrate(
 	var err error
 	var fileNames []string
 	if fileNames, err = files.ReadDirectory("migrate"); err != nil {
-		failure(err.Error())
+		h.Failure(err.Error())
 		return
 	}
 	for _, fileName := range fileNames {
@@ -43,11 +43,11 @@ func Migrate(
 			}
 			migrateArgs = append(migrateArgs, fmt.Sprintf(".%smigrate", string(filepath.Separator)))
 			migrateArgs = append(migrateArgs, args...)
-			if !commands.Run(ctx, failure, info, "", os.Environ(), g, migrateArgs...) {
-				failure("something went wrong while running migrations")
+			if !commands.Run(ctx, h, "", os.Environ(), g, migrateArgs...) {
+				h.Failure("something went wrong while running migrations")
 				return
 			}
-			success("database migrated")
+			h.Success("database migrated")
 			break
 		}
 	}

@@ -17,7 +17,9 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/animations"
 	"github.com/razshare/frizzante/v2/cli/tui/apps"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
-	"github.com/razshare/frizzante/v2/cli/tui/histories"
+	"github.com/razshare/frizzante/v2/cli/tui/events"
+	"github.com/razshare/frizzante/v2/cli/tui/history"
+	"github.com/razshare/frizzante/v2/cli/tui/input"
 	"github.com/razshare/frizzante/v2/cli/tui/layouts/stacks"
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/colors"
@@ -39,7 +41,7 @@ import (
 var efs embed.FS
 var in = os.Stdin
 var out = os.Stdout
-var theme = console.Theme{
+var thm = console.Theme{
 	Primary:      colors.HexToRgba("#FF5F00"),
 	Secondary:    colors.HexToRgba("#FF8700"),
 	UserInput:    colors.HexToRgba("#ccd1c7"),
@@ -60,7 +62,7 @@ var theme = console.Theme{
 	DangerLight:  colors.HexToRgba("#FFBEB3"),
 	DangerDark:   colors.HexToRgba("#612A1F"),
 }
-var flags = program.Flags{
+var flg = program.Flags{
 	Go:           flag.StringP("go", "", fmt.Sprintf("go%s", extensions.Find()), "sets the go binary file location"),
 	Air:          flag.StringP("air", "", filepath.Join(".gen", "air", fmt.Sprintf("air%s", extensions.Find())), "sets the air binary file location"),
 	Bun:          flag.StringP("bun", "", filepath.Join(".gen", "bun", fmt.Sprintf("bun%s", extensions.Find())), "sets the bun binary file location"),
@@ -74,23 +76,28 @@ var flags = program.Flags{
 	Strict:       flag.BoolP("strict", "s", false, "enables strict mode; program will stop if any required arguments or flags are missing; useful in ci/cd pipelines"),
 	Incremental:  flag.BoolP("incremental", "", false, "enables incremental mode for svelte-check"),
 }
+var scr = screens.New()
+var stk = stacks.New()
+var dis = make(chan events.Event, 1)
+var tik = func() { events.Tick(dis) }
+var l = logo.New(thm)
+var h = history.New(tik, thm, 5)
+var i = input.New(tik, thm)
+var m = menu.New(tik, thm, efs, flg, h, i)
 
 func main() {
 	var err error
 	var app *apps.App
-	if app, err = apps.New(in, out); err != nil {
+	if app, err = apps.New(dis, in, out); err != nil {
 		log.Fatal(err)
 	}
-	dispatcher := app.Dispatcher
-	screen := screens.New()
-	history := histories.New(30)
-	grid := stacks.New()
 	animations.Register("pointer", 1*time.Second, "▶", "▷")
 	animations.Register("spinner", 300*time.Millisecond, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
 	animations.Register("spinner/slow", 2*time.Second, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
-	screens.Add(screen, logo.Component(theme))
-	screens.Add(screen, histories.Component(dispatcher, screen, history, theme, 5))
-	screens.Add(screen, menu.Component(dispatcher, screen, history, theme, efs, flags))
-	apps.Start(app, screen, grid.Layout)
+	screens.Append(scr, &l.Component)
+	screens.Append(scr, &h.Component)
+	screens.Append(scr, &m.Component)
+	screens.Append(scr, &i.Component)
+	apps.Start(app, dis, scr, stk.Layout)
 	apps.Stop(app)
 }

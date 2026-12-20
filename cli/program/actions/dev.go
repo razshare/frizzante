@@ -8,13 +8,13 @@ import (
 
 	"github.com/razshare/frizzante/v2/cli/generations"
 	"github.com/razshare/frizzante/v2/cli/tui/commands"
-	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/cli/tui/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/files"
 )
 
 func Dev(
 	ctx context.Context,
-	failure console.Failure, info console.Info,
+	h *history.Component,
 	air, bun string, efs embed.FS,
 ) (ok bool) {
 
@@ -33,11 +33,11 @@ func Dev(
 	//})
 	if !files.IsFile(".air.toml") {
 		if err := generations.AirConfig(generations.AirConfigOptions{Efs: efs}); err != nil {
-			failure(err.Error())
+			h.Failure(err.Error())
 			return
 		}
 	}
-	group.Go(func() { commands.Run(ctx, failure, info, "", append(os.Environ(), "DEV=1"), air) })
+	group.Go(func() { commands.Run(ctx, h, "", append(os.Environ(), "DEV=1"), air) })
 	group.Wait()
 	ok = true
 	return

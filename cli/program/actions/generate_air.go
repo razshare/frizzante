@@ -5,12 +5,12 @@ import (
 	"syscall"
 
 	"github.com/razshare/frizzante/v2/cli/caches"
-	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/cli/tui/history"
 	"github.com/razshare/frizzante/v2/platforms"
 )
 
 func GenerateAir(
-	failure console.Failure, success console.Success,
+	h *history.Component,
 	air string,
 ) (ok bool) {
 	platform := platforms.Detect()
@@ -31,15 +31,15 @@ func GenerateAir(
 	var err error
 	var fileName string
 	if fileName, err = caches.DownloadFile(caches.DownloadFileOptions{Url: url}); err != nil {
-		failure(err.Error())
+		h.Failure(err.Error())
 		return
 	}
-	if !caches.Init(failure, success, fileName, filepath.Dir(air)) {
+	if !caches.Init(h, fileName, filepath.Dir(air)) {
 		return
 	}
 	if platform != platforms.WindowsArm64 && platform != platforms.WindowsAmd64 && filepath.Separator != '\\' {
 		if err = syscall.Chmod(air, 0755); err != nil {
-			failure(err.Error())
+			h.Failure(err.Error())
 			return
 		}
 	}

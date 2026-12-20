@@ -10,15 +10,15 @@ func Stop(app *App) {
 	const UseOriginal = "\x1b[?1049l"
 	const ShowCursor = "\033[?25h"
 	fd := int(app.Stdin.Fd())
-	oldState := app.Terminal
+	ost := app.Terminal
 	var err error
-	if _, _, errLocal := syscall.Syscall(
+	if _, _, eno := syscall.Syscall(
 		syscall.SYS_IOCTL,
 		uintptr(fd),
 		uintptr(syscall.TCSETS),
-		uintptr(unsafe.Pointer(&oldState)),
-	); errLocal != 0 {
-		errors.Join(err, errLocal)
+		uintptr(unsafe.Pointer(&ost)),
+	); eno != 0 {
+		errors.Join(err, eno)
 	}
 	defer func() {
 		_, _ = app.Stdout.WriteString(UseOriginal)

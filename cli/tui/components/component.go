@@ -6,7 +6,9 @@ import (
 
 type Component struct {
 	Id      string
-	Mode    ComponentMode
+	Mode    Mode
 	OnMount func()
-	Render  func(event events.Event) string
+	Exclude func() bool
+	Update  func(ev events.Event)
+	Draw    func(event events.Event) string
 }

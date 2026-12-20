@@ -6,106 +6,114 @@ import (
 	"unicode/utf8"
 
 	"github.com/razshare/frizzante/v2/cli/tui/components"
+	"github.com/razshare/frizzante/v2/cli/tui/draw"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
-	"github.com/razshare/frizzante/v2/cli/tui/sprint"
 )
 
 func New() *Grid {
-	tracker := make(map[string]bool)
-	var justifyComponent = func(screen *screens.Screen, event events.Event, component *components.Component) string {
+	trk := make(map[string]bool)
+	var jus = func(scr *screens.Screen, ev events.Event, com *components.Component) string {
 		type Line struct {
 			Width int
 			Value string
 		}
-		original := component.Render(event)
-		var componentWidth int
-		var lines []Line
-		for value := range strings.SplitSeq(original, "\n") {
-			line := Line{
-				Width: utf8.RuneCountInString(sprint.Printable(value)),
-				Value: value,
+		if com.Update != nil {
+			com.Update(ev)
+		}
+		org := com.Draw(ev)
+		var cw int
+		var lns []Line
+		for val := range strings.SplitSeq(org, "\n") {
+			ln := Line{
+				Width: utf8.RuneCountInString(draw.Printable(val)),
+				Value: val,
 			}
-			componentWidth = max(componentWidth, line.Width)
-			lines = append(lines, line)
+			cw = max(cw, ln.Width)
+			lns = append(lns, ln)
 		}
 		const HorizontalSpacer = " "
-		var builder strings.Builder
-		screen.Mutex.Lock()
-		screenWidth := screen.Width
-		screen.Mutex.Unlock()
-		for _, line := range lines {
-			deltaWidth := screenWidth - componentWidth
-			var horizontalFiller string
-			if deltaWidth > 0 {
-				horizontalFiller = strings.Repeat(HorizontalSpacer, int(math.Floor(float64(deltaWidth/2))))
-				builder.WriteString(horizontalFiller)
+		var bld strings.Builder
+		scr.Mutex.Lock()
+		scw := scr.Width
+		scr.Mutex.Unlock()
+		for _, ln := range lns {
+			dlt := scw - cw
+			var fil string
+			if dlt > 0 {
+				fil = strings.Repeat(HorizontalSpacer, int(math.Floor(float64(dlt/2))))
+				bld.WriteString(fil)
 			}
-			builder.WriteString(line.Value)
-			if deltaWidth > 0 {
-				builder.WriteString(horizontalFiller)
+			bld.WriteString(ln.Value)
+			if dlt > 0 {
+				bld.WriteString(fil)
 			}
-			builder.WriteString("\n")
+			bld.WriteString("\n")
 		}
-		return builder.String()
+		return bld.String()
 	}
-	var alignContent = func(screen *screens.Screen, event events.Event, original string) string {
-		var contentHeight int
-		var lines []string
-		for value := range strings.SplitSeq(original, "\n") {
-			contentHeight++
-			lines = append(lines, value)
+	var al = func(scr *screens.Screen, ev events.Event, org string) string {
+		var ch int
+		var lns []string
+		for value := range strings.SplitSeq(org, "\n") {
+			ch++
+			lns = append(lns, value)
 		}
 		const VerticalSpacer = "\n"
-		var builder strings.Builder
-		screen.Mutex.Lock()
-		deltaHeight := screen.Height - contentHeight
-		screen.Mutex.Unlock()
-		var verticalFiller string
-		if deltaHeight > 0 {
-			verticalFiller = strings.Repeat(VerticalSpacer, int(math.Floor(float64(deltaHeight/2))))
-			builder.WriteString(verticalFiller)
+		var bld strings.Builder
+		scr.Mutex.Lock()
+		dlt := scr.Height - ch
+		scr.Mutex.Unlock()
+		var fil string
+		if dlt > 0 {
+			fil = strings.Repeat(VerticalSpacer, int(math.Floor(float64(dlt/2))))
+			bld.WriteString(fil)
 		}
-		for _, line := range lines {
-			builder.WriteString(line)
-			builder.WriteString("\n")
+		for _, ln := range lns {
+			bld.WriteString(ln)
+			bld.WriteString("\n")
 		}
-		if deltaHeight > 0 {
-			builder.WriteString(verticalFiller)
+		if dlt > 0 {
+			bld.WriteString(fil)
 		}
-		return builder.String()
+		return bld.String()
 	}
-	var builder strings.Builder
+	var bld strings.Builder
 	return &Grid{
-		Render: func(screen *screens.Screen, event events.Event) string {
-			builder.Reset()
-			screen.Mutex.Lock()
-			var sections [][]*components.Component
-			for index, component := range screen.Items {
-				if component.Mode == components.ComponentModeDefault || index == 0 {
-					stack := make([]*components.Component, 1)
-					stack[0] = component
-					sections = append(sections, stack)
-				} else if component.Mode == components.ComponentModeStack {
-					sections[index-1] = append(sections[index-1], component)
+		Render: func(scr *screens.Screen, ev events.Event) string {
+			bld.Reset()
+			scr.Mutex.Lock()
+			var c int
+			var scs [][]*components.Component
+			for _, com := range scr.Items {
+				if com.Exclude != nil && com.Exclude() {
+					continue
 				}
+				if com.Mode == components.ModeDefault || c == 0 {
+					stk := make([]*components.Component, 1)
+					stk[0] = com
+					scs = append(scs, stk)
+				} else if com.Mode == components.ModeStack {
+					scs[c-1] = append(scs[c-1], com)
+				}
+				c++
 			}
-			screen.Mutex.Unlock()
-			for _, section := range sections {
-				if counter := len(section); counter == 0 {
+			scr.Mutex.Unlock()
+			for _, sec := range scs {
+				if c := len(sec); c == 0 {
 					continue
 				} else {
-					component := section[counter-1]
-					if mounted, tracked := tracker[component.Id]; !tracked || !mounted {
-						tracker[component.Id] = true
-						if component.OnMount != nil {
-							component.OnMount()
+					com := sec[c-1]
+					if mnt, tkd := trk[com.Id]; !tkd || !mnt {
+						trk[com.Id] = true
+						if com.OnMount != nil {
+							com.OnMount()
 						}
 					}
-					builder.WriteString(justifyComponent(screen, event, component))
+					bld.WriteString(jus(scr, ev, com))
 				}
 			}
-			return alignContent(screen, event, builder.String())
+			return al(scr, ev, bld.String())
 		},
 	}
 }

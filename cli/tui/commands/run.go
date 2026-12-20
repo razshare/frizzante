@@ -7,14 +7,13 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/cli/tui/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/files"
 )
 
 func Run(
 	ctx context.Context,
-	failure console.Failure,
-	info console.Info,
+	h *history.Component,
 	directory string,
 	environment []string,
 	program string,
@@ -23,11 +22,11 @@ func Run(
 	var err error
 	if files.IsFile(program) {
 		if program, err = filepath.Abs(program); err != nil {
-			failure(err.Error())
+			h.Failure(err.Error())
 			return
 		}
 	} else if program, err = exec.LookPath(program); err != nil {
-		failure(err.Error())
+		h.Failure(err.Error())
 		return
 	}
 	cmd := exec.CommandContext(ctx, program, args...)
@@ -38,7 +37,7 @@ func Run(
 	go func() {
 		scanner := bufio.NewScanner(stdout)
 		for scanner.Scan() {
-			info(scanner.Text())
+			h.Info(scanner.Text())
 		}
 	}()
 	var stderr *os.File
@@ -46,11 +45,11 @@ func Run(
 	go func() {
 		scanner := bufio.NewScanner(stderr)
 		for scanner.Scan() {
-			failure(scanner.Text())
+			h.Failure(scanner.Text())
 		}
 	}()
 	if err = cmd.Run(); err != nil {
-		failure(err.Error())
+		h.Failure(err.Error())
 		return
 	}
 	ok = true
