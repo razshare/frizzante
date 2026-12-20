@@ -20,6 +20,7 @@ func Menu(opt MenuOptions) string {
 	ttl := opt.Title
 	src := opt.Search
 	dsb := opt.Disabled
+	prev := opt.Previous
 	if h <= 0 {
 		h = 5
 	}
@@ -93,7 +94,7 @@ func Menu(opt MenuOptions) string {
 	var bld strings.Builder
 	bld.WriteString(rhe(src))
 	bld.WriteString(View(Options[MenuItem]{
-		Title:         ttl,
+		Previous:      prev,
 		Position:      pos,
 		Height:        h,
 		List:          &lists.Async[MenuItem]{Items: its},

@@ -5,6 +5,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
 
 func Fill(theme console.Theme, content string, filler string) string {
@@ -15,7 +16,7 @@ func Fill(theme console.Theme, content string, filler string) string {
 	var width int
 	var lines []Line
 	for value := range strings.SplitSeq(content, "\n") {
-		line := Line{Width: utf8.RuneCountInString(Printable(value)), Value: value}
+		line := Line{Width: utf8.RuneCountInString(text.Printable(value)), Value: value}
 		width = max(width, line.Width)
 		lines = append(lines, line)
 	}

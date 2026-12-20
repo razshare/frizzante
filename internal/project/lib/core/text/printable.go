@@ -1,10 +1,8 @@
-package draw
+package text
 
 import (
 	"strings"
 	"unicode"
-
-	"github.com/razshare/frizzante/v2/cli/tui/console"
 )
 
 func Printable(value string) string {
@@ -13,5 +11,5 @@ func Printable(value string) string {
 			return -1
 		}
 		return character
-	}, console.RegexAnsi.ReplaceAllString(value, ""))
+	}, RegexAnsi.ReplaceAllString(value, ""))
 }

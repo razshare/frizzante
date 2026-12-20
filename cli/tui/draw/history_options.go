@@ -2,16 +2,17 @@ package draw
 
 import (
 	"github.com/razshare/frizzante/v2/cli/tui/console"
-	"github.com/razshare/frizzante/v2/cli/tui/events"
+	"github.com/razshare/frizzante/v2/cli/tui/windows"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 type HistoryOptions struct {
-	Title        string
-	Event        events.Event
-	Disabled     bool
-	Pointer      string
-	OnDeactivate func()
-	Theme        console.Theme
-	Height       int
-	Items        []string
+	Title    string
+	Disabled bool
+	Pointer  string
+	Theme    console.Theme
+	Height   int
+	Position int
+	Previous stores.Store[windows.Window[HistoryItemLine]]
+	Lines    []HistoryItemLine
 }

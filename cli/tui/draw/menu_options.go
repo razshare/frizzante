@@ -2,6 +2,8 @@ package draw
 
 import (
 	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/cli/tui/windows"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 type MenuOptions struct {
@@ -15,6 +17,7 @@ type MenuOptions struct {
 	RenderBottomHint func(val string) string
 	RenderFooter     func(val string) string
 	RenderItem       func(it MenuItem) string
+	Previous         stores.Store[windows.Window[MenuItem]]
 	Disabled         bool
 	Height           int
 }

@@ -3,6 +3,8 @@ package draw
 import (
 	"strings"
 	"unicode/utf8"
+
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
 
 func WrapIntoLines(breakWords bool, width int, value string) []string {
@@ -16,7 +18,7 @@ func WrapIntoLines(breakWords bool, width int, value string) []string {
 			continue
 		}
 		var lineWidth int
-		if lineWidth = utf8.RuneCountInString(Printable(line)); lineWidth <= width {
+		if lineWidth = utf8.RuneCountInString(text.Printable(line)); lineWidth <= width {
 			result = append(result, line)
 			continue
 		}
@@ -43,7 +45,7 @@ func WrapIntoLines(breakWords bool, width int, value string) []string {
 		for _, word := range words {
 			if cline == "" {
 				cline = word
-			} else if utf8.RuneCountInString(Printable(cline))+1+utf8.RuneCountInString(Printable(word)) <= width {
+			} else if utf8.RuneCountInString(text.Printable(cline))+1+utf8.RuneCountInString(text.Printable(word)) <= width {
 				cline += " " + word
 			} else {
 				result = append(result, cline)

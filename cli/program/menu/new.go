@@ -16,7 +16,9 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/history"
 	"github.com/razshare/frizzante/v2/cli/tui/input"
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/values"
+	"github.com/razshare/frizzante/v2/cli/tui/windows"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
 
 func New(
@@ -26,8 +28,10 @@ func New(
 	flg program.Flags,
 	h *history.Component,
 	i *input.Component,
+	foc stores.Store[string],
+	msg stores.Store[string],
 ) *Component {
-	const MenuCreateProjectId = 0
+	const MenuCreateProject = 0
 	const MenuDev = 1
 	const MenuConfigure = 2
 	const MenuInstall = 3
@@ -38,64 +42,64 @@ func New(
 	const MenuFocusHistory = 8
 	var id = uuid.New().String()
 	var ctx, can = context.WithCancel(context.Background())
-	var foc, setFoc = values.Async("")
-	var msg, setMsg = values.Async("")
-	var dev, setDev = values.Async(false)
-	var crt, setCrt = values.Async(false)
-	var cnf, setCnf = values.Async(false)
-	var ist, setIst = values.Async(false)
-	var upd, setUpd = values.Async(false)
-	var mig, setMig = values.Async(false)
-	var bld, setBld = values.Async(false)
-	var pbl, setPbl = values.Async(false)
-	var val, setVal = values.Async("")
-	var pos, setPos = values.Async(0)
-	var flt, setFlt = values.Async(make([]draw.MenuItem, 0))
-	var its, _ = values.Async([]draw.MenuItem{
-		{Id: MenuCreateProjectId, RenderValue: func() string {
-			if crt() {
+	var prev = stores.Async(windows.Window[draw.MenuItem]{})
+	var dsb = stores.Async(false)
+	var dev = stores.Async(false)
+	var cre = stores.Async(false)
+	var con = stores.Async(false)
+	var ins = stores.Async(false)
+	var upd = stores.Async(false)
+	var mig = stores.Async(false)
+	var bld = stores.Async(false)
+	var pbl = stores.Async(false)
+	var val = stores.Async("")
+	var pos = stores.Async(0)
+	var flt = stores.Async(make([]draw.MenuItem, 0))
+	var its = stores.Async([]draw.MenuItem{
+		{Id: MenuCreateProject, RenderValue: func() string {
+			if cre.Get() {
 				return fmt.Sprintf("creating project...%s", animations.Frame("spinner", tik))
 			}
 			return "create project"
 		}},
 		{Id: MenuDev, RenderValue: func() string {
-			if dev() {
+			if dev.Get() {
 				return fmt.Sprintf("dev server started...%s", animations.Frame("spinner/slow", tik))
 			}
 			return "start dev server"
 		}},
 		{Id: MenuConfigure, RenderValue: func() string {
-			if cnf() {
+			if con.Get() {
 				return fmt.Sprintf("configuring project...%s", animations.Frame("spinner", tik))
 			}
 			return "configure"
 		}},
 		{Id: MenuInstall, RenderValue: func() string {
-			if ist() {
+			if ins.Get() {
 				return fmt.Sprintf("installing packages...%s", animations.Frame("spinner", tik))
 			}
 			return "install"
 		}},
 		{Id: MenuUpdate, RenderValue: func() string {
-			if upd() {
+			if upd.Get() {
 				return fmt.Sprintf("updating packages...%s", animations.Frame("spinner", tik))
 			}
 			return "update"
 		}},
 		{Id: MenuMigrate, RenderValue: func() string {
-			if mig() {
+			if mig.Get() {
 				return fmt.Sprintf("migrating database...%s", animations.Frame("spinner", tik))
 			}
 			return "migrate"
 		}},
 		{Id: MenuBuild, RenderValue: func() string {
-			if bld() {
+			if bld.Get() {
 				return fmt.Sprintf("building project...%s", animations.Frame("spinner", tik))
 			}
 			return "build"
 		}},
 		{Id: MenuPrebuild, RenderValue: func() string {
-			if pbl() {
+			if pbl.Get() {
 				return fmt.Sprintf("running prebuild checkpoint...%s", animations.Frame("spinner", tik))
 			}
 			return "prebuild"
@@ -104,23 +108,23 @@ func New(
 	})
 	var src = func(val string) {
 		var tmp []draw.MenuItem
-		for _, it := range its() {
+		for _, it := range its.Get() {
 			if strings.Contains(it.RenderValue(), val) {
 				tmp = append(tmp, it)
 			}
 		}
-		setFlt(tmp)
+		flt.Set(tmp)
 		go tik()
 	}
 	var act = func(it draw.MenuItem) {
-		if msg() == "skip_activate" {
-			setMsg("")
+		if msg.Get() == "skip_activate" {
+			msg.Set("")
 			return
 		}
 		switch it.Id {
-		case MenuCreateProjectId:
-			defer setCrt(false)
-			setCrt(true)
+		case MenuCreateProject:
+			defer cre.Set(false)
+			cre.Set(true)
 			var pnm string
 			if pnm = i.Text("give the project a name"); pnm == "" {
 				h.Failure("project name cannot be empty")
@@ -130,98 +134,107 @@ func New(
 			if !actions.GenerateProject(h, i, efs, []string{}, pnm) {
 				return
 			}
+			go tik()
 		case MenuDev:
-			if dev() {
+			if dev.Get() {
 				can()
-				setDev(false)
+				dev.Set(false)
 				return
 			}
-			setDev(true)
+			dev.Set(true)
 			actions.Dev(ctx, h, *flg.Air, *flg.Bun, efs)
 			h.Info("dev server stopped")
+			go tik()
 		case MenuConfigure:
-			defer setCnf(false)
-			setCnf(true)
+			defer con.Set(false)
+			con.Set(true)
 			actions.ConfigureProject(context.Background(), h, *flg.Tags, *flg.Go, *flg.Bun, *flg.Air)
+			go tik()
 		case MenuInstall:
-			defer setIst(false)
-			setIst(true)
+			defer ins.Set(false)
+			ins.Set(true)
 			actions.Install(context.Background(), h, *flg.Go, *flg.Bun)
+			go tik()
 		case MenuUpdate:
-			defer setUpd(false)
-			setUpd(true)
+			defer upd.Set(false)
+			upd.Set(true)
+			go tik()
 			// Noop.
 		case MenuMigrate:
-			defer setMig(false)
-			setMig(true)
+			defer mig.Set(false)
+			mig.Set(true)
 			actions.Migrate(context.Background(), h, *flg.Tags, *flg.Go, *flg.Bun, *flg.Output)
+			go tik()
 		case MenuBuild:
-			defer setBld(false)
-			setBld(true)
+			defer bld.Set(false)
+			bld.Set(true)
 			actions.Build(context.Background(), h, *flg.Tags, *flg.Go, *flg.Bun, *flg.Output)
+			go tik()
 		case MenuPrebuild:
-			defer setPbl(false)
-			setPbl(true)
+			defer pbl.Set(false)
+			pbl.Set(true)
 			actions.Prebuild(context.Background(), h, *flg.Tags, *flg.Go, *flg.Bun, *flg.Output)
+			go tik()
 		case MenuFocusHistory:
-			setFoc("history")
+			foc.Set("history")
+			go tik()
 		}
-		go tik()
 	}
 	return &Component{
 		Id: id,
 		OnMount: func() {
-			setFoc("menu")
-			setFlt(its())
+			foc.Set("menu")
+			flt.Set(its.Get())
 		},
 		Update: func(ev events.Event) {
-			if count := len(its()); count > 0 {
-				setPos(pos() % count)
+			dsb.Set(foc.Get() != "menu")
+			if count := len(its.Get()); count > 0 {
+				pos.Set(pos.Get() % count)
 			} else {
-				setPos(0)
+				pos.Set(0)
 			}
-			if foc() == "menu" {
+			if !dsb.Get() {
 				switch true {
 				case events.Is(ev, keys.Enter):
-					for index, item := range its() {
-						if item.Highlighted = index == pos(); !item.Highlighted {
+					for index, item := range its.Get() {
+						if item.Highlighted = index == pos.Get(); !item.Highlighted {
 							continue
 						}
-						setVal("")
+						val.Set("")
 						src("")
 						go act(item)
 						break
 					}
 				case events.Is(ev, keys.ArrowDown...):
-					setPos((pos() + 1) % len(its()))
+					pos.Set((pos.Get() + 1) % len(its.Get()))
 				case events.Is(ev, keys.ArrowUp...):
-					if pos() <= 0 {
-						setPos(len(its()) - 1)
+					if pos.Get() <= 0 {
+						pos.Set(len(its.Get()) - 1)
 					} else {
-						setPos(pos() - 1)
+						pos.Set(pos.Get() - 1)
 					}
 				case events.Is(ev, keys.Backspace):
-					if count := len(val()); count > 0 {
-						setVal(val()[:count-1])
-						go src(val())
+					if count := len(val.Get()); count > 0 {
+						val.Set(val.Get()[:count-1])
+						go src(val.Get())
 					}
 				case events.Is(ev, keys.CtrlBackspace):
-					if count := len(val()); count > 0 {
+					if count := len(val.Get()); count > 0 {
 						var cutoff int
 						for index := count - 1; index >= 0; index-- {
-							if character := val()[index]; character == ' ' {
+							if character := val.Get()[index]; character == ' ' {
 								cutoff = index
 								break
 							}
 
 						}
-						setVal(val()[:cutoff])
-						go src(val())
+						val.Set(val.Get()[:cutoff])
+						go src(val.Get())
 					}
 				default:
-					if content := draw.Printable(string(ev.Data)); content != "" {
-						setVal(val() + content)
-						go src(val())
+					if content := text.Printable(string(ev.Data)); content != "" {
+						val.Set(val.Get() + content)
+						go src(val.Get())
 					}
 				}
 			}
@@ -230,10 +243,11 @@ func New(
 			return draw.Menu(draw.MenuOptions{
 				Title:    "menu",
 				Theme:    thm,
-				Disabled: foc() != "menu",
-				Items:    flt(),
-				Search:   val(),
-				Position: pos(),
+				Disabled: dsb.Get(),
+				Items:    flt.Get(),
+				Search:   val.Get(),
+				Position: pos.Get(),
+				Previous: prev,
 			})
 		},
 	}

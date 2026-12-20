@@ -5,8 +5,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/razshare/frizzante/v2/cli/tui/console"
-	"github.com/razshare/frizzante/v2/cli/tui/draw"
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
 
 func Render(app *App, scr *screens.Screen, val string) {
@@ -47,7 +47,7 @@ func Render(app *App, scr *screens.Screen, val string) {
 	for i := 0; i < len(cnt); i++ {
 		if i < off {
 			frm := cnt[i]
-			if seq := strings.Join(console.RegexAnsi.FindAllString(frm, -1), ""); seq != "" {
+			if seq := strings.Join(text.RegexAnsi.FindAllString(frm, -1), ""); seq != "" {
 				bld.WriteString(seq)
 			}
 			continue
@@ -67,7 +67,7 @@ func Render(app *App, scr *screens.Screen, val string) {
 		} else {
 			bld.WriteString(MoveToColumnStart)
 			bld.WriteString("\r")
-			bld.WriteString(console.MoveRight(utf8.RuneCountInString(draw.Printable(frm))))
+			bld.WriteString(console.MoveRight(utf8.RuneCountInString(text.Printable(frm))))
 		}
 	}
 	bld.WriteString(ClearUntilEnd)

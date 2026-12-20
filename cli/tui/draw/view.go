@@ -1,21 +1,19 @@
 package draw
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/razshare/frizzante/v2/cli/tui/windows"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 func View[T any](opt Options[T]) string {
 	h := opt.Height
 	lst := opt.List
-	ttl := opt.Title
 	pos := opt.Position
 	rth := opt.RenderTopHint
 	rit := opt.RenderItem
 	rbh := opt.RenderBottomHint
+	prev := opt.Previous
 	if rth == nil {
 		rth = func() string {
 			return ""
@@ -33,20 +31,18 @@ func View[T any](opt Options[T]) string {
 	}
 	lst.Mutex.Lock()
 	defer lst.Mutex.Unlock()
-	prev, setPrev := stores.Global[windows.Window[T]](fmt.Sprintf("views/component/previous/%s", ttl))
-	if c := len(prev().Items); c == 0 {
-		setPrev(windows.Window[T]{
+	if c := len(prev.Get().Items); c == 0 {
+		prev.Set(windows.Window[T]{
 			Items: lst.Items,
 			End:   h,
 		})
 	} else {
-		val := prev()
+		val := prev.Get()
 		val.Items = lst.Items
-		val.End = h
-		setPrev(val)
+		prev.Set(val)
 	}
-	v := windows.New(prev(), pos, h)
-	setPrev(*v)
+	v := windows.New(prev.Get(), pos, h)
+	prev.Set(*v)
 	c := len(lst.Items)
 	var bld strings.Builder
 	if mor := v.Start > 0; mor {

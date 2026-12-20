@@ -6,9 +6,9 @@ import (
 	"unicode/utf8"
 
 	"github.com/razshare/frizzante/v2/cli/tui/components"
-	"github.com/razshare/frizzante/v2/cli/tui/draw"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
 
 func New() *Grid {
@@ -26,7 +26,7 @@ func New() *Grid {
 		var lns []Line
 		for val := range strings.SplitSeq(org, "\n") {
 			ln := Line{
-				Width: utf8.RuneCountInString(draw.Printable(val)),
+				Width: utf8.RuneCountInString(text.Printable(val)),
 				Value: val,
 			}
 			cw = max(cw, ln.Width)

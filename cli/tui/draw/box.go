@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
 
 func Box(opt BoxOptions) string {
@@ -56,7 +58,7 @@ func Box(opt BoxOptions) string {
 			fmt.Sprintf("%s%s%s", vcol, trm, Bleach),
 			bcol, Bleach,
 		))
-		if w2 := utf8.RuneCountInString(Printable(trm)); w2 > w {
+		if w2 := utf8.RuneCountInString(text.Printable(trm)); w2 > w {
 			w = w2
 		}
 		bld.WriteString(cnt + "\n")

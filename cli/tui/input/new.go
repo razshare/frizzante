@@ -9,7 +9,8 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/draw"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/values"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
 
 func New(tik func(), thm console.Theme) *Component {
@@ -21,8 +22,8 @@ func New(tik func(), thm console.Theme) *Component {
 	var mut sync.Mutex
 	var excl = true
 	var done = make(chan struct{}, 1)
-	var bval, setBval = values.Async(false)
-	var sval, setSval = values.Async("")
+	var bval = stores.Async(false)
+	var sval = stores.Async("")
 	return &Component{
 		Id:   uuid.New().String(),
 		Mode: components.ModeStack,
@@ -35,13 +36,13 @@ func New(tik func(), thm console.Theme) *Component {
 				mod = ModeString
 				msg = ""
 				excl = true
-				setBval(false)
+				bval.Set(false)
 				mut.Unlock()
 				go tik()
 			}()
 			go tik()
 			<-done
-			val = bval()
+			val = bval.Get()
 			return
 		},
 		Exclude: func() bool { return excl },
@@ -54,13 +55,13 @@ func New(tik func(), thm console.Theme) *Component {
 				mod = ModeString
 				msg = ""
 				excl = true
-				setSval("")
+				sval.Set("")
 				mut.Unlock()
 				go tik()
 			}()
 			go tik()
 			<-done
-			val = sval()
+			val = sval.Get()
 			return
 		},
 		Update: func(ev events.Event) {
@@ -70,42 +71,42 @@ func New(tik func(), thm console.Theme) *Component {
 				case events.Is(ev, keys.Enter):
 					done <- struct{}{}
 				case events.Is(ev, 'y'):
-					setBval(true)
+					bval.Set(true)
 					done <- struct{}{}
 				case events.Is(ev, 'n'):
-					setBval(false)
+					bval.Set(false)
 					done <- struct{}{}
 				case events.Is(ev, keys.ArrowLeft...) ||
 					events.Is(ev, keys.CtrlArrowLeft...) ||
 					events.Is(ev, keys.ArrowRight...) ||
 					events.Is(ev, keys.CtrlArrowRight...):
-					setBval(!bval())
+					bval.Set(!bval.Get())
 				}
 			case ModeString:
 				switch true {
 				case events.Is(ev, keys.Enter):
 					done <- struct{}{}
 				case events.Is(ev, keys.Escape):
-					setSval("")
+					sval.Set("")
 					done <- struct{}{}
 				case events.Is(ev, keys.Backspace):
-					if c := len(sval()); c > 0 {
-						setSval(sval()[:c-1])
+					if c := len(sval.Get()); c > 0 {
+						sval.Set(sval.Get()[:c-1])
 					}
 				case events.Is(ev, keys.CtrlBackspace):
-					if c := len(sval()); c > 0 {
+					if c := len(sval.Get()); c > 0 {
 						var off int
 						for i := c - 1; i >= 0; i-- {
-							if ch := sval()[i]; ch == ' ' {
+							if ch := sval.Get()[i]; ch == ' ' {
 								off = i
 								break
 							}
 
 						}
-						setSval(sval()[:off])
+						sval.Set(sval.Get()[:off])
 					}
 				default:
-					setSval(draw.Printable(sval() + string(ev.Data)))
+					sval.Set(text.Printable(sval.Get() + string(ev.Data)))
 				}
 			}
 		},
@@ -115,13 +116,13 @@ func New(tik func(), thm console.Theme) *Component {
 				return draw.Confirm(draw.ConfirmOptions{
 					Title: msg,
 					Theme: thm,
-					Value: bval(),
+					Value: bval.Get(),
 				})
 			case ModeString:
 				return draw.Input(draw.InputOptions{
 					Title: msg,
 					Theme: thm,
-					Value: sval(),
+					Value: sval.Get(),
 				})
 			}
 			return ""

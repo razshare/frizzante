@@ -23,6 +23,7 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/layouts/stacks"
 	"github.com/razshare/frizzante/v2/cli/tui/screens"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/colors"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 	flag "github.com/spf13/pflag"
 )
 
@@ -80,10 +81,12 @@ var scr = screens.New()
 var stk = stacks.New()
 var dis = make(chan events.Event, 1)
 var tik = func() { events.Tick(dis) }
-var l = logo.New(thm)
-var h = history.New(tik, thm, 5)
+var foc = stores.Async("")
+var msg = stores.Async("")
+var h = history.New(tik, thm, 5, foc, msg)
+var m = menu.New(tik, thm, efs, flg, h, i, foc, msg)
 var i = input.New(tik, thm)
-var m = menu.New(tik, thm, efs, flg, h, i)
+var l = logo.New(thm)
 
 func main() {
 	var err error
