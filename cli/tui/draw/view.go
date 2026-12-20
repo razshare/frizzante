@@ -8,9 +8,11 @@ import (
 
 func View[T any](opt Options[T]) string {
 	h := opt.Height
-	its, setIts, rlsIts := opt.List.Acquire()
-	defer rlsIts()
-	defer func() { setIts(its) }()
+	its := opt.List
+	var count int
+	if count = len(its); count == 0 {
+		return ""
+	}
 	pos := opt.Position
 	rth := opt.RenderTopHint
 	rit := opt.RenderItem
@@ -33,7 +35,6 @@ func View[T any](opt Options[T]) string {
 			return ""
 		}
 	}
-	count := len(its)
 	cur := windows.New(its, pos, h)
 	if pos >= prev.Start && pos < prev.End {
 		cur.Start = prev.Start
@@ -46,6 +47,7 @@ func View[T any](opt Options[T]) string {
 			cur.End = max(prev.End, h) % count
 		}
 	}
+	cur.Start %= cur.End
 	prev = *cur
 	var bld strings.Builder
 	if mor := cur.Start > 0; mor {

@@ -113,6 +113,9 @@ func New(
 				tmp = append(tmp, it)
 			}
 		}
+		if len(tmp) != len(its.Get()) {
+			pos.Set(0)
+		}
 		fltrd.Set(tmp)
 	}
 	var act = func(it draw.MenuItem) {
@@ -205,10 +208,10 @@ func New(
 						break
 					}
 				case events.Is(ev, keys.ArrowDown...):
-					pos.Set((pos.Get() + 1) % len(its.Get()))
+					pos.Set((pos.Get() + 1) % len(fltrd.Get()))
 				case events.Is(ev, keys.ArrowUp...):
 					if pos.Get() <= 0 {
-						pos.Set(len(its.Get()) - 1)
+						pos.Set(len(fltrd.Get()) - 1)
 					} else {
 						pos.Set(pos.Get() - 1)
 					}
@@ -229,7 +232,6 @@ func New(
 								cutoff = index
 								break
 							}
-
 						}
 						pval = pval[:cutoff]
 						src(pval)

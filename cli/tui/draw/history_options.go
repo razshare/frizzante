@@ -13,6 +13,6 @@ type HistoryOptions struct {
 	Theme    console.Theme
 	Height   int
 	Position int
-	Previous stores.Store[windows.Window[HistoryItemLine]]
 	Lines    []HistoryItemLine
+	Previous stores.Store[windows.Window[HistoryItemLine]]
 }

@@ -8,7 +8,7 @@ import (
 type Options[T any] struct {
 	Position         int
 	Height           int
-	List             stores.Store[[]T]
+	List             []T
 	RenderTopHint    func() string
 	RenderItem       func(c, i int, it T) string
 	RenderBottomHint func() string

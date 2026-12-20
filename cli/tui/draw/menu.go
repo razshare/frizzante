@@ -3,8 +3,6 @@ package draw
 import (
 	"fmt"
 	"strings"
-
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 func Menu(opt MenuOptions) string {
@@ -97,7 +95,7 @@ func Menu(opt MenuOptions) string {
 		Previous:      prev,
 		Position:      pos,
 		Height:        h,
-		List:          stores.New(its),
+		List:          its,
 		RenderTopHint: func() string { return rth(src) },
 		RenderItem: func(_, i int, it MenuItem) string {
 			it.Highlighted = pos == i

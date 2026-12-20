@@ -49,6 +49,7 @@ func New(
 	var dac = func() {
 		foc.Set("menu")
 		msg.Set("skip_activate")
+		go tik()
 	}
 	return &Component{
 		Id:      uuid.New().String(),
