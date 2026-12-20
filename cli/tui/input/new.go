@@ -13,7 +13,7 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
 
-func New(tik func(), thm console.Theme) *Component {
+func New(tik events.Ticker, thm console.Theme) *Component {
 	type Mode int
 	const ModeString Mode = 0
 	const ModeBoolean Mode = 1

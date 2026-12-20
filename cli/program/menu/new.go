@@ -22,7 +22,7 @@ import (
 )
 
 func New(
-	tik func(),
+	tik events.Ticker,
 	thm console.Theme,
 	efs embed.FS,
 	flg program.Flags,

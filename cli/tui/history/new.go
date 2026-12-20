@@ -14,7 +14,7 @@ import (
 )
 
 func New(
-	tik func(),
+	tik events.Ticker,
 	thm console.Theme,
 	h int,
 	foc stores.Store[string],
