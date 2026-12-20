@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/lists"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 func Menu(opt MenuOptions) string {
@@ -97,7 +97,7 @@ func Menu(opt MenuOptions) string {
 		Previous:      prev,
 		Position:      pos,
 		Height:        h,
-		List:          &lists.Async[MenuItem]{Items: its},
+		List:          stores.New(its),
 		RenderTopHint: func() string { return rth(src) },
 		RenderItem: func(_, i int, it MenuItem) string {
 			it.Highlighted = pos == i

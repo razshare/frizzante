@@ -5,7 +5,7 @@ import (
 	colors "image/color"
 	"strings"
 
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/lists"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 func History(opt HistoryOptions) string {
@@ -28,7 +28,7 @@ func History(opt HistoryOptions) string {
 		Previous: prev,
 		Position: pos,
 		Height:   h,
-		List:     &lists.Async[HistoryItemLine]{Items: lns},
+		List:     stores.New(lns),
 		RenderTopHint: func() string {
 			return fmt.Sprintf(
 				"%s│ %s↑ more above%s\n",

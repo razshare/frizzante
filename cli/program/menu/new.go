@@ -54,7 +54,7 @@ func New(
 	var pbl = stores.New(false)
 	var val = stores.New("")
 	var pos = stores.New(0)
-	var flt = stores.New(make([]draw.MenuItem, 0))
+	var fltrd = stores.New(make([]draw.MenuItem, 0))
 	var its = stores.New([]draw.MenuItem{
 		{Id: MenuCreateProject, RenderValue: func() string {
 			if cre.Get() {
@@ -113,8 +113,7 @@ func New(
 				tmp = append(tmp, it)
 			}
 		}
-		flt.Set(tmp)
-		go tik()
+		fltrd.Set(tmp)
 	}
 	var act = func(it draw.MenuItem) {
 		if msg.Get() == "skip_activate" {
@@ -184,7 +183,7 @@ func New(
 		Id: id,
 		OnMount: func() {
 			foc.Set("menu")
-			flt.Set(its.Get())
+			fltrd.Set(its.Get())
 		},
 		Update: func(ev events.Event) {
 			dsb.Set(foc.Get() != "menu")
@@ -214,27 +213,31 @@ func New(
 						pos.Set(pos.Get() - 1)
 					}
 				case events.Is(ev, keys.Backspace):
-					if count := len(val.Get()); count > 0 {
-						val.Set(val.Get()[:count-1])
-						go src(val.Get())
+					pval, rval := val.Acquire()
+					if count := len(*pval); count > 0 {
+						*pval = (*pval)[:count-1]
+						src(*pval)
 					}
+					rval()
 				case events.Is(ev, keys.CtrlBackspace):
-					if count := len(val.Get()); count > 0 {
+					pval, rval := val.Acquire()
+					if count := len(*pval); count > 0 {
 						var cutoff int
 						for index := count - 1; index >= 0; index-- {
-							if character := val.Get()[index]; character == ' ' {
+							if character := (*pval)[index]; character == ' ' {
 								cutoff = index
 								break
 							}
 
 						}
-						val.Set(val.Get()[:cutoff])
-						go src(val.Get())
+						*pval = (*pval)[:cutoff]
+						src(*pval)
 					}
+					rval()
 				default:
 					if content := text.Printable(string(ev.Data)); content != "" {
 						val.Set(val.Get() + content)
-						go src(val.Get())
+						src(val.Get())
 					}
 				}
 			}
@@ -244,7 +247,7 @@ func New(
 				Title:    "menu",
 				Theme:    thm,
 				Disabled: dsb.Get(),
-				Items:    flt.Get(),
+				Items:    fltrd.Get(),
 				Search:   val.Get(),
 				Position: pos.Get(),
 				Previous: prev,
