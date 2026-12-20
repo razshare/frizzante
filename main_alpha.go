@@ -79,14 +79,14 @@ var flg = program.Flags{
 }
 var scr = screens.New()
 var stk = stacks.New()
+var foc = stores.New("")
+var msg = stores.New("")
 var dis = make(chan events.Event, 1)
-var tik = func() { events.Tick(dis) }
-var foc = stores.Async("")
-var msg = stores.Async("")
-var h = history.New(tik, thm, 5, foc, msg)
-var m = menu.New(tik, thm, efs, flg, h, i, foc, msg)
-var i = input.New(tik, thm)
-var l = logo.New(thm)
+var tik events.Ticker = func() { events.Tick(dis) }
+var mnu = menu.New(tik, thm, efs, flg, hst, inp, foc, msg)
+var hst = history.New(tik, thm, 5, foc, msg)
+var inp = input.New(tik, thm)
+var lgo = logo.New(thm)
 
 func main() {
 	var err error
@@ -97,10 +97,10 @@ func main() {
 	animations.Register("pointer", 1*time.Second, "▶", "▷")
 	animations.Register("spinner", 300*time.Millisecond, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
 	animations.Register("spinner/slow", 2*time.Second, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
-	screens.Append(scr, &l.Component)
-	screens.Append(scr, &h.Component)
-	screens.Append(scr, &m.Component)
-	screens.Append(scr, &i.Component)
+	screens.Append(scr, &lgo.Component)
+	screens.Append(scr, &hst.Component)
+	screens.Append(scr, &mnu.Component)
+	screens.Append(scr, &inp.Component)
 	apps.Start(app, dis, scr, stk.Layout)
 	apps.Stop(app)
 }

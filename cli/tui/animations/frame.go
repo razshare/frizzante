@@ -1,28 +1,33 @@
 package animations
 
-func Frame(id string, nxt func()) string {
-	Registrations.Mutex.Lock()
-	defer Registrations.Mutex.Unlock()
-	for _, anm := range Registrations.Items {
-		anm.Mutex.Lock()
-		if anm.Id == id {
-			var frm string
-			//c := len(anm.Frames)
-			//i, setI := stores.Global[int](fmt.Sprintf("animations/%s/index", id))
-			//if bkd, setBkd := stores.Global[bool](fmt.Sprintf("animations/%s/booked", id)); !bkd() {
-			//	setBkd(true)
-			//	go func() {
-			//		time.Sleep(anm.Refresh)
-			//		setI((i() + 1) % c)
-			//		nxt()
-			//		setBkd(false)
-			//	}()
-			//}
-			//frm = anm.Frames[i()%c]
-			anm.Mutex.Unlock()
-			return frm
+import "time"
+
+func Frame(id string, nxt func()) (frm string) {
+	rgs, rrgs := Registrations.Acquire()
+	defer rrgs()
+	for _, sto := range *rgs {
+		anm, ranm := sto.Acquire()
+		if (*anm).Id != id {
+			ranm()
+			continue
 		}
-		anm.Mutex.Unlock()
+		frm = (*anm).Frames[(*anm).Index]
+		if !(*anm).Booked {
+			(*anm).Booked = true
+			rfr := (*anm).Refresh
+			ranm()
+			go func() {
+				time.Sleep(rfr)
+				anm, ranm = sto.Acquire()
+				defer ranm()
+				(*anm).Index = ((*anm).Index + 1) % len((*anm).Frames)
+				nxt()
+				(*anm).Booked = false
+			}()
+		} else {
+			ranm()
+		}
+		return
 	}
 	return ""
 }

@@ -4,6 +4,7 @@ import (
 	"strings"
 	"uuid"
 
+	"github.com/razshare/frizzante/v2/cli/tui/animations"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/draw"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
@@ -20,11 +21,11 @@ func New(
 	foc stores.Store[string],
 	msg stores.Store[string],
 ) *Component {
-	var pos = stores.Async(0)
-	var dsb = stores.Async(false)
-	var lns = stores.Async(make([]draw.HistoryItemLine, 0))
-	var prev = stores.Async(windows.Window[draw.HistoryItemLine]{})
-	var its = stores.Async(make([]string, 0))
+	var pos = stores.New(0)
+	var dsb = stores.New(false)
+	var lns = stores.New(make([]draw.HistoryItemLine, 0))
+	var prev = stores.New(windows.Window[draw.HistoryItemLine]{})
+	var its = stores.New(make([]string, 0))
 	var scs console.Success = func(msg string) {
 		its.Set(append(its.Get(), draw.Success(thm, msg)))
 		go tik()
@@ -93,8 +94,7 @@ func New(
 			if dsb.Get() {
 				ptr = "▶"
 			} else {
-				ptr = "▶"
-				//ptr = animations.Frame("pointer", tik)
+				ptr = animations.Frame("pointer", tik)
 			}
 			return draw.History(draw.HistoryOptions{
 				Title:    "history",

@@ -22,8 +22,8 @@ func New(tik events.Ticker, thm console.Theme) *Component {
 	var mut sync.Mutex
 	var excl = true
 	var done = make(chan struct{}, 1)
-	var bval = stores.Async(false)
-	var sval = stores.Async("")
+	var bval = stores.New(false)
+	var sval = stores.New("")
 	return &Component{
 		Id:   uuid.New().String(),
 		Mode: components.ModeStack,

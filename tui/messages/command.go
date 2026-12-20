@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/files"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 func Command(options CommandOptions) (ok bool) {
@@ -66,7 +65,7 @@ func Command(options CommandOptions) (ok bool) {
 	if cmd.Cancel != nil && options.Channels.End != nil {
 		go func() {
 			<-options.Channels.End
-			options.Channels.End <- stores.None
+			options.Channels.End <- struct{}{}
 			if cerr := cmd.Cancel(); cerr != nil {
 				Error(err)
 				ok = false

@@ -2,19 +2,26 @@ package stores
 
 import "sync"
 
-func Async[T any](val T) Store[T] {
+func New[T any](val T) Store[T] {
+	var loc = &val
 	var mut sync.Mutex
 	return Store[T]{
 		Get: func() (out T) {
 			mut.Lock()
 			defer mut.Unlock()
-			out = val
+			out = *loc
 			return
 		},
 		Set: func(in T) {
 			mut.Lock()
 			defer mut.Unlock()
-			val = in
+			*loc = in
+		},
+		Acquire: func() (it *T, rls func()) {
+			mut.Lock()
+			it = loc
+			rls = mut.Unlock
+			return
 		},
 	}
 }
