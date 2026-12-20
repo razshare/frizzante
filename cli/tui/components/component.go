@@ -10,5 +10,5 @@ type Component struct {
 	OnMount func()
 	Exclude func() bool
 	Update  func(ev events.Event)
-	Draw    func(event events.Event) string
+	Draw    func(ev events.Event) string
 }

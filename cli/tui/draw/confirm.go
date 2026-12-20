@@ -3,25 +3,15 @@ package draw
 import (
 	"fmt"
 	"strings"
-
-	"github.com/razshare/frizzante/v2/cli/tui/events"
-	"github.com/razshare/frizzante/v2/cli/tui/keys"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
 
 func Confirm(opt ConfirmOptions) string {
-	rac := opt.OnActivate
+	//rac := opt.OnActivate
 	rtt := opt.RenderTitle
 	rvl := opt.RenderValue
 	thm := opt.Theme
-	ev := opt.Event
-	ovr := opt.Overflow
 	ttl := opt.Title
-	if rac == nil {
-		rac = func(val bool) {
-			// Noop.
-		}
-	}
+	val := opt.Value
 	if rtt == nil {
 		rtt = func(val string) string {
 			return fmt.Sprintf(
@@ -52,36 +42,9 @@ func Confirm(opt ConfirmOptions) string {
 			)
 		}
 	}
-	val, setVal := stores.Global[bool](fmt.Sprintf("confirm/%s/value", ttl))
 	var bld strings.Builder
-	switch true {
-	case events.Is(ev, keys.Enter):
-		cpt := val()
-		go rac(cpt)
-		setVal(false)
-	case events.Is(ev, 'y'):
-		go rac(true)
-		setVal(false)
-	case events.Is(ev, 'n'):
-		go rac(false)
-		setVal(false)
-	case events.Is(ev, keys.ArrowLeft...) ||
-		events.Is(ev, keys.CtrlArrowLeft...):
-		if ovr {
-			setVal(!val())
-		} else {
-			setVal(true)
-		}
-	case events.Is(ev, keys.ArrowRight...) ||
-		events.Is(ev, keys.CtrlArrowRight...):
-		if ovr {
-			setVal(!val())
-		} else {
-			setVal(false)
-		}
-	}
 	bld.WriteString(rtt(ttl))
-	bld.WriteString(rvl(val()))
+	bld.WriteString(rvl(val))
 	bld.WriteString(fmt.Sprintf(
 		"%s⩩ %sarrows siwtch • enter submit%s\n",
 		Color(thm.Secondary),

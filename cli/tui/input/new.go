@@ -8,69 +8,120 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/draw"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
+	"github.com/razshare/frizzante/v2/cli/tui/keys"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/values"
 )
 
 func New(tik func(), thm console.Theme) *Component {
 	type Mode int
-	const tmo Mode = 0
-	const cmo Mode = 1
+	const ModeString Mode = 0
+	const ModeBoolean Mode = 1
 	var mod Mode
 	var msg string
-	var txt = make(chan string, 1)
-	var con = make(chan bool, 1)
 	var mut sync.Mutex
-	exc := true
+	var excl = true
+	var done = make(chan struct{}, 1)
+	var bval, setBval = values.Async(false)
+	var sval, setSval = values.Async("")
 	return &Component{
 		Id:   uuid.New().String(),
 		Mode: components.ModeStack,
 		Confirm: func(usr string) (val bool) {
 			mut.Lock()
-			mod = cmo
+			mod = ModeBoolean
 			msg = usr
-			exc = false
+			excl = false
 			defer func() {
-				mod = tmo
+				mod = ModeString
 				msg = ""
-				exc = true
+				excl = true
+				setBval(false)
 				mut.Unlock()
 				go tik()
 			}()
 			go tik()
-			val = <-con
+			<-done
+			val = bval()
 			return
 		},
-		Exclude: func() bool { return exc },
+		Exclude: func() bool { return excl },
 		Text: func(usr string) (val string) {
 			mut.Lock()
-			mod = tmo
+			mod = ModeString
 			msg = usr
-			exc = false
+			excl = false
 			defer func() {
-				mod = tmo
+				mod = ModeString
 				msg = ""
-				exc = true
+				excl = true
+				setSval("")
 				mut.Unlock()
 				go tik()
 			}()
 			go tik()
-			val = <-txt
+			<-done
+			val = sval()
 			return
+		},
+		Update: func(ev events.Event) {
+			switch mod {
+			case ModeBoolean:
+				switch true {
+				case events.Is(ev, keys.Enter):
+					done <- struct{}{}
+				case events.Is(ev, 'y'):
+					setBval(true)
+					done <- struct{}{}
+				case events.Is(ev, 'n'):
+					setBval(false)
+					done <- struct{}{}
+				case events.Is(ev, keys.ArrowLeft...) ||
+					events.Is(ev, keys.CtrlArrowLeft...) ||
+					events.Is(ev, keys.ArrowRight...) ||
+					events.Is(ev, keys.CtrlArrowRight...):
+					setBval(!bval())
+				}
+			case ModeString:
+				switch true {
+				case events.Is(ev, keys.Enter):
+					done <- struct{}{}
+				case events.Is(ev, keys.Escape):
+					setSval("")
+					done <- struct{}{}
+				case events.Is(ev, keys.Backspace):
+					if c := len(sval()); c > 0 {
+						setSval(sval()[:c-1])
+					}
+				case events.Is(ev, keys.CtrlBackspace):
+					if c := len(sval()); c > 0 {
+						var off int
+						for i := c - 1; i >= 0; i-- {
+							if ch := sval()[i]; ch == ' ' {
+								off = i
+								break
+							}
+
+						}
+						setSval(sval()[:off])
+					}
+				default:
+					setSval(draw.Printable(sval() + string(ev.Data)))
+				}
+			}
 		},
 		Draw: func(ev events.Event) string {
 			switch mod {
-			case cmo:
+			case ModeBoolean:
 				return draw.Confirm(draw.ConfirmOptions{
-					Title:      msg,
-					Event:      ev,
-					Theme:      thm,
-					OnActivate: func(val bool) { con <- val },
+					Title: msg,
+					Theme: thm,
+					Value: bval(),
 				})
-			case tmo:
+			case ModeString:
 				return draw.Input(draw.InputOptions{
-					Title:      msg,
-					Event:      ev,
-					Theme:      thm,
-					OnActivate: func(val string) { txt <- val },
+					Title: msg,
+					Theme: thm,
+					Value: sval(),
 				})
 			}
 			return ""
