@@ -47,7 +47,7 @@ func View[T any](opt Options[T]) string {
 		} else if count == pcount {
 			cur.End = (*prev).End
 		} else {
-			cur.End = max((*prev).End, h)
+			cur.End = max((*prev).End, h) % count
 		}
 	}
 	*prev = *cur
