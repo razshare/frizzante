@@ -213,27 +213,29 @@ func New(
 						pos.Set(pos.Get() - 1)
 					}
 				case events.Is(ev, keys.Backspace):
-					pval, rval := val.Acquire()
-					if count := len(*pval); count > 0 {
-						*pval = (*pval)[:count-1]
-						src(*pval)
+					pval, setPval, rlsPval := val.Acquire()
+					if count := len(pval); count > 0 {
+						pval = pval[:count-1]
+						src(pval)
 					}
-					rval()
+					setPval(pval)
+					rlsPval()
 				case events.Is(ev, keys.CtrlBackspace):
-					pval, rval := val.Acquire()
-					if count := len(*pval); count > 0 {
+					pval, setPval, rlsPval := val.Acquire()
+					if count := len(pval); count > 0 {
 						var cutoff int
 						for index := count - 1; index >= 0; index-- {
-							if character := (*pval)[index]; character == ' ' {
+							if character := pval[index]; character == ' ' {
 								cutoff = index
 								break
 							}
 
 						}
-						*pval = (*pval)[:cutoff]
-						src(*pval)
+						pval = pval[:cutoff]
+						src(pval)
 					}
-					rval()
+					setPval(pval)
+					rlsPval()
 				default:
 					if content := text.Printable(string(ev.Data)); content != "" {
 						val.Set(val.Get() + content)

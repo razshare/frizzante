@@ -17,9 +17,10 @@ func New[T any](val T) Store[T] {
 			defer mut.Unlock()
 			*loc = in
 		},
-		Acquire: func() (it *T, rls func()) {
+		Acquire: func() (it T, set func(val T), rls func()) {
 			mut.Lock()
-			it = loc
+			it = *loc
+			set = func(val T) { *loc = val }
 			rls = mut.Unlock
 			return
 		},

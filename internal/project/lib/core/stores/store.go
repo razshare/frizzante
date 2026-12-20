@@ -3,5 +3,5 @@ package stores
 type Store[T any] struct {
 	Get     func() T
 	Set     func(val T)
-	Acquire func() (val *T, rls func())
+	Acquire func() (val T, set func(val T), rls func())
 }

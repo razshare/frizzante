@@ -3,29 +3,31 @@ package animations
 import "time"
 
 func Frame(id string, nxt func()) (frm string) {
-	rgs, rrgs := Registrations.Acquire()
-	defer rrgs()
-	for _, sto := range *rgs {
-		anm, ranm := sto.Acquire()
-		if (*anm).Id != id {
-			ranm()
+	regs, _, rlsRegs := Registrations.Acquire()
+	defer rlsRegs()
+	for _, reg := range regs {
+		anim, setAnim, rlsAnim := reg.Acquire()
+		if anim.Id != id {
+			rlsAnim()
 			continue
 		}
-		frm = (*anm).Frames[(*anm).Index]
-		if !(*anm).Booked {
-			(*anm).Booked = true
-			rfr := (*anm).Refresh
-			ranm()
+		frm = anim.Frames[anim.Index]
+		if !anim.Booked {
+			anim.Booked = true
+			rfr := anim.Refresh
+			setAnim(anim)
+			rlsAnim()
 			go func() {
 				time.Sleep(rfr)
-				anm, ranm = sto.Acquire()
-				defer ranm()
-				(*anm).Index = ((*anm).Index + 1) % len((*anm).Frames)
+				anim2, setAnim2, rlsAnim2 := reg.Acquire()
+				defer rlsAnim2()
+				defer func() { setAnim2(anim2) }()
+				anim2.Index = (anim2.Index + 1) % len(anim2.Frames)
 				nxt()
-				(*anm).Booked = false
+				anim2.Booked = false
 			}()
 		} else {
-			ranm()
+			rlsAnim()
 		}
 		return
 	}
