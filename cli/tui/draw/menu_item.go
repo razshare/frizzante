@@ -1,7 +1,8 @@
 package draw
 
 type MenuItem struct {
-	Id          int
-	RenderValue func() string
+	Id          string
+	Draw        func() string
+	OnActivate  func(args []string)
 	Highlighted bool
 }

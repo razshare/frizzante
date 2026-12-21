@@ -34,8 +34,8 @@ func Menu(opt MenuOptions) string {
 	if rit == nil {
 		rit = func(it MenuItem) (value string) {
 			var p string
-			if it.RenderValue == nil {
-				it.RenderValue = func() string { return "" }
+			if it.Draw == nil {
+				it.Draw = func() string { return "" }
 			}
 			if it.Highlighted {
 				if dsb {
@@ -48,11 +48,11 @@ func Menu(opt MenuOptions) string {
 			}
 			var cnt string
 			if dsb {
-				cnt = fmt.Sprintf("%s%s%s", Color(thm.UserInput), it.RenderValue(), Bleach)
+				cnt = fmt.Sprintf("%s%s%s", Color(thm.UserInput), it.Draw(), Bleach)
 			} else if it.Highlighted {
-				cnt = fmt.Sprintf("%s%s%s", Color(thm.Primary), it.RenderValue(), Bleach)
+				cnt = fmt.Sprintf("%s%s%s", Color(thm.Primary), it.Draw(), Bleach)
 			} else {
-				cnt = fmt.Sprintf("%s%s%s", Color(thm.UserInput), it.RenderValue(), Bleach)
+				cnt = fmt.Sprintf("%s%s%s", Color(thm.UserInput), it.Draw(), Bleach)
 			}
 			return fmt.Sprintf(
 				"%s│%s %s %s\n",

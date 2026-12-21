@@ -11,6 +11,5 @@ type Flags struct {
 	DatabaseType *string
 	Context      *string
 	Output       *string
-	Strict       *bool
 	Incremental  *bool
 }

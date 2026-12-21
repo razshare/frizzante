@@ -11,7 +11,7 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
 
-func New() *Grid {
+func New() *Stack {
 	trk := make(map[string]bool)
 	var jus = func(scr *screens.Screen, ev events.Event, com *components.Component) string {
 		type Line struct {
@@ -79,7 +79,7 @@ func New() *Grid {
 		return bld.String()
 	}
 	var bld strings.Builder
-	return &Grid{
+	return &Stack{
 		Render: func(scr *screens.Screen, ev events.Event) string {
 			bld.Reset()
 			scr.Mutex.Lock()

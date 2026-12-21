@@ -14,32 +14,33 @@ import (
 )
 
 func Copy(
-	h *history.Component, i *input.Component,
-	efs embed.FS, ignore []string, from, to string,
+	hst *history.Component, inp *input.Component,
+	efs embed.FS, ign []string, frm, to string,
+	stct bool,
 ) (ok bool) {
 	if files.IsDirectory(to) {
-		if !i.Confirm(fmt.Sprintf("%s already exists. Remove?", to)) {
-			h.Failure(fmt.Sprintf("%s already exists", to))
+		if stct || !inp.Confirm(fmt.Sprintf("%s already exists. Remove?", to)) {
+			hst.Failure(fmt.Sprintf("%s already exists", to))
 			return
 		}
 		if err := os.RemoveAll(to); err != nil {
-			h.Failure(err.Error())
+			hst.Failure(err.Error())
 			return
 		}
 	}
-	if embeds.IsDirectory(efs, from) {
+	if embeds.IsDirectory(efs, frm) {
 		var err error
 		var entries []string
-		if entries, err = embeds.ReadDirectory(efs, from); err != nil {
-			h.Failure(err.Error())
+		if entries, err = embeds.ReadDirectory(efs, frm); err != nil {
+			hst.Failure(err.Error())
 			return
 		}
 		for _, entry := range entries {
 			if os.Getenv("DEBUG") == "1" {
-				h.Info(fmt.Sprintf("embedded file: %s", entry))
+				hst.Info(fmt.Sprintf("embedded file: %s", entry))
 			}
 			var ignored bool
-			for _, fileName := range ignore {
+			for _, fileName := range ign {
 				if ignored = strings.HasPrefix(entry, fileName); ignored {
 					break
 				}
@@ -49,7 +50,7 @@ func Copy(
 			}
 			name := filepath.Join(
 				to, strings.ReplaceAll(
-					strings.TrimPrefix(entry, from),
+					strings.TrimPrefix(entry, frm),
 					"/",
 					string(filepath.Separator),
 				),
@@ -58,16 +59,16 @@ func Copy(
 				return
 			}
 		}
-	} else if embeds.IsFile(efs, from) {
-		if err := embeds.CopyFile(efs, from, to); err != nil {
-			h.Failure(err.Error())
+	} else if embeds.IsFile(efs, frm) {
+		if err := embeds.CopyFile(efs, frm, to); err != nil {
+			hst.Failure(err.Error())
 			return
 		}
 	} else {
-		h.Failure(fmt.Sprintf("%s not found", from))
+		hst.Failure(fmt.Sprintf("%s not found", frm))
 		return
 	}
-	h.Success(fmt.Sprintf("%s created", to))
+	hst.Success(fmt.Sprintf("%s created", to))
 	ok = true
 	return
 }

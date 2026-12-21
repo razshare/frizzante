@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"embed"
 	"fmt"
 	"log"
@@ -12,11 +13,13 @@ import (
 
 	"github.com/razshare/frizzante/v2/cli/extensions"
 	"github.com/razshare/frizzante/v2/cli/program"
+	"github.com/razshare/frizzante/v2/cli/program/actions"
 	"github.com/razshare/frizzante/v2/cli/program/logo"
 	"github.com/razshare/frizzante/v2/cli/program/menu"
 	"github.com/razshare/frizzante/v2/cli/tui/animations"
 	"github.com/razshare/frizzante/v2/cli/tui/apps"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/cli/tui/draw"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/history"
 	"github.com/razshare/frizzante/v2/cli/tui/input"
@@ -74,26 +77,202 @@ var flg = program.Flags{
 	DatabaseType: flag.StringP("database-type", "", "", "sets the type of database to use; currently only sqlite is supported"),
 	Context:      flag.StringP("context", "", "js", "sets the context; used with <frizzante add>; currently only \"js\" context is supported"),
 	Output:       flag.StringP("output", "o", filepath.Join(".gen", "bin"), "sets the output directory of the build process"),
-	Strict:       flag.BoolP("strict", "s", false, "enables strict mode; program will stop if any required arguments or flags are missing; useful in ci/cd pipelines"),
 	Incremental:  flag.BoolP("incremental", "", false, "enables incremental mode for svelte-check"),
 }
 var scr = screens.New()
-var stk = stacks.New()
 var foc = stores.New("")
 var msg = stores.New("")
 var dis = make(chan events.Event, 1)
-var tik events.Ticker = func() { events.Tick(dis) }
-var mnu = menu.New(tik, thm, efs, flg, hst, inp, foc, msg)
-var hst = history.New(tik, thm, 5, foc, msg)
+var stk *stacks.Stack
+var tik = func() { events.Tick(dis) }
+var mnu = menu.New(thm, foc, its.Get())
+var ctx, can = context.WithCancel(context.Background())
+var hst *history.Component
 var inp = input.New(tik, thm)
 var lgo = logo.New(thm)
+var dev = stores.New(false)
+var cre = stores.New(false)
+var con = stores.New(false)
+var ins = stores.New(false)
+var upd = stores.New(false)
+var mig = stores.New(false)
+var bld = stores.New(false)
+var pbl = stores.New(false)
+var its = stores.New([]draw.MenuItem{
+	{
+		Id: "create",
+		Draw: func() string {
+			if cre.Get() {
+				return fmt.Sprintf("creating project...%s", animations.Frame("spinner", tik))
+			}
+			return "create project"
+		},
+		OnActivate: func(args []string) {
+			defer cre.Set(false)
+			cre.Set(true)
+			var stct bool
+			var pnm string
+			if count := len(args); (count > 0) && args[0] != "" {
+				pnm = args[0]
+				stct = true
+			} else {
+				if pnm = inp.Text("give the project a name"); pnm == "" {
+					hst.Failure("project name cannot be empty")
+					return
+				}
+			}
+			go tik()
+			if !actions.GenerateProject(hst, inp, efs, []string{}, pnm, stct) {
+				return
+			}
+			go tik()
+		},
+	},
+	{
+		Id: "dev",
+		Draw: func() string {
+			if dev.Get() {
+				return fmt.Sprintf("dev server started...%s", animations.Frame("spinner/slow", tik))
+			}
+			return "start dev server"
+		},
+		OnActivate: func(args []string) {
+			if dev.Get() {
+				can()
+				dev.Set(false)
+				return
+			}
+			dev.Set(true)
+			actions.Dev(ctx, hst, *flg.Air, *flg.Bun, efs)
+			hst.Info("dev server stopped")
+			go tik()
+		},
+	},
+	{
+		Id: "configure",
+		Draw: func() string {
+			if con.Get() {
+				return fmt.Sprintf("configuring project...%s", animations.Frame("spinner", tik))
+			}
+			return "configure"
+		},
+		OnActivate: func(args []string) {
+			defer con.Set(false)
+			con.Set(true)
+			actions.ConfigureProject(context.Background(), hst, *flg.Tags, *flg.Go, *flg.Bun, *flg.Air)
+			go tik()
+		},
+	},
+	{
+		Id: "install",
+		Draw: func() string {
+			if ins.Get() {
+				return fmt.Sprintf("installing packages...%s", animations.Frame("spinner", tik))
+			}
+			return "install"
+		},
+		OnActivate: func(args []string) {
+			defer ins.Set(false)
+			ins.Set(true)
+			actions.Install(context.Background(), hst, *flg.Go, *flg.Bun)
+			go tik()
+		},
+	},
+	{
+		Id: "update",
+		Draw: func() string {
+			if upd.Get() {
+				return fmt.Sprintf("updating packages...%s", animations.Frame("spinner", tik))
+			}
+			return "update"
+		},
+		OnActivate: func(args []string) {
+			defer upd.Set(false)
+			upd.Set(true)
+			go tik()
+			// Noop.
+		},
+	},
+	{
+		Id: "migrate",
+		Draw: func() string {
+			if mig.Get() {
+				return fmt.Sprintf("migrating database...%s", animations.Frame("spinner", tik))
+			}
+			return "migrate"
+		},
+		OnActivate: func(args []string) {
+			defer mig.Set(false)
+			mig.Set(true)
+			actions.Migrate(context.Background(), hst, *flg.Tags, *flg.Go, *flg.Bun, *flg.Output)
+			go tik()
+		}},
+	{
+		Id: "build",
+		Draw: func() string {
+			if bld.Get() {
+				return fmt.Sprintf("building project...%s", animations.Frame("spinner", tik))
+			}
+			return "build"
+		},
+		OnActivate: func(args []string) {
+			defer bld.Set(false)
+			bld.Set(true)
+			actions.Build(context.Background(), hst, *flg.Tags, *flg.Go, *flg.Bun, *flg.Output)
+			go tik()
+		},
+	},
+	{
+		Id: "prebuild",
+		Draw: func() string {
+			if pbl.Get() {
+				return fmt.Sprintf("running prebuild checkpoint...%s", animations.Frame("spinner", tik))
+			}
+			return "prebuild"
+		},
+		OnActivate: func(args []string) {
+			defer pbl.Set(false)
+			pbl.Set(true)
+			actions.Prebuild(context.Background(), hst, *flg.Tags, *flg.Go, *flg.Bun, *flg.Output)
+			go tik()
+		},
+	},
+	{
+		Id:   "history",
+		Draw: func() string { return "history" },
+		OnActivate: func(_ []string) {
+			foc.Set("history")
+			go tik()
+		},
+	},
+})
 
 func main() {
+	flag.Parse()
+	var cmd string
+	var args []string
+	if args = flag.Args(); len(args) > 0 {
+		cmd = args[0]
+		args = args[1:]
+	}
+	if cmd != "" {
+		tik = func() {}
+		hst = history.Proxy(thm, out)
+		for _, it := range its.Get() {
+			if it.Id == cmd {
+				it.OnActivate(args)
+				return
+			}
+		}
+		return
+	}
 	var err error
 	var app *apps.App
 	if app, err = apps.New(dis, in, out); err != nil {
 		log.Fatal(err)
 	}
+	stk = stacks.New()
+	hst = history.New(tik, thm, 5, foc, msg)
 	animations.Register("pointer", 1*time.Second, "▶", "▷")
 	animations.Register("spinner", 300*time.Millisecond, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
 	animations.Register("spinner/slow", 2*time.Second, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
