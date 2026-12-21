@@ -16,10 +16,14 @@ import (
 func Copy(
 	hst *history.Component, inp *input.Component,
 	efs embed.FS, ign []string, frm, to string,
-	stct bool,
+	intr bool,
 ) (ok bool) {
 	if files.IsDirectory(to) {
-		if stct || !inp.Confirm(fmt.Sprintf("%s already exists. Remove?", to)) {
+		if !intr {
+			hst.Failure(fmt.Sprintf("%s already exists", to))
+			return
+		}
+		if !inp.Confirm(fmt.Sprintf("%s already exists. Remove?", to)) {
 			hst.Failure(fmt.Sprintf("%s already exists", to))
 			return
 		}

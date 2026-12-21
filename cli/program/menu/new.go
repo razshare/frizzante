@@ -16,16 +16,16 @@ import (
 func New(
 	thm console.Theme,
 	foc stores.Store[string],
-	its []draw.MenuItem,
+	its []Item,
 ) *Component {
 	var id = uuid.New().String()
 	var prev = stores.New(windows.Window[draw.MenuItem]{})
 	var dsb = stores.New(false)
 	var val = stores.New("")
 	var pos = stores.New(0)
-	var fltrd = stores.New(make([]draw.MenuItem, 0))
+	var fltrd = stores.New(make([]Item, 0))
 	var src = func(val string) {
-		var tmp []draw.MenuItem
+		var tmp []Item
 		for _, it := range its {
 			if strings.Contains(it.Draw(), val) {
 				tmp = append(tmp, it)
@@ -59,7 +59,7 @@ func New(
 						val.Set("")
 						src("")
 						if it.OnActivate != nil {
-							go it.OnActivate(make([]string, 0))
+							go it.OnActivate()
 						}
 						break
 					}
@@ -103,11 +103,15 @@ func New(
 			}
 		},
 		Draw: func(ev events.Event) string {
+			var xfltrd []draw.MenuItem
+			for _, it := range fltrd.Get() {
+				xfltrd = append(xfltrd, it.MenuItem)
+			}
 			return draw.Menu(draw.MenuOptions{
 				Title:    "menu",
 				Theme:    thm,
 				Disabled: dsb.Get(),
-				Items:    fltrd.Get(),
+				Items:    xfltrd,
 				Search:   val.Get(),
 				Position: pos.Get(),
 				Previous: prev,

@@ -45,7 +45,7 @@ func Run(
 	go func() {
 		scanner := bufio.NewScanner(stderr)
 		for scanner.Scan() {
-			h.Failure(scanner.Text())
+			h.Warning(scanner.Text())
 		}
 	}()
 	if err = cmd.Run(); err != nil {

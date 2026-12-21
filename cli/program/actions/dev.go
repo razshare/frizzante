@@ -17,20 +17,19 @@ func Dev(
 	h *history.Component,
 	air, bun string, efs embed.FS,
 ) (ok bool) {
-
 	var group sync.WaitGroup
-	//group.Go(func() {
-	//	commands.Run(
-	//		ctx, failure, info, "app", append(os.Environ(), "DEV=1"), bun,
-	//		"x", "vite", "build", "--logLevel=info", "--outDir=dist/client", "--emptyOutDir=true", "--watch",
-	//	)
-	//})
-	//group.Go(func() {
-	//	commands.Run(
-	//		ctx, failure, info, "app", append(os.Environ(), "DEV=1"), bun,
-	//		"x", "vite", "build", "--logLevel=info", "--outDir=dist/server", "--emptyOutDir=true", "--ssr=app.server.ts", "--watch",
-	//	)
-	//})
+	group.Go(func() {
+		commands.Run(
+			ctx, h, "app", append(os.Environ(), "DEV=1"), bun,
+			"x", "vite", "build", "--logLevel=info", "--outDir=dist/client", "--emptyOutDir=true", "--watch",
+		)
+	})
+	group.Go(func() {
+		commands.Run(
+			ctx, h, "app", append(os.Environ(), "DEV=1"), bun,
+			"x", "vite", "build", "--logLevel=info", "--outDir=dist/server", "--emptyOutDir=true", "--ssr=app.server.ts", "--watch",
+		)
+	})
 	if !files.IsFile(".air.toml") {
 		if err := generations.AirConfig(generations.AirConfigOptions{Efs: efs}); err != nil {
 			h.Failure(err.Error())

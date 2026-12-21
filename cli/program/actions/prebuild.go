@@ -46,11 +46,6 @@ func Prebuild(
 	}
 	preBuildArgs = append(preBuildArgs, fmt.Sprintf(".%spre", string(filepath.Separator)))
 	preBuildArgs = append(preBuildArgs, args...)
-	//if !messages.Command(messages.CommandOptions{
-	//	Environment: os.Environ(),
-	//	Program:     g,
-	//	Args:        preBuildArgs,
-	//}) {
 	if !commands.Run(ctx, h, "", os.Environ(), g, preBuildArgs...) {
 		h.Failure("something went wrong while running prebuild")
 		return

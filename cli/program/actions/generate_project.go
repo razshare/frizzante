@@ -15,9 +15,9 @@ import (
 func GenerateProject(
 	hst *history.Component, inp *input.Component,
 	efs embed.FS, ign []string, pnm string,
-	stct bool,
+	intr bool,
 ) (ok bool) {
-	if !Copy(hst, inp, efs, ign, "internal/project", pnm, stct) {
+	if !Copy(hst, inp, efs, ign, "internal/project", pnm, intr) {
 		return
 	}
 	if !files.IsFile(filepath.Join(pnm, "go.mod")) {
