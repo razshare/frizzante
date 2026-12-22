@@ -49,6 +49,7 @@ func main() {
 	in := os.Stdin
 	out := os.Stdout
 	ctx, can := context.WithCancel(context.Background())
+	defer can()
 	thm := console.Theme{
 		Primary:      colors.HexToRgba("#FF5F00"),
 		Secondary:    colors.HexToRgba("#FF8700"),
