@@ -15,11 +15,11 @@ import (
 )
 
 func New(
-	tik events.Ticker,
 	thm console.Theme,
-	h int,
 	foc stores.Store[string],
-	msg stores.Store[string],
+	tik events.Ticker,
+	wdt int,
+	hgt int,
 ) *Component {
 	var pos = stores.New(0)
 	var dsb = stores.New(false)
@@ -27,37 +27,49 @@ func New(
 	var prev = stores.New(windows.Window[draw.HistoryItemLine]{})
 	var its = stores.New(make([]string, 0))
 	var scs console.Success = func(msg string) {
-		its.Set(append(its.Get(), draw.Success(thm, msg)))
+		for _, val := range draw.WrapIntoLines(false, wdt-13, msg) {
+			its.Set(append(its.Get(), draw.Success(thm, val)))
+		}
 		go tik()
 	}
-	var fal console.Failure = func(msg string) {
-		its.Set(append(its.Get(), draw.Failure(thm, msg)))
+	var fai console.Failure = func(msg string) {
+		for _, val := range draw.WrapIntoLines(false, wdt-13, msg) {
+			its.Set(append(its.Get(), draw.Failure(thm, val)))
+		}
 		go tik()
 	}
 	var war console.Warning = func(msg string) {
-		its.Set(append(its.Get(), draw.Warning(thm, msg)))
+		for _, val := range draw.WrapIntoLines(false, wdt-12, msg) {
+			its.Set(append(its.Get(), draw.Warning(thm, val)))
+		}
 		go tik()
 	}
 	var tip console.Tip = func(msg string) {
-		its.Set(append(its.Get(), draw.Tip(thm, msg)))
+		for _, val := range draw.WrapIntoLines(false, wdt-8, msg) {
+			its.Set(append(its.Get(), draw.Tip(thm, val)))
+		}
 		go tik()
 	}
 	var inf console.Info = func(msg string) {
-		its.Set(append(its.Get(), draw.Info(thm, msg)))
+		for _, val := range draw.WrapIntoLines(false, wdt-10, msg) {
+			its.Set(append(its.Get(), draw.Info(thm, val)))
+		}
 		go tik()
 	}
-	var dac = func() {
-		foc.Set("menu")
-		msg.Set("skip_activate")
+	var cmsg console.Message = func(msg string) {
+		for _, val := range draw.WrapIntoLines(false, wdt-3, msg) {
+			its.Set(append(its.Get(), val))
+		}
 		go tik()
 	}
 	return &Component{
 		Id:      uuid.New().String(),
-		Failure: fal,
+		Failure: fai,
 		Success: scs,
 		Info:    inf,
 		Tip:     tip,
 		Warning: war,
+		Message: cmsg,
 		Exclude: func() bool { return len(its.Get()) == 0 },
 		Update: func(ev events.Event) {
 			var llns []draw.HistoryItemLine
@@ -81,7 +93,10 @@ func New(
 			switch true {
 			case events.Is(ev, keys.Escape),
 				events.Is(ev, keys.Enter):
-				go dac()
+				go func() {
+					foc.Set("")
+					tik()
+				}()
 			case events.Is(ev, keys.ArrowDown...):
 				pos.Set((pos.Get() + 1) % c)
 			case events.Is(ev, keys.ArrowUp...):
@@ -97,16 +112,16 @@ func New(
 			} else {
 				ptr = animations.Frame("pointer", tik)
 			}
-			return draw.History(draw.HistoryOptions{
+			return draw.Fill(thm, ".", wdt, strings.TrimSpace(draw.History(draw.HistoryOptions{
 				Title:    "history",
 				Pointer:  ptr,
 				Disabled: dsb.Get(),
 				Lines:    lns.Get(),
-				Height:   h,
+				Height:   hgt,
 				Theme:    thm,
 				Position: pos.Get(),
 				Previous: prev,
-			})
+			})))
 		},
 	}
 }

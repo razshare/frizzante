@@ -85,31 +85,23 @@ func main() {
 	}
 	scr := screens.New()
 	foc := stores.New("")
-	msg := stores.New("")
 	dis := make(chan events.Event, 1)
 	tik := func() { events.Tick(dis) }
 	inp := input.New(tik, thm)
 	lgo := logo.New(thm)
-	dev := stores.New(false)
-	cre := stores.New(false)
-	con := stores.New(false)
-	ins := stores.New(false)
-	upd := stores.New(false)
-	mig := stores.New(false)
-	bld := stores.New(false)
-	pbl := stores.New(false)
+	cmd := stores.New("")
 	its := stores.New([]menu.Item{
 		{
 			Id: "create",
 			Draw: func() string {
-				if cre.Get() {
+				if cmd.Get() == "create" {
 					return fmt.Sprintf("creating project...%s", animations.Frame("spinner", tik))
 				}
 				return "create project"
 			},
 			OnActivate: func() {
-				defer cre.Set(false)
-				cre.Set(true)
+				defer cmd.Set("")
+				cmd.Set("create")
 				var pnm string
 				if pnm = args.Get(1); pnm == "" {
 					if !intr {
@@ -131,19 +123,20 @@ func main() {
 		{
 			Id: "dev",
 			Draw: func() string {
-				if dev.Get() {
+				if cmd.Get() == "dev" {
 					return fmt.Sprintf("dev server started...%s", animations.Frame("spinner/slow", tik))
 				}
 				return "start dev server"
 			},
 			OnActivate: func() {
-				if dev.Get() {
+				if cmd.Get() == "dev" {
 					can()
-					dev.Set(false)
+					cmd.Set("")
 					return
 				}
-				dev.Set(true)
+				cmd.Set("dev")
 				actions.Dev(ctx, hst, *flg.Air, *flg.Bun, efs)
+				cmd.Set("")
 				hst.Info("dev server stopped")
 				go tik()
 			},
@@ -151,14 +144,14 @@ func main() {
 		{
 			Id: "configure",
 			Draw: func() string {
-				if con.Get() {
+				if cmd.Get() == "configure" {
 					return fmt.Sprintf("configuring project...%s", animations.Frame("spinner", tik))
 				}
 				return "configure"
 			},
 			OnActivate: func() {
-				defer con.Set(false)
-				con.Set(true)
+				defer cmd.Set("")
+				cmd.Set("configure")
 				actions.ConfigureProject(context.Background(), hst, *flg.Tags, *flg.Go, *flg.Bun, *flg.Air)
 				go tik()
 			},
@@ -166,14 +159,14 @@ func main() {
 		{
 			Id: "install",
 			Draw: func() string {
-				if ins.Get() {
+				if cmd.Get() == "install" {
 					return fmt.Sprintf("installing packages...%s", animations.Frame("spinner", tik))
 				}
 				return "install"
 			},
 			OnActivate: func() {
-				defer ins.Set(false)
-				ins.Set(true)
+				defer cmd.Set("")
+				cmd.Set("install")
 				actions.Install(context.Background(), hst, *flg.Go, *flg.Bun)
 				go tik()
 			},
@@ -181,14 +174,14 @@ func main() {
 		{
 			Id: "update",
 			Draw: func() string {
-				if upd.Get() {
+				if cmd.Get() == "update" {
 					return fmt.Sprintf("updating packages...%s", animations.Frame("spinner", tik))
 				}
 				return "update"
 			},
 			OnActivate: func() {
-				defer upd.Set(false)
-				upd.Set(true)
+				defer cmd.Set("")
+				cmd.Set("update")
 				go tik()
 				// Noop.
 			},
@@ -196,28 +189,28 @@ func main() {
 		{
 			Id: "migrate",
 			Draw: func() string {
-				if mig.Get() {
+				if cmd.Get() == "migrate" {
 					return fmt.Sprintf("migrating database...%s", animations.Frame("spinner", tik))
 				}
 				return "migrate"
 			},
 			OnActivate: func() {
-				defer mig.Set(false)
-				mig.Set(true)
+				defer cmd.Set("")
+				cmd.Set("migrate")
 				actions.Migrate(context.Background(), hst, *flg.Tags, *flg.Go, *flg.Bun, *flg.Output)
 				go tik()
 			}},
 		{
 			Id: "build",
 			Draw: func() string {
-				if bld.Get() {
+				if cmd.Get() == "build" {
 					return fmt.Sprintf("building project...%s", animations.Frame("spinner", tik))
 				}
 				return "build"
 			},
 			OnActivate: func() {
-				defer bld.Set(false)
-				bld.Set(true)
+				defer cmd.Set("")
+				cmd.Set("build")
 				actions.Build(context.Background(), hst, *flg.Tags, *flg.Go, *flg.Bun, *flg.Output)
 				go tik()
 			},
@@ -225,15 +218,48 @@ func main() {
 		{
 			Id: "prebuild",
 			Draw: func() string {
-				if pbl.Get() {
+				if cmd.Get() == "prebuild" {
 					return fmt.Sprintf("running prebuild checkpoint...%s", animations.Frame("spinner", tik))
 				}
 				return "prebuild"
 			},
 			OnActivate: func() {
-				defer pbl.Set(false)
-				pbl.Set(true)
+				defer cmd.Set("")
+				cmd.Set("prebuild")
 				actions.Prebuild(context.Background(), hst, *flg.Tags, *flg.Go, *flg.Bun, *flg.Output)
+				go tik()
+			},
+		},
+		{
+			Id: "postbuild",
+			Draw: func() string {
+				if cmd.Get() == "postbuild" {
+					return fmt.Sprintf("running postbuild checkpoint...%s", animations.Frame("spinner", tik))
+				}
+				return "postbuild"
+			},
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("postbuild")
+				actions.Postbuild(context.Background(), hst, *flg.Tags, *flg.Go, *flg.Bun, *flg.Output)
+				go tik()
+			},
+		},
+		{
+			Id: "check",
+			Draw: func() string {
+				if cmd.Get() == "check" {
+					return fmt.Sprintf("checking code...%s", animations.Frame("spinner", tik))
+				}
+				return "check"
+			},
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("check")
+				hst.Info("checking code...")
+				if actions.Check(context.Background(), hst, *flg.Go, *flg.Bun, *flg.Incremental) {
+					hst.Success("code looks fine")
+				}
 				go tik()
 			},
 		},
@@ -248,7 +274,7 @@ func main() {
 	})
 	flag.Parse()
 	args.Parse()
-	if cmd := args.Get(0); cmd == "ui" {
+	if args.Get(0) == "ui" {
 		intr = true
 		var err error
 		var app *apps.App
@@ -256,7 +282,7 @@ func main() {
 			log.Fatal(err)
 		}
 		stk = stacks.New()
-		hst = history.New(tik, thm, 5, foc, msg)
+		hst = history.New(thm, foc, tik, 70, 5)
 		mnu := menu.New(thm, foc, its.Get())
 		animations.Register("pointer", 1*time.Second, "▶", "▷")
 		animations.Register("spinner", 300*time.Millisecond, "⯌ ", "⯏ ", "⯎ ", "⯍ ")

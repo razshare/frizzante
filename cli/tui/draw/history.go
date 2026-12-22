@@ -7,9 +7,9 @@ import (
 )
 
 func History(opt HistoryOptions) string {
-	title := opt.Title
+	ttl := opt.Title
 	thm := opt.Theme
-	h := opt.Height
+	hgt := opt.Height
 	dsb := opt.Disabled
 	ptr := opt.Pointer
 	pos := opt.Position
@@ -18,14 +18,14 @@ func History(opt HistoryOptions) string {
 	var bld strings.Builder
 	bld.WriteString(Color(thm.Info))
 	bld.WriteString(Bold)
-	bld.WriteString(fmt.Sprintf("┌⏱ %s\n", title))
+	bld.WriteString(fmt.Sprintf("┌⏱ %s\n", ttl))
 	bld.WriteString(Bleach)
 	bld.WriteString(Color(thm.Info))
 	var con strings.Builder
 	bld.WriteString(View(Options[HistoryItemLine]{
 		Previous: prev,
 		Position: pos,
-		Height:   h,
+		Height:   hgt,
 		List:     lns,
 		RenderTopHint: func() string {
 			return fmt.Sprintf(
@@ -37,7 +37,7 @@ func History(opt HistoryOptions) string {
 		},
 		RenderItem: func(c, i int, ln HistoryItemLine) string {
 			con.Reset()
-			var p string
+			var pnt string
 			if hlght := pos == i; hlght {
 				var clr colors.RGBA
 				if dsb {
@@ -45,16 +45,16 @@ func History(opt HistoryOptions) string {
 				} else {
 					clr = thm.Info
 				}
-				p = fmt.Sprintf(
+				pnt = fmt.Sprintf(
 					"%s%s%s",
 					Color(clr), ptr, Bleach,
 				)
 			} else {
-				p = " "
+				pnt = " "
 			}
 			con.WriteString(fmt.Sprintf(
 				"%s│%s%s%s%s\n",
-				Color(thm.Info), p, Bleach, ln.Value, Bleach,
+				Color(thm.Info), pnt, Bleach, ln.Value, Bleach,
 			))
 			return con.String()
 		},
@@ -72,5 +72,5 @@ func History(opt HistoryOptions) string {
 		Color(thm.Info),
 		Color(thm.Hint), Bleach,
 	))
-	return Fill(thm, strings.TrimSpace(bld.String()), ".")
+	return bld.String()
 }

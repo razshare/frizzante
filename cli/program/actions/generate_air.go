@@ -16,17 +16,17 @@ func GenerateAir(
 	platform := platforms.Detect()
 	var url string
 	if platform == platforms.DarwinArm64 {
-		url = "https://github.com/air-verse/air/releases/download/v1.62.0/air_1.62.0_darwin_arm64"
+		url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_darwin_arm64"
 	} else if platform == platforms.DarwinAmd64 {
-		url = "https://github.com/air-verse/air/releases/download/v1.62.0/air_1.62.0_darwin_amd64"
+		url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_darwin_amd64"
 	} else if platform == platforms.LinuxArm64 {
-		url = "https://github.com/air-verse/air/releases/download/v1.62.0/air_1.62.0_linux_arm64"
+		url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_linux_arm64"
 	} else if platform == platforms.LinuxAmd64 {
-		url = "https://github.com/air-verse/air/releases/download/v1.62.0/air_1.62.0_linux_amd64"
+		url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_linux_amd64"
 	} else if platform == platforms.WindowsArm64 {
-		url = "https://github.com/air-verse/air/releases/download/v1.62.0/air_1.62.0_windows_arm64.exe"
+		url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_windows_arm64.exe"
 	} else if platform == platforms.WindowsAmd64 {
-		url = "https://github.com/air-verse/air/releases/download/v1.62.0/air_1.62.0_windows_amd64.exe"
+		url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_windows_amd64.exe"
 	}
 	var err error
 	var fileName string

@@ -50,5 +50,5 @@ func Confirm(opt ConfirmOptions) string {
 		Color(thm.Secondary),
 		Color(thm.Hint), Bleach,
 	))
-	return Fill(thm, strings.TrimSpace(bld.String()), "")
+	return bld.String()
 }

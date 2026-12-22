@@ -2,6 +2,6 @@ package draw
 
 import "strings"
 
-func Wrap(breakWords bool, width int, value string) string {
-	return strings.Join(WrapIntoLines(breakWords, width, value), "\n")
+func Wrap(bw bool, wdt int, val string) string {
+	return strings.Join(WrapIntoLines(bw, wdt, val), "\n")
 }

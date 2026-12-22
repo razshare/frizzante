@@ -32,12 +32,12 @@ func Menu(opt MenuOptions) string {
 		}
 	}
 	if rit == nil {
-		rit = func(it MenuItem) (value string) {
+		rit = func(it MenuItem, act bool) (value string) {
 			var p string
 			if it.Draw == nil {
 				it.Draw = func() string { return "" }
 			}
-			if it.Highlighted {
+			if act {
 				if dsb {
 					p = fmt.Sprintf("%s◈%s", Color(thm.UserInput), Bleach)
 				} else {
@@ -49,7 +49,7 @@ func Menu(opt MenuOptions) string {
 			var cnt string
 			if dsb {
 				cnt = fmt.Sprintf("%s%s%s", Color(thm.UserInput), it.Draw(), Bleach)
-			} else if it.Highlighted {
+			} else if act {
 				cnt = fmt.Sprintf("%s%s%s", Color(thm.Primary), it.Draw(), Bleach)
 			} else {
 				cnt = fmt.Sprintf("%s%s%s", Color(thm.UserInput), it.Draw(), Bleach)
@@ -98,11 +98,10 @@ func Menu(opt MenuOptions) string {
 		List:          its,
 		RenderTopHint: func() string { return rth(src) },
 		RenderItem: func(_, i int, it MenuItem) string {
-			it.Highlighted = pos == i
-			return rit(it)
+			return rit(it, pos == i)
 		},
 		RenderBottomHint: func() string { return rbh(src) },
 	}))
 	bld.WriteString(rft(src))
-	return Fill(thm, strings.TrimSpace(bld.String()), ".")
+	return bld.String()
 }

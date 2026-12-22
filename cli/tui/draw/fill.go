@@ -8,28 +8,30 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
 
-func Fill(theme console.Theme, content string, filler string) string {
+func Fill(thm console.Theme, fil string, wdt int, cnt string) string {
 	type Line struct {
 		Width int
 		Value string
 	}
-	var width int
-	var lines []Line
-	for value := range strings.SplitSeq(content, "\n") {
-		line := Line{Width: utf8.RuneCountInString(text.Printable(value)), Value: value}
-		width = max(width, line.Width)
-		lines = append(lines, line)
-	}
-	var builder strings.Builder
-	for _, line := range lines {
-		delta := width - line.Width
-		builder.WriteString(line.Value)
-		if delta > 0 {
-			builder.WriteString(Color(theme.Hint))
-			builder.WriteString(strings.Repeat(filler, delta))
-			builder.WriteString(Bleach)
+	auto := wdt < 0
+	var lns []Line
+	for val := range strings.SplitSeq(cnt, "\n") {
+		ln := Line{Width: utf8.RuneCountInString(text.Printable(val)), Value: val}
+		if auto {
+			wdt = max(wdt, ln.Width)
 		}
-		builder.WriteString("\n")
+		lns = append(lns, ln)
 	}
-	return builder.String()
+	var bld strings.Builder
+	for _, ln := range lns {
+		dlt := wdt - ln.Width
+		bld.WriteString(ln.Value)
+		if dlt > 0 {
+			bld.WriteString(Color(thm.Hint))
+			bld.WriteString(strings.Repeat(fil, dlt))
+			bld.WriteString(Bleach)
+		}
+		bld.WriteString("\n")
+	}
+	return bld.String()
 }

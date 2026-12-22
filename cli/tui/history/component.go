@@ -12,4 +12,5 @@ type Component struct {
 	Info    console.Info
 	Tip     console.Tip
 	Warning console.Warning
+	Message console.Message
 }

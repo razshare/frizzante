@@ -7,54 +7,54 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
 
-func WrapIntoLines(breakWords bool, width int, value string) []string {
-	if width <= 0 {
-		return strings.Split(value, "\n")
+func WrapIntoLines(bw bool, wdt int, val string) []string {
+	if wdt <= 0 {
+		return strings.Split(val, "\n")
 	}
-	lines := strings.Split(value, "\n")
-	result := make([]string, 0)
-	for _, line := range lines {
-		if line == "" {
+	lns := strings.Split(val, "\n")
+	res := make([]string, 0)
+	for _, ln := range lns {
+		if ln == "" {
 			continue
 		}
-		var lineWidth int
-		if lineWidth = utf8.RuneCountInString(text.Printable(line)); lineWidth <= width {
-			result = append(result, line)
+		var lnw int
+		if lnw = utf8.RuneCountInString(text.Printable(ln)); lnw <= wdt {
+			res = append(res, ln)
 			continue
 		}
-		if !breakWords {
-			for index := 0; index < lineWidth; index += width {
-				if index < lineWidth {
-					if end := index + width; end <= lineWidth {
-						valueLocal := line[index:end]
-						result = append(result, valueLocal)
+		if !bw {
+			for i := 0; i < lnw; i += wdt {
+				if i < lnw {
+					if end := i + wdt; end <= lnw {
+						val2 := ln[i:end]
+						res = append(res, val2)
 						continue
 					}
 				}
-				valueLocal := line[index:]
-				result = append(result, valueLocal)
+				val2 := ln[i:]
+				res = append(res, val2)
 			}
 			continue
 		}
-		words := strings.Fields(line)
-		if len(words) == 0 {
-			result = append(result, line)
+		tks := strings.Fields(ln)
+		if len(tks) == 0 {
+			res = append(res, ln)
 			continue
 		}
-		cline := ""
-		for _, word := range words {
-			if cline == "" {
-				cline = word
-			} else if utf8.RuneCountInString(text.Printable(cline))+1+utf8.RuneCountInString(text.Printable(word)) <= width {
-				cline += " " + word
+		cln := ""
+		for _, tk := range tks {
+			if cln == "" {
+				cln = tk
+			} else if utf8.RuneCountInString(text.Printable(cln))+1+utf8.RuneCountInString(text.Printable(tk)) <= wdt {
+				cln += " " + tk
 			} else {
-				result = append(result, cline)
-				cline = word
+				res = append(res, cln)
+				cln = tk
 			}
 		}
-		if cline != "" {
-			result = append(result, cline)
+		if cln != "" {
+			res = append(res, cln)
 		}
 	}
-	return result
+	return res
 }

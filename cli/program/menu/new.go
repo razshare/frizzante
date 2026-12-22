@@ -37,13 +37,10 @@ func New(
 		fltrd.Set(tmp)
 	}
 	return &Component{
-		Id: id,
-		OnMount: func() {
-			foc.Set("menu")
-			fltrd.Set(its)
-		},
+		Id:      id,
+		OnMount: func() { fltrd.Set(its) },
 		Update: func(ev events.Event) {
-			dsb.Set(foc.Get() != "menu")
+			dsb.Set(foc.Get() != "menu" && foc.Get() != "")
 			if count := len(its); count > 0 {
 				pos.Set(pos.Get() % count)
 			} else {
@@ -52,8 +49,9 @@ func New(
 			if !dsb.Get() {
 				switch true {
 				case events.Is(ev, keys.Enter):
-					for i, it := range its {
-						if it.Highlighted = i == pos.Get(); !it.Highlighted {
+					pval := pos.Get()
+					for i, it := range fltrd.Get() {
+						if i != pval {
 							continue
 						}
 						val.Set("")
@@ -107,7 +105,7 @@ func New(
 			for _, it := range fltrd.Get() {
 				xfltrd = append(xfltrd, it.MenuItem)
 			}
-			return draw.Menu(draw.MenuOptions{
+			return draw.Fill(thm, ".", -1, strings.TrimSpace(draw.Menu(draw.MenuOptions{
 				Title:    "menu",
 				Theme:    thm,
 				Disabled: dsb.Get(),
@@ -115,7 +113,7 @@ func New(
 				Search:   val.Get(),
 				Position: pos.Get(),
 				Previous: prev,
-			})
+			})))
 		},
 	}
 }

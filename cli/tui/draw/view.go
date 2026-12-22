@@ -7,7 +7,7 @@ import (
 )
 
 func View[T any](opt Options[T]) string {
-	h := opt.Height
+	hgt := opt.Height
 	its := opt.List
 	var count int
 	if count = len(its); count == 0 {
@@ -35,7 +35,7 @@ func View[T any](opt Options[T]) string {
 			return ""
 		}
 	}
-	cur := windows.New(its, pos, h)
+	cur := windows.New(its, pos, hgt)
 	if pos >= prev.Start && pos < prev.End {
 		cur.Start = prev.Start
 		pcount := len(prev.Items)
@@ -44,7 +44,7 @@ func View[T any](opt Options[T]) string {
 		} else if count == pcount {
 			cur.End = prev.End
 		} else {
-			cur.End = max(prev.End, h)
+			cur.End = max(prev.End, hgt)
 			if count > 0 {
 				cur.End %= count
 			} else {

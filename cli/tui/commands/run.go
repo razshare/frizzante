@@ -13,7 +13,7 @@ import (
 
 func Run(
 	ctx context.Context,
-	h *history.Component,
+	hst *history.Component,
 	directory string,
 	environment []string,
 	program string,
@@ -22,11 +22,11 @@ func Run(
 	var err error
 	if files.IsFile(program) {
 		if program, err = filepath.Abs(program); err != nil {
-			h.Failure(err.Error())
+			hst.Failure(err.Error())
 			return
 		}
 	} else if program, err = exec.LookPath(program); err != nil {
-		h.Failure(err.Error())
+		hst.Failure(err.Error())
 		return
 	}
 	cmd := exec.CommandContext(ctx, program, args...)
@@ -37,7 +37,7 @@ func Run(
 	go func() {
 		scanner := bufio.NewScanner(stdout)
 		for scanner.Scan() {
-			h.Info(scanner.Text())
+			hst.Info(scanner.Text())
 		}
 	}()
 	var stderr *os.File
@@ -45,11 +45,11 @@ func Run(
 	go func() {
 		scanner := bufio.NewScanner(stderr)
 		for scanner.Scan() {
-			h.Warning(scanner.Text())
+			hst.Warning(scanner.Text())
 		}
 	}()
 	if err = cmd.Run(); err != nil {
-		h.Failure(err.Error())
+		hst.Failure(err.Error())
 		return
 	}
 	ok = true
