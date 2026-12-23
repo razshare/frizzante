@@ -6,7 +6,6 @@ import (
 )
 
 func Confirm(opt ConfirmOptions) string {
-	//rac := opt.OnActivate
 	rtt := opt.RenderTitle
 	rvl := opt.RenderValue
 	thm := opt.Theme
@@ -50,5 +49,5 @@ func Confirm(opt ConfirmOptions) string {
 		Color(thm.Secondary),
 		Color(thm.Hint), Bleach,
 	))
-	return bld.String()
+	return Fill(thm, ".", strings.TrimSpace(bld.String()))
 }

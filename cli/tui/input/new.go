@@ -1,7 +1,6 @@
 package input
 
 import (
-	"strings"
 	"sync"
 	"uuid"
 
@@ -114,17 +113,17 @@ func New(tik events.Ticker, thm console.Theme) *Component {
 		Draw: func(ev events.Event) string {
 			switch mod {
 			case ModeBoolean:
-				return draw.Fill(thm, ".", -1, strings.TrimSpace(draw.Confirm(draw.ConfirmOptions{
+				return draw.Confirm(draw.ConfirmOptions{
 					Title: msg,
 					Theme: thm,
 					Value: bval.Get(),
-				})))
+				})
 			case ModeString:
-				return draw.Fill(thm, ".", -1, strings.TrimSpace(draw.Input(draw.InputOptions{
+				return draw.Input(draw.InputOptions{
 					Title: msg,
 					Theme: thm,
 					Value: sval.Get(),
-				})))
+				})
 			}
 			return ""
 		},

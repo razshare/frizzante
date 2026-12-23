@@ -1,6 +1,7 @@
 package menu
 
 import (
+	"fmt"
 	"strings"
 	"uuid"
 
@@ -8,112 +9,197 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/draw"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
-	"github.com/razshare/frizzante/v2/cli/tui/windows"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
 
 func New(
+	tik events.Ticker,
 	thm console.Theme,
 	foc stores.Store[string],
-	its []Item,
+	wdt int,
+	hgt int,
+	its []*Item,
 ) *Component {
-	var id = uuid.New().String()
-	var prev = stores.New(windows.Window[draw.MenuItem]{})
-	var dsb = stores.New(false)
-	var val = stores.New("")
-	var pos = stores.New(0)
-	var fltrd = stores.New(make([]Item, 0))
-	var src = func(val string) {
-		var tmp []Item
+	type View struct {
+		Start int
+		End   int
+	}
+	var v = View{End: hgt}
+	var dsb bool
+	var src string
+	var pos int
+	var fltrd []*Item
+	var find = func(val string) (res []*Item) {
 		for _, it := range its {
-			if strings.Contains(it.Draw(), val) {
-				tmp = append(tmp, it)
+			if strings.Contains(text.Printable(it.Draw()), val) {
+				res = append(res, it)
 			}
 		}
-		if len(tmp) != len(its) {
-			pos.Set(0)
-		}
-		fltrd.Set(tmp)
+		return
 	}
 	return &Component{
-		Id:      id,
-		OnMount: func() { fltrd.Set(its) },
+		Id: uuid.New().String(),
+		OnMount: func() {
+			fltrd = append(fltrd, its...)
+		},
 		Update: func(ev events.Event) {
-			dsb.Set(foc.Get() != "menu" && foc.Get() != "")
-			if count := len(its); count > 0 {
-				pos.Set(pos.Get() % count)
-			} else {
-				pos.Set(0)
+			if foc.Get() == "" {
+				foc.Set("menu")
+				go tik()
+				return
 			}
-			if !dsb.Get() {
+			dsb = foc.Get() != "menu"
+			if c := len(its); c > 0 {
+				pos %= c
+			} else {
+				pos = 0
+			}
+			if !dsb {
 				switch true {
 				case events.Is(ev, keys.Enter):
-					pval := pos.Get()
-					for i, it := range fltrd.Get() {
-						if i != pval {
+					for i, it := range fltrd {
+						if i != pos {
 							continue
 						}
-						val.Set("")
-						src("")
+						src = ""
+						fltrd = find(src)
 						if it.OnActivate != nil {
 							go it.OnActivate()
 						}
 						break
 					}
 				case events.Is(ev, keys.ArrowDown...):
-					pos.Set((pos.Get() + 1) % len(fltrd.Get()))
+					pos = (pos + 1) % len(fltrd)
 				case events.Is(ev, keys.ArrowUp...):
-					if pos.Get() <= 0 {
-						pos.Set(len(fltrd.Get()) - 1)
+					if pos <= 0 {
+						pos = len(fltrd) - 1
 					} else {
-						pos.Set(pos.Get() - 1)
+						pos = pos - 1
 					}
 				case events.Is(ev, keys.Backspace):
-					pval, setPval, rlsPval := val.Acquire()
-					if count := len(pval); count > 0 {
-						pval = pval[:count-1]
-						src(pval)
+					if c := len(src); c > 0 {
+						src = src[:c-1]
+						fltrd = find(src)
 					}
-					setPval(pval)
-					rlsPval()
 				case events.Is(ev, keys.CtrlBackspace):
-					pval, setPval, rlsPval := val.Acquire()
-					if count := len(pval); count > 0 {
-						var cutoff int
-						for index := count - 1; index >= 0; index-- {
-							if character := pval[index]; character == ' ' {
-								cutoff = index
+					if c := len(src); c > 0 {
+						var coff int
+						for i := c - 1; i >= 0; i-- {
+							if chr := src[i]; chr == ' ' {
+								coff = i
 								break
 							}
 						}
-						pval = pval[:cutoff]
-						src(pval)
+						src = src[:coff]
+						fltrd = find(src)
 					}
-					setPval(pval)
-					rlsPval()
 				default:
-					if content := text.Printable(string(ev.Data)); content != "" {
-						val.Set(val.Get() + content)
-						src(val.Get())
+					if cnt := text.Printable(string(ev.Data)); cnt != "" {
+						src += cnt
 					}
 				}
+				if len(fltrd) != len(its) {
+					pos = 0
+				}
+
 			}
 		},
 		Draw: func(ev events.Event) string {
-			var xfltrd []draw.MenuItem
-			for _, it := range fltrd.Get() {
-				xfltrd = append(xfltrd, it.MenuItem)
+			if pos >= v.End {
+				v.Start = pos + 1 - hgt
+				v.End = pos + 1
+			} else if pos < v.Start {
+				v.Start = pos
+				v.End = pos + hgt
 			}
-			return draw.Fill(thm, ".", -1, strings.TrimSpace(draw.Menu(draw.MenuOptions{
-				Title:    "menu",
-				Theme:    thm,
-				Disabled: dsb.Get(),
-				Items:    xfltrd,
-				Search:   val.Get(),
-				Position: pos.Get(),
-				Previous: prev,
-			})))
+			if c := len(fltrd); v.End > c {
+				v.End = c
+				v.Start = v.End - hgt
+			}
+			if v.Start < 0 {
+				v.Start = 0
+			}
+			for i, it := range fltrd {
+				it.Highlighted = i == pos
+			}
+			var lst []draw.ListItem
+			for _, it := range fltrd[v.Start:v.End] {
+				lst = append(lst, it.ListItem)
+			}
+			var spcr string
+			if src != "" {
+				spcr = " "
+			}
+			return draw.List(draw.ListOptions{
+				Theme:  thm,
+				Items:  lst,
+				Height: hgt,
+				Width:  wdt,
+				RenderHeader: func() string {
+					return fmt.Sprintf(
+						"%s%s┌⛶➝ menu %s⁋/>%s%s%s%s\n",
+						draw.Bold, draw.Color(thm.Secondary), draw.Color(thm.Hint),
+						spcr, draw.Color(thm.UserInput), src, draw.Bleach,
+					)
+				},
+				RenderTopHint: func() string {
+					if v.Start <= 0 {
+						return ""
+					}
+					return fmt.Sprintf(
+						"%s│ %s↑ more above%s\n",
+						draw.Color(thm.Secondary),
+						draw.Color(thm.Hint),
+						draw.Bleach,
+					)
+				},
+				RenderItem: func(it draw.ListItem) (value string) {
+					var p string
+					if it.Draw == nil {
+						it.Draw = func() string { return "" }
+					}
+					if it.Highlighted {
+						if dsb {
+							p = fmt.Sprintf("%s◈%s", draw.Color(thm.UserInput), draw.Bleach)
+						} else {
+							p = fmt.Sprintf("%s◈%s", draw.Color(thm.Primary), draw.Bleach)
+						}
+					} else {
+						p = fmt.Sprintf("%s◇%s", draw.Color(thm.UserInput), draw.Bleach)
+					}
+					var cnt string
+					if dsb {
+						cnt = fmt.Sprintf("%s%s%s", draw.Color(thm.UserInput), it.Draw(), draw.Bleach)
+					} else if it.Highlighted {
+						cnt = fmt.Sprintf("%s%s%s", draw.Color(thm.Primary), it.Draw(), draw.Bleach)
+					} else {
+						cnt = fmt.Sprintf("%s%s%s", draw.Color(thm.UserInput), it.Draw(), draw.Bleach)
+					}
+					return fmt.Sprintf(
+						"%s│%s %s %s\n",
+						draw.Color(thm.Secondary), draw.Bleach, p, cnt,
+					)
+				},
+				RenderBottomHint: func() string {
+					if v.End >= len(fltrd) {
+						return ""
+					}
+					return fmt.Sprintf(
+						"%s│ %s↓ more below%s\n",
+						draw.Color(thm.Secondary),
+						draw.Color(thm.Hint),
+						draw.Bleach,
+					)
+				},
+				RenderFooter: func() string {
+					return fmt.Sprintf(
+						"%s⩩ %s↑ up • ↓ down • enter submit • esc back%s\n",
+						draw.Color(thm.Secondary),
+						draw.Color(thm.Hint), draw.Bleach,
+					)
+				},
+			})
 		},
 	}
 }

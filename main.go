@@ -91,7 +91,7 @@ func main() {
 	inp := input.New(tik, thm)
 	lgo := logo.New(thm)
 	cmd := stores.New("")
-	its := stores.New([]menu.Item{
+	its := []*menu.Item{
 		{
 			Id: "create",
 			Draw: func() string {
@@ -272,7 +272,7 @@ func main() {
 				go tik()
 			},
 		},
-	})
+	}
 	flag.Parse()
 	args.Parse()
 	if args.Get(0) == "ui" {
@@ -283,8 +283,8 @@ func main() {
 			log.Fatal(err)
 		}
 		stk = stacks.New()
-		hst = history.New(thm, foc, tik, 70, 5)
-		mnu := menu.New(thm, foc, its.Get())
+		hst = history.New(tik, thm, foc, 70, 5)
+		mnu := menu.New(tik, thm, foc, 70, 5, its)
 		animations.Register("pointer", 1*time.Second, "▶", "▷")
 		animations.Register("spinner", 300*time.Millisecond, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
 		animations.Register("spinner/slow", 2*time.Second, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
@@ -298,8 +298,8 @@ func main() {
 	}
 	tik = func() {}
 	hst = history.Proxy(thm, out)
-	for _, it := range its.Get() {
-		if it.Id == args.Get(0) {
+	for _, it := range its {
+		if it != nil && it.Id == args.Get(0) {
 			if it.OnActivate != nil {
 				it.OnActivate()
 			}

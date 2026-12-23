@@ -8,18 +8,16 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
 
-func Fill(thm console.Theme, fil string, wdt int, cnt string) string {
+func Fill(thm console.Theme, fil string, cnt string) string {
 	type Line struct {
 		Width int
 		Value string
 	}
-	auto := wdt < 0
+	var wdt int
 	var lns []Line
 	for val := range strings.SplitSeq(cnt, "\n") {
 		ln := Line{Width: utf8.RuneCountInString(text.Printable(val)), Value: val}
-		if auto {
-			wdt = max(wdt, ln.Width)
-		}
+		wdt = max(wdt, ln.Width)
 		lns = append(lns, ln)
 	}
 	var bld strings.Builder

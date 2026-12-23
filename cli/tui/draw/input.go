@@ -38,5 +38,5 @@ func Input(opt InputOptions) string {
 		Color(thm.Secondary),
 		Color(thm.Hint), Bleach,
 	))
-	return bld.String()
+	return Fill(thm, ".", strings.TrimSpace(bld.String()))
 }
