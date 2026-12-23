@@ -124,6 +124,9 @@ func New(
 				v.End = c
 				v.Start = v.End - hgt
 			}
+			if v.End < hgt {
+				v.End = min(hgt, len(its))
+			}
 			if v.Start < 0 {
 				v.Start = 0
 			}

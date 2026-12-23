@@ -32,7 +32,7 @@ func New(
 	var fltrd []*Item
 	var find = func(val string) (res []*Item) {
 		for _, it := range its {
-			if strings.Contains(text.Printable(it.Draw()), val) {
+			if strings.Contains(it.Draw(), val) {
 				res = append(res, it)
 			}
 		}
@@ -81,6 +81,9 @@ func New(
 					if c := len(src); c > 0 {
 						src = src[:c-1]
 						fltrd = find(src)
+						if len(fltrd) != len(its) {
+							pos = 0
+						}
 					}
 				case events.Is(ev, keys.CtrlBackspace):
 					if c := len(src); c > 0 {
@@ -93,16 +96,19 @@ func New(
 						}
 						src = src[:coff]
 						fltrd = find(src)
+						if len(fltrd) != len(its) {
+							pos = 0
+						}
 					}
 				default:
 					if cnt := text.Printable(string(ev.Data)); cnt != "" {
 						src += cnt
 					}
+					fltrd = find(src)
+					if len(fltrd) != len(its) {
+						pos = 0
+					}
 				}
-				if len(fltrd) != len(its) {
-					pos = 0
-				}
-
 			}
 		},
 		Draw: func(ev events.Event) string {
@@ -116,6 +122,9 @@ func New(
 			if c := len(fltrd); v.End > c {
 				v.End = c
 				v.Start = v.End - hgt
+			}
+			if v.End < hgt {
+				v.End = min(hgt, len(fltrd))
 			}
 			if v.Start < 0 {
 				v.Start = 0

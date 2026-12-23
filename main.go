@@ -13,7 +13,6 @@ import (
 	"github.com/razshare/frizzante/v2/cli/extensions"
 	"github.com/razshare/frizzante/v2/cli/program"
 	"github.com/razshare/frizzante/v2/cli/program/actions"
-	"github.com/razshare/frizzante/v2/cli/program/logo"
 	"github.com/razshare/frizzante/v2/cli/program/menu"
 	"github.com/razshare/frizzante/v2/cli/tui/animations"
 	"github.com/razshare/frizzante/v2/cli/tui/apps"
@@ -89,7 +88,7 @@ func main() {
 	dis := make(chan events.Event, 1)
 	tik := func() { events.Tick(dis) }
 	inp := input.New(tik, thm)
-	lgo := logo.New(thm)
+	//lgo := logo.New(thm)
 	cmd := stores.New("")
 	its := []*menu.Item{
 		{
@@ -288,7 +287,7 @@ func main() {
 		animations.Register("pointer", 1*time.Second, "▶", "▷")
 		animations.Register("spinner", 300*time.Millisecond, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
 		animations.Register("spinner/slow", 2*time.Second, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
-		screens.Append(scr, &lgo.Component)
+		//screens.Append(scr, &lgo.Component)
 		screens.Append(scr, &hst.Component)
 		screens.Append(scr, &mnu.Component)
 		screens.Append(scr, &inp.Component)
