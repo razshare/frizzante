@@ -5,11 +5,11 @@ import (
 	"unicode/utf8"
 
 	"github.com/razshare/frizzante/v2/cli/tui/console"
-	"github.com/razshare/frizzante/v2/cli/tui/screens"
+	"github.com/razshare/frizzante/v2/cli/tui/workspaces"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
 
-func Render(app *App, scr *screens.Screen, val string) {
+func Render(app *App, scr *workspaces.Workspace, val string) {
 	const MoveToTopLeft = "\033[H"
 	const ClearUntilEnd = "\033[0J"
 	const MoveToColumnStart = "\x1b[1G"

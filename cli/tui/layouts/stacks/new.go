@@ -7,13 +7,13 @@ import (
 
 	"github.com/razshare/frizzante/v2/cli/tui/components"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
-	"github.com/razshare/frizzante/v2/cli/tui/screens"
+	"github.com/razshare/frizzante/v2/cli/tui/workspaces"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
 
 func New() *Stack {
 	trk := make(map[string]bool)
-	var jus = func(scr *screens.Screen, ev events.Event, com *components.Component) string {
+	var jus = func(scr *workspaces.Workspace, ev events.Event, com *components.Component) string {
 		type Line struct {
 			Width int
 			Value string
@@ -21,7 +21,10 @@ func New() *Stack {
 		if com.Update != nil {
 			com.Update(ev)
 		}
-		org := com.Draw(ev)
+		var org string
+		if com.Draw != nil {
+			org = com.Draw(ev)
+		}
 		var cw int
 		var lns []Line
 		for val := range strings.SplitSeq(org, "\n") {
@@ -52,7 +55,7 @@ func New() *Stack {
 		}
 		return bld.String()
 	}
-	var al = func(scr *screens.Screen, ev events.Event, org string) string {
+	var al = func(scr *workspaces.Workspace, ev events.Event, org string) string {
 		var ch int
 		var lns []string
 		for value := range strings.SplitSeq(org, "\n") {
@@ -80,7 +83,7 @@ func New() *Stack {
 	}
 	var bld strings.Builder
 	return &Stack{
-		Render: func(scr *screens.Screen, ev events.Event) string {
+		Render: func(scr *workspaces.Workspace, ev events.Event) string {
 			bld.Reset()
 			scr.Mutex.Lock()
 			var c int

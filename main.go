@@ -7,22 +7,29 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"os/signal"
 	"path/filepath"
+	"sync"
+	"syscall"
 	"time"
 
 	"github.com/razshare/frizzante/v2/cli/extensions"
 	"github.com/razshare/frizzante/v2/cli/program"
 	"github.com/razshare/frizzante/v2/cli/program/actions"
+	"github.com/razshare/frizzante/v2/cli/program/logo"
 	"github.com/razshare/frizzante/v2/cli/program/menu"
 	"github.com/razshare/frizzante/v2/cli/tui/animations"
 	"github.com/razshare/frizzante/v2/cli/tui/apps"
 	"github.com/razshare/frizzante/v2/cli/tui/args"
+	"github.com/razshare/frizzante/v2/cli/tui/commands"
+	"github.com/razshare/frizzante/v2/cli/tui/components"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/history"
 	"github.com/razshare/frizzante/v2/cli/tui/input"
+	"github.com/razshare/frizzante/v2/cli/tui/keys"
 	"github.com/razshare/frizzante/v2/cli/tui/layouts/stacks"
-	"github.com/razshare/frizzante/v2/cli/tui/screens"
+	"github.com/razshare/frizzante/v2/cli/tui/workspaces"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/colors"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 )
@@ -83,12 +90,12 @@ func main() {
 		Output:       flag.String("output", filepath.Join(".gen", "bin"), "sets the output directory of the build process"),
 		Incremental:  flag.Bool("incremental", false, "enables incremental mode for svelte-check"),
 	}
-	scr := screens.New()
+	wrk := workspaces.New()
 	foc := stores.New("")
 	dis := make(chan events.Event, 1)
 	tik := func() { events.Tick(dis) }
 	inp := input.New(tik, thm)
-	//lgo := logo.New(thm)
+	lgo := logo.New(thm)
 	cmd := stores.New("")
 	its := []*menu.Item{
 		{
@@ -282,23 +289,42 @@ func main() {
 			log.Fatal(err)
 		}
 		stk = stacks.New()
-		hst = history.New(tik, thm, foc, 70, 5)
-		mnu := menu.New(tik, thm, foc, 70, 5, its)
+		hst = history.New(tik, thm, foc, 70, 3)
+		mnu := menu.New(tik, thm, foc, 70, 3, its)
 		animations.Register("pointer", 1*time.Second, "▶", "▷")
 		animations.Register("spinner", 300*time.Millisecond, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
 		animations.Register("spinner/slow", 2*time.Second, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
-		//screens.Append(scr, &lgo.Component)
-		screens.Append(scr, &hst.Component)
-		screens.Append(scr, &mnu.Component)
-		screens.Append(scr, &inp.Component)
-		apps.Start(app, dis, scr, stk.Layout)
+		workspaces.Append(wrk, &components.Component{
+			Update: func(ev events.Event) {
+				if events.Is(ev, keys.CtrlC) {
+					can()
+					commands.Group.Wait()
+					apps.Stop(app)
+					os.Exit(0)
+				}
+			},
+		})
+		workspaces.Append(wrk, &lgo.Component)
+		workspaces.Append(wrk, &hst.Component)
+		workspaces.Append(wrk, &mnu.Component)
+		workspaces.Append(wrk, &inp.Component)
+		apps.Start(app, dis, wrk, stk.Layout)
 		apps.Stop(app)
 		return
 	}
+	sigctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT, syscall.SIGKILL)
+	defer stop()
 	tik = func() {}
 	hst = history.Proxy(thm, out)
 	for _, it := range its {
 		if it != nil && it.Id == args.Get(0) {
+			var group sync.WaitGroup
+			group.Go(func() {
+				<-sigctx.Done()
+				can()
+				commands.Group.Wait()
+				os.Exit(0)
+			})
 			if it.OnActivate != nil {
 				it.OnActivate()
 			}

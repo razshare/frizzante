@@ -1,4 +1,4 @@
-package screens
+package workspaces
 
 import (
 	"slices"
@@ -6,7 +6,7 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/components"
 )
 
-func Append(scr *Screen, it *components.Component) (rm func()) {
+func Append(scr *Workspace, it *components.Component) (rm func()) {
 	scr.Mutex.Lock()
 	defer scr.Mutex.Unlock()
 	scr.Items = append(scr.Items, it)

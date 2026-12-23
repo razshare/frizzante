@@ -6,9 +6,11 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"syscall"
 
 	"github.com/razshare/frizzante/v2/cli/tui/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/files"
+	"github.com/razshare/frizzante/v2/platforms"
 )
 
 func Run(
@@ -29,7 +31,8 @@ func Run(
 		hst.Failure(err.Error())
 		return
 	}
-	cmd := exec.CommandContext(ctx, program, args...)
+	cmd := exec.Command(program, args...)
+	cmd.Stdin = os.Stdin
 	cmd.Dir = directory
 	cmd.Env = environment
 	var stdout *os.File
@@ -48,10 +51,23 @@ func Run(
 			hst.Warning(scanner.Text())
 		}
 	}()
+	go func() {
+		<-ctx.Done()
+		switch platforms.Detect() {
+		case platforms.WindowsAmd64,
+			platforms.WindowsArm64:
+			_ = cmd.Process.Kill()
+		default:
+			_ = cmd.Process.Signal(syscall.SIGTERM)
+		}
+	}()
+	Group.Add(1)
+	defer Group.Done()
 	if err = cmd.Run(); err != nil {
 		hst.Failure(err.Error())
 		return
 	}
+	_ = cmd.Wait()
 	ok = true
 	return
 }

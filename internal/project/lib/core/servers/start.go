@@ -48,7 +48,7 @@ func Start(options StartOptions) (err error) {
 		ErrorLog:       errorLog,
 	}
 	background := context.Background()
-	sigctx, stop := signal.NotifyContext(background, syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT)
+	sigctx, stop := signal.NotifyContext(background, syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT, syscall.SIGKILL)
 	defer stop()
 	go func() {
 		<-sigctx.Done()
