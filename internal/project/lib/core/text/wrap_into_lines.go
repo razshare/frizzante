@@ -38,19 +38,25 @@ func WrapIntoLines(bw bool, wdt int, val string) []string {
 			lns = append(lns, ln)
 			continue
 		}
-		cln := ""
+		var lln string
+		for _, chr := range ln {
+			if chr != ' ' && chr != '\t' {
+				break
+			}
+			lln += string(chr)
+		}
 		for _, tk := range tks {
-			if cln == "" {
-				cln = tk
-			} else if utf8.RuneCountInString(Printable(cln))+1+utf8.RuneCountInString(Printable(tk)) <= wdt {
-				cln += " " + tk
+			if lln == "" {
+				lln = tk
+			} else if utf8.RuneCountInString(Printable(lln))+1+utf8.RuneCountInString(Printable(tk)) <= wdt {
+				lln += " " + tk
 			} else {
-				lns = append(lns, cln)
-				cln = tk
+				lns = append(lns, lln)
+				lln = tk
 			}
 		}
-		if cln != "" {
-			lns = append(lns, cln)
+		if lln != "" {
+			lns = append(lns, lln)
 		}
 	}
 	return lns

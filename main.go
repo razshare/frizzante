@@ -128,7 +128,7 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("migrate")
-				actions.Migrate(context.Background(), hst, *flg.Tags, *flg.Go, *flg.Bun, *flg.Output)
+				actions.Migrate(context.Background(), hst, *flg.Tags, *flg.Go, args.Cut(1)...)
 				go tik()
 			},
 		},
@@ -185,8 +185,8 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("update")
+				actions.Update(ctx.Get(), hst, *flg.Go, *flg.Bun)
 				go tik()
-				// Noop.
 			},
 		},
 		{
@@ -259,7 +259,7 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("prebuild")
-				actions.Prebuild(context.Background(), hst, *flg.Tags, *flg.Go, *flg.Bun, *flg.Output)
+				actions.Prebuild(context.Background(), hst, *flg.Tags, *flg.Go, args.Cut(1)...)
 				go tik()
 			},
 		},
@@ -274,7 +274,7 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("postbuild")
-				actions.Postbuild(context.Background(), hst, *flg.Tags, *flg.Go, *flg.Bun, *flg.Output)
+				actions.Postbuild(context.Background(), hst, *flg.Tags, *flg.Go, args.Cut(1)...)
 				go tik()
 			},
 		},
@@ -318,6 +318,16 @@ func main() {
 				defer cmd.Set("")
 				cmd.Set("reset")
 				actions.Reset(hst)
+				go tik()
+			},
+		},
+		{
+			Id:     "generate types",
+			Render: func() string { return "generate types" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("generate types")
+				actions.GenerateType(ctx.Get(), hst, *flg.Go, *flg.Tags, args.Cut(1)...)
 				go tik()
 			},
 		},

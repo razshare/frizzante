@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	tags_ "github.com/razshare/frizzante/v2/cli/tags"
+	"github.com/razshare/frizzante/v2/cli/tags"
 	"github.com/razshare/frizzante/v2/cli/tui/commands"
 	"github.com/razshare/frizzante/v2/cli/tui/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/files"
@@ -16,7 +16,8 @@ import (
 func Prebuild(
 	ctx context.Context,
 	h *history.Component,
-	tags, g string, args ...string,
+	ts, g string,
+	args ...string,
 ) (ok bool) {
 	if !files.IsDirectory("pre") {
 		ok = true
@@ -32,9 +33,9 @@ func Prebuild(
 		return
 	}
 	preBuildArgs := []string{"run"}
-	if len(tags) > 0 {
+	if len(ts) > 0 {
 		var parsedTags []string
-		if parsedTags, err = tags_.Parse(tags); err != nil {
+		if parsedTags, err = tags.Parse(ts); err != nil {
 			h.Failure(err.Error())
 			return
 		}
