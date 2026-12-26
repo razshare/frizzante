@@ -13,26 +13,26 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/razshare/frizzante/v2/cli/extensions"
+	"github.com/razshare/frizzante/v2/actions"
 	"github.com/razshare/frizzante/v2/cli/program"
-	"github.com/razshare/frizzante/v2/cli/program/actions"
-	"github.com/razshare/frizzante/v2/cli/program/logo"
-	"github.com/razshare/frizzante/v2/cli/tui/animations"
-	"github.com/razshare/frizzante/v2/cli/tui/apps"
-	"github.com/razshare/frizzante/v2/cli/tui/args"
-	"github.com/razshare/frizzante/v2/cli/tui/commands"
-	"github.com/razshare/frizzante/v2/cli/tui/components"
-	"github.com/razshare/frizzante/v2/cli/tui/console"
-	"github.com/razshare/frizzante/v2/cli/tui/draw"
-	"github.com/razshare/frizzante/v2/cli/tui/events"
-	"github.com/razshare/frizzante/v2/cli/tui/history"
-	"github.com/razshare/frizzante/v2/cli/tui/input"
-	"github.com/razshare/frizzante/v2/cli/tui/keys"
-	"github.com/razshare/frizzante/v2/cli/tui/layouts/stacks"
-	"github.com/razshare/frizzante/v2/cli/tui/menu"
-	"github.com/razshare/frizzante/v2/cli/tui/workspaces"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/colors"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
+	"github.com/razshare/frizzante/v2/extensions"
+	"github.com/razshare/frizzante/v2/internal/project/lib/web/colors"
+	"github.com/razshare/frizzante/v2/logo"
+	"github.com/razshare/frizzante/v2/stores"
+	"github.com/razshare/frizzante/v2/tui/animations"
+	"github.com/razshare/frizzante/v2/tui/apps"
+	"github.com/razshare/frizzante/v2/tui/args"
+	"github.com/razshare/frizzante/v2/tui/commands"
+	"github.com/razshare/frizzante/v2/tui/components"
+	"github.com/razshare/frizzante/v2/tui/console"
+	"github.com/razshare/frizzante/v2/tui/draw"
+	"github.com/razshare/frizzante/v2/tui/events"
+	"github.com/razshare/frizzante/v2/tui/history"
+	"github.com/razshare/frizzante/v2/tui/input"
+	"github.com/razshare/frizzante/v2/tui/keys"
+	"github.com/razshare/frizzante/v2/tui/layouts/stacks"
+	"github.com/razshare/frizzante/v2/tui/menu"
+	"github.com/razshare/frizzante/v2/tui/workspaces"
 )
 
 //go:embed logo.txt
@@ -95,12 +95,12 @@ func main() {
 	wdt := 73
 	wrk := workspaces.New()
 	foc := stores.New("")
-	c := stores.New(ctxv)
 	dis := make(chan events.Event, 1)
 	tik := func() { events.Tick(dis) }
-	i := input.New(tik, thm, fil, wdt)
-	l := logo.New(thm)
 	cmd := stores.New("")
+	i := input.New(tik, thm, fil, wdt)
+	c := stores.New(ctxv)
+	l := logo.New(thm)
 	its := []*menu.Item{
 		{
 			Id: "configure",
@@ -307,57 +307,152 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("test")
-				actions.Reset(h)
+				actions.Test(c.Get(), h, *f.Go)
 				go tik()
 			},
 		},
 		{
-			Id:     "lock packages",
+			Id:     "packages:lock",
 			Render: func() string { return "lock packages" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("reset")
+				cmd.Set("packages:lock")
 				actions.LockPackages(h)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate types",
+			Id:     "generate:migration",
+			Render: func() string { return "generate migration" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("generate:migration")
+				actions.GenerateMigration(h)
+				go tik()
+			},
+		},
+		{
+			Id:     "generate:types",
 			Render: func() string { return "generate types" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate types")
+				cmd.Set("generate:types")
 				actions.GenerateType(c.Get(), h, *f.Go, *f.Tags, args.Cut(1)...)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate schema",
+			Id:     "generate:schema",
 			Render: func() string { return "generate schema" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate schema")
+				cmd.Set("generate:schema")
 				actions.GenerateSchema(c.Get(), h, i, *f.Sqlc, *f.SqlcYaml, intr)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate makefile",
+			Id:     "generate:snapshot",
+			Render: func() string { return "generate snapshot" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("generate:snapshot")
+				actions.GenerateSnapshot(h, i, args.Get(1), intr)
+				go tik()
+			},
+		},
+		{
+			Id:     "generate:makefile",
 			Render: func() string { return "generate makefile" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate makefile")
+				cmd.Set("generate:makefile")
 				actions.GenerateMakefile(h, i, efs, intr)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate snapshot",
-			Render: func() string { return "generate snapshot" },
+			Id:     "generate:config:air",
+			Render: func() string { return "generate air config" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate snapshot")
-				actions.GenerateSnapshot(h, i, args.Get(1), intr)
+				cmd.Set("generate:config:air")
+				actions.GenerateAirConfig(h, efs)
+				go tik()
+			},
+		},
+		{
+			Id:     "generate:binary:air",
+			Render: func() string { return "generate air binary" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("generate:binary:air")
+				actions.GenerateAir(h, *f.Air)
+				go tik()
+			},
+		},
+		{
+			Id:     "generate:binary:sqlc",
+			Render: func() string { return "generate sqlc binary" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("generate:binary:sqlc")
+				actions.GenerateSqlc(h, *f.Sqlc)
+				go tik()
+			},
+		},
+		{
+			Id:     "generate:binary:bun",
+			Render: func() string { return "generate bun binary" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("generate:binary:bun")
+				actions.GenerateBun(h, *f.Bun)
+				go tik()
+			},
+		},
+		{
+			Id:     "generate:package:web",
+			Render: func() string { return "generate web package" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("generate:package:web")
+				actions.GenerateWeb(h, i, efs, intr)
+				go tik()
+			},
+		},
+		{
+			Id:     "generate:package:databases",
+			Render: func() string { return "generate databases package" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("generate:package:databases")
+				actions.GenerateDatabases(h, i, efs, intr)
+				go tik()
+			},
+		},
+		{
+			Id:     "generate:package:icons",
+			Render: func() string { return "generate icons package" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("generate:package:icons")
+				actions.GenerateIcons(c.Get(), h, i, *f.Bun, efs, intr)
+				go tik()
+			},
+		},
+		{
+			Id: "format",
+			Render: func() string {
+				if cmd.Get() == "format" {
+					return fmt.Sprintf("formatting code %s...", animations.Frame("spinner", tik))
+				}
+				return "format"
+			},
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("format")
+				actions.Reset(h)
 				go tik()
 			},
 		},

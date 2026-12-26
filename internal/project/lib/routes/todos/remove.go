@@ -3,11 +3,11 @@ package todos
 import (
 	"net/http"
 
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/receive"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/routes"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/scopes"
 	"github.com/razshare/frizzante/v2/internal/project/lib/keys"
 	"github.com/razshare/frizzante/v2/internal/project/lib/schema"
+	"github.com/razshare/frizzante/v2/internal/project/lib/web/receive"
+	"github.com/razshare/frizzante/v2/internal/project/lib/web/routes"
+	"github.com/razshare/frizzante/v2/internal/project/lib/web/scopes"
 )
 
 func Remove(queries *schema.Queries) routes.Handler {

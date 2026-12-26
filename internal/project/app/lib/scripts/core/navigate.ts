@@ -1,6 +1,6 @@
-import { IS_BROWSER } from "$lib/scripts/core/is_browser.ts"
-import { swap } from "$lib/scripts/core/swap.svelte"
-import type { HistoryEntry } from "$lib/types/core/history_entry"
+import { IS_BROWSER } from "$lib/scripts/web/is_browser.ts"
+import { swap } from "$lib/scripts/web/swap.svelte"
+import type { HistoryEntry } from "$lib/types/web/history_entry"
 let started = false
 export function navigate(): void {
     if (!IS_BROWSER || started) {

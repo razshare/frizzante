@@ -4,11 +4,11 @@ import (
 	"net/http"
 
 	uuid "github.com/nu7hatch/gouuid"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/receive"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/routes"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/scopes"
 	"github.com/razshare/frizzante/v2/internal/project/lib/keys"
 	"github.com/razshare/frizzante/v2/internal/project/lib/schema"
+	"github.com/razshare/frizzante/v2/internal/project/lib/web/receive"
+	"github.com/razshare/frizzante/v2/internal/project/lib/web/routes"
+	"github.com/razshare/frizzante/v2/internal/project/lib/web/scopes"
 )
 
 func Add(queries *schema.Queries) routes.Handler {

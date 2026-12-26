@@ -1,7 +1,7 @@
-import { IS_BROWSER } from "$lib/scripts/core/is_browser.ts"
-import { root } from "$lib/scripts/core/root.svelte"
-import { swap } from "$lib/scripts/core/swap.svelte"
-import type { HrefOptions } from "$lib/types/core/href_options"
+import { IS_BROWSER } from "$lib/scripts/web/is_browser.ts"
+import { root } from "$lib/scripts/web/root.svelte"
+import { swap } from "$lib/scripts/web/swap.svelte"
+import type { HrefOptions } from "$lib/types/web/href_options"
 export function href(
     path = "",
     options: HrefOptions = {},

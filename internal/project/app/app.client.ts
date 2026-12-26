@@ -1,1 +1,1 @@
-export { render } from "$lib/scripts/core/client.ts"
+export { render } from "$lib/scripts/web/client.ts"

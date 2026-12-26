@@ -8,18 +8,18 @@ import (
 	"os"
 	"strings"
 
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/guards"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/negotiate"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/routes"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/scopes"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/servers"
-	"github.com/razshare/frizzante/v2/internal/project/lib/core/ssr"
-	"github.com/razshare/frizzante/v2/internal/project/lib/databases/sqlite"
+	"github.com/razshare/frizzante/v2/internal/project/lib/db/sqlite"
 	"github.com/razshare/frizzante/v2/internal/project/lib/keys"
 	"github.com/razshare/frizzante/v2/internal/project/lib/routes/fallback"
 	"github.com/razshare/frizzante/v2/internal/project/lib/routes/todos"
 	"github.com/razshare/frizzante/v2/internal/project/lib/routes/welcome"
 	"github.com/razshare/frizzante/v2/internal/project/lib/schema"
+	"github.com/razshare/frizzante/v2/internal/project/lib/web/guards"
+	"github.com/razshare/frizzante/v2/internal/project/lib/web/negotiate"
+	"github.com/razshare/frizzante/v2/internal/project/lib/web/routes"
+	"github.com/razshare/frizzante/v2/internal/project/lib/web/scopes"
+	"github.com/razshare/frizzante/v2/internal/project/lib/web/servers"
+	"github.com/razshare/frizzante/v2/internal/project/lib/web/ssr"
 )
 
 //go:generate frizzante clean

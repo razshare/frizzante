@@ -1,4 +1,4 @@
-import type { DebounceFunction } from "$lib/types/core/debounce_function"
+import type { DebounceFunction } from "$lib/types/web/debounce_function"
 
 /**
  * Creates a new debounce function.

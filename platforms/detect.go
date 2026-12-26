@@ -3,8 +3,6 @@ package platforms
 import (
 	"runtime"
 	"strings"
-
-	"github.com/razshare/frizzante/v2/tui/messages"
 )
 
 // Detect automatically detects the current platform.
@@ -36,7 +34,6 @@ func Detect() (plat Platform) {
 		plat = WindowsAmd64
 		return
 	}
-	messages.Infof("unknown platform %s, falling back to linux/amd64", platform)
-	plat = LinuxAmd64
+	plat = Unknown
 	return
 }

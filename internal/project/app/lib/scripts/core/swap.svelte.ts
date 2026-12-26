@@ -1,7 +1,7 @@
 import type { views as clientViews } from "$exports.client"
 import type { views as serverViews } from "$exports.server"
-import { root } from "$lib/scripts/core/root.svelte"
-import type { HistoryEntry } from "$lib/types/core/history_entry"
+import { root } from "$lib/scripts/web/root.svelte"
+import type { HistoryEntry } from "$lib/types/web/history_entry"
 import { SvelteURLSearchParams } from "svelte/reactivity"
 let lastUrl: false | string = false
 export async function swap(target: HTMLAnchorElement | HTMLFormElement): Promise<() => void> {

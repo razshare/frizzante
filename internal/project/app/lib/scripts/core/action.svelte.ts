@@ -1,7 +1,7 @@
-import { IS_BROWSER } from "$lib/scripts/core/is_browser.ts"
-import { root } from "$lib/scripts/core/root.svelte"
-import { swap } from "$lib/scripts/core/swap.svelte"
-import type { ActionOptions } from "$lib/types/core/action_options"
+import { IS_BROWSER } from "$lib/scripts/web/is_browser.ts"
+import { root } from "$lib/scripts/web/root.svelte"
+import { swap } from "$lib/scripts/web/swap.svelte"
+import type { ActionOptions } from "$lib/types/web/action_options"
 export function action(
     path = "",
     options: ActionOptions = {},

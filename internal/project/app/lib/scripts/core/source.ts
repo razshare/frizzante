@@ -1,5 +1,5 @@
-import { IS_BROWSER } from "$lib/scripts/core/is_browser.ts"
-import type { Source } from "$lib/types/core/source"
+import { IS_BROWSER } from "$lib/scripts/web/is_browser.ts"
+import type { Source } from "$lib/types/web/source"
 import { type Readable, readable } from "svelte/store"
 export function source(path: string): Source {
     if (!IS_BROWSER) {
