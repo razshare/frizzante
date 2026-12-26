@@ -102,7 +102,7 @@ func main() {
 	its := []*menu.Item{
 		{
 			Id: "create",
-			Draw: func() string {
+			Render: func() string {
 				if cmd.Get() == "create" {
 					return fmt.Sprintf("creating project...%s", animations.Frame("spinner", tik))
 				}
@@ -131,7 +131,7 @@ func main() {
 		},
 		{
 			Id: "dev",
-			Draw: func() string {
+			Render: func() string {
 				if cmd.Get() == "dev" {
 					return fmt.Sprintf("dev server started...%s", animations.Frame("spinner/slow", tik))
 				}
@@ -152,7 +152,7 @@ func main() {
 		},
 		{
 			Id: "clean",
-			Draw: func() string {
+			Render: func() string {
 				if cmd.Get() == "clean" {
 					return fmt.Sprintf("cleaning project...%s", animations.Frame("spinner", tik))
 				}
@@ -167,7 +167,7 @@ func main() {
 		},
 		{
 			Id: "configure",
-			Draw: func() string {
+			Render: func() string {
 				if cmd.Get() == "configure" {
 					return fmt.Sprintf("configuring project...%s", animations.Frame("spinner", tik))
 				}
@@ -182,7 +182,7 @@ func main() {
 		},
 		{
 			Id: "install",
-			Draw: func() string {
+			Render: func() string {
 				if cmd.Get() == "install" {
 					return fmt.Sprintf("installing packages...%s", animations.Frame("spinner", tik))
 				}
@@ -197,7 +197,7 @@ func main() {
 		},
 		{
 			Id: "update",
-			Draw: func() string {
+			Render: func() string {
 				if cmd.Get() == "update" {
 					return fmt.Sprintf("updating packages...%s", animations.Frame("spinner", tik))
 				}
@@ -212,7 +212,7 @@ func main() {
 		},
 		{
 			Id: "migrate",
-			Draw: func() string {
+			Render: func() string {
 				if cmd.Get() == "migrate" {
 					return fmt.Sprintf("migrating database...%s", animations.Frame("spinner", tik))
 				}
@@ -226,7 +226,7 @@ func main() {
 			}},
 		{
 			Id: "build",
-			Draw: func() string {
+			Render: func() string {
 				if cmd.Get() == "build" {
 					return fmt.Sprintf("building project...%s", animations.Frame("spinner", tik))
 				}
@@ -241,7 +241,7 @@ func main() {
 		},
 		{
 			Id: "prebuild",
-			Draw: func() string {
+			Render: func() string {
 				if cmd.Get() == "prebuild" {
 					return fmt.Sprintf("running prebuild checkpoint...%s", animations.Frame("spinner", tik))
 				}
@@ -256,7 +256,7 @@ func main() {
 		},
 		{
 			Id: "postbuild",
-			Draw: func() string {
+			Render: func() string {
 				if cmd.Get() == "postbuild" {
 					return fmt.Sprintf("running postbuild checkpoint...%s", animations.Frame("spinner", tik))
 				}
@@ -271,7 +271,7 @@ func main() {
 		},
 		{
 			Id: "check",
-			Draw: func() string {
+			Render: func() string {
 				if cmd.Get() == "check" {
 					return fmt.Sprintf("checking code...%s", animations.Frame("spinner", tik))
 				}
@@ -288,18 +288,32 @@ func main() {
 			},
 		},
 		{
-			Id:   "reset",
-			Draw: func() string { return "reset" },
+			Id:     "lock packages",
+			Render: func() string { return "lock packages" },
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("reset")
+				actions.Reset(hst)
 				go tik()
 			},
 		},
 		{
-			Id:   "history",
-			Draw: func() string { return "history" },
+			Id:     "reset",
+			Render: func() string { return "reset" },
 			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("reset")
+				actions.Reset(hst)
+				go tik()
+			},
+		},
+		{
+			Id:     "history",
+			Render: func() string { return "history" },
+			OnActivate: func() {
+				if hst.Ignore() {
+					return
+				}
 				foc.Set("history")
 				go tik()
 			},

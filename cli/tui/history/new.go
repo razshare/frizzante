@@ -35,7 +35,7 @@ func New(
 		mut.Lock()
 		defer mut.Unlock()
 		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
-			its = append(its, &Item{Draw: func() string { return draw.Success(thm, val) }})
+			its = append(its, &Item{Render: func() string { return draw.Success(thm, val) }})
 		}
 		go tik()
 	}
@@ -43,7 +43,7 @@ func New(
 		mut.Lock()
 		defer mut.Unlock()
 		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
-			its = append(its, &Item{Draw: func() string { return draw.Failure(thm, val) }})
+			its = append(its, &Item{Render: func() string { return draw.Failure(thm, val) }})
 		}
 		go tik()
 	}
@@ -51,7 +51,7 @@ func New(
 		mut.Lock()
 		defer mut.Unlock()
 		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
-			its = append(its, &Item{Draw: func() string { return draw.Warning(thm, val) }})
+			its = append(its, &Item{Render: func() string { return draw.Warning(thm, val) }})
 		}
 		go tik()
 	}
@@ -59,7 +59,7 @@ func New(
 		mut.Lock()
 		defer mut.Unlock()
 		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
-			its = append(its, &Item{Draw: func() string { return draw.Tip(thm, val) }})
+			its = append(its, &Item{Render: func() string { return draw.Tip(thm, val) }})
 		}
 		go tik()
 	}
@@ -67,7 +67,7 @@ func New(
 		mut.Lock()
 		defer mut.Unlock()
 		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
-			its = append(its, &Item{Draw: func() string { return draw.Info(thm, val) }})
+			its = append(its, &Item{Render: func() string { return draw.Info(thm, val) }})
 		}
 		go tik()
 	}
@@ -78,7 +78,7 @@ func New(
 		Info:    inf,
 		Tip:     tip,
 		Warning: war,
-		Exclude: func() bool { return len(its) == 0 },
+		Ignore:  func() bool { return len(its) == 0 },
 		Update: func(ev events.Event) {
 			if foc.Get() != "history" {
 				pos = len(its) - 1
@@ -172,7 +172,7 @@ func New(
 					}
 					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
 						"%s│ %s %s%s%s ",
-						draw.Color(thm.Info), pnt, draw.Bleach, it.Draw(), draw.Bleach,
+						draw.Color(thm.Info), pnt, draw.Bleach, it.Render(), draw.Bleach,
 					))
 				},
 				RenderBottomHint: func() string {

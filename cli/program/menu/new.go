@@ -14,7 +14,7 @@ import (
 )
 
 func New(
-	_ events.Ticker,
+	tik events.Ticker,
 	thm console.Theme,
 	foc stores.Store[string],
 	fil string,
@@ -33,7 +33,7 @@ func New(
 	var fltrd []*Item
 	var find = func(val string) (res []*Item) {
 		for _, it := range its {
-			if strings.Contains(it.Draw(), val) {
+			if strings.Contains(it.Render(), val) {
 				res = append(res, it)
 			}
 		}
@@ -159,8 +159,8 @@ func New(
 				},
 				RenderItem: func(it draw.ListItem) (value string) {
 					var p string
-					if it.Draw == nil {
-						it.Draw = func() string { return "" }
+					if it.Render == nil {
+						it.Render = func() string { return "" }
 					}
 					if it.Highlighted {
 						if dsb {
@@ -173,11 +173,11 @@ func New(
 					}
 					var cnt string
 					if dsb {
-						cnt = fmt.Sprintf("%s%s%s", draw.Color(thm.UserInput), it.Draw(), draw.Bleach)
+						cnt = fmt.Sprintf("%s%s%s", draw.Color(thm.UserInput), it.Render(), draw.Bleach)
 					} else if it.Highlighted {
-						cnt = fmt.Sprintf("%s%s%s", draw.Color(thm.Primary), it.Draw(), draw.Bleach)
+						cnt = fmt.Sprintf("%s%s%s", draw.Color(thm.Primary), it.Render(), draw.Bleach)
 					} else {
-						cnt = fmt.Sprintf("%s%s%s", draw.Color(thm.UserInput), it.Draw(), draw.Bleach)
+						cnt = fmt.Sprintf("%s%s%s", draw.Color(thm.UserInput), it.Render(), draw.Bleach)
 					}
 					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
 						"%s│%s %s %s ",

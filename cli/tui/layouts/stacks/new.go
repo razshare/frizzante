@@ -89,7 +89,7 @@ func New() *Stack {
 			var c int
 			var scs [][]*components.Component
 			for _, com := range scr.Items {
-				if com.Exclude != nil && com.Exclude() {
+				if com.Ignore != nil && com.Ignore() {
 					continue
 				}
 				if com.Mode == components.ModePush || c == 0 {

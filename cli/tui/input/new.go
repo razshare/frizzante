@@ -20,7 +20,7 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 	var mod Mode
 	var msg string
 	var mut sync.Mutex
-	var excl = true
+	var ign = true
 	var done = make(chan struct{}, 1)
 	var bval = stores.New(false)
 	var sval = stores.New("")
@@ -31,11 +31,11 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 			mut.Lock()
 			mod = ModeBoolean
 			msg = usr
-			excl = false
+			ign = false
 			defer func() {
 				mod = ModeString
 				msg = ""
-				excl = true
+				ign = true
 				bval.Set(false)
 				mut.Unlock()
 				go tik()
@@ -45,16 +45,16 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 			val = bval.Get()
 			return
 		},
-		Exclude: func() bool { return excl },
+		Ignore: func() bool { return ign },
 		Text: func(usr string) (val string) {
 			mut.Lock()
 			mod = ModeString
 			msg = usr
-			excl = false
+			ign = false
 			defer func() {
 				mod = ModeString
 				msg = ""
-				excl = true
+				ign = true
 				sval.Set("")
 				mut.Unlock()
 				go tik()

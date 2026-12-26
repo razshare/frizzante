@@ -2,6 +2,6 @@ package draw
 
 type ListItem struct {
 	Id          string
-	Draw        func() string
+	Render      func() string
 	Highlighted bool
 }

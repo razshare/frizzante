@@ -8,7 +8,7 @@ type Component struct {
 	Id      string
 	Mode    Mode
 	OnMount func()
-	Exclude func() bool
+	Ignore  func() bool
 	Update  func(ev events.Event)
 	Render  func(ev events.Event) string
 }
