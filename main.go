@@ -454,6 +454,26 @@ func main() {
 			},
 		},
 		{
+			Id:     "generate/package/files",
+			Render: func() string { return "generate files package" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("generate/package/files")
+				actions.GenerateFiles(h, i, efs, intr)
+				go tik()
+			},
+		},
+		{
+			Id:     "generate/package/embeds",
+			Render: func() string { return "generate embeds package" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("generate/package/embeds")
+				actions.GenerateEmbeds(h, i, efs, intr)
+				go tik()
+			},
+		},
+		{
 			Id:     "generate/package/icons",
 			Render: func() string { return "generate icons package" },
 			OnActivate: func() {
