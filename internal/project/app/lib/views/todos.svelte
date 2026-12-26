@@ -91,9 +91,9 @@
 {/snippet}
 
 {#snippet ToggleTodoButton(todo: schema.Todo, id: string)}
-    {@const aria = todo.checked > 0 ? "Uncheck" : "Check"}
-    {@const nextValue = todo.checked > 0 ? 0 : 1}
-    {@const icon = todo.checked ? mdiCheckCircleOutline : mdiCircleOutline}
+    {const aria = $derived(todo.checked > 0 ? "Uncheck" : "Check")}
+    {const nextValue = $derived(todo.checked > 0 ? 0 : 1)}
+    {const icon = $derived(todo.checked ? mdiCheckCircleOutline : mdiCircleOutline)}
     <form method="POST" {...action("/toggle")}>
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="value" value={nextValue} />
