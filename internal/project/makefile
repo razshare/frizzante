@@ -34,10 +34,10 @@ migrate/up:
 migrate/down:
 	frizzante migrate down
 
-migrations/list:
+migrate/list:
 	frizzante migrate list
 
-migrations/new:
+migrate/new:
 	frizzante generate/migration
 
 types:
