@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/razshare/frizzante/v2/actions"
-	"github.com/razshare/frizzante/v2/cli/program"
 	"github.com/razshare/frizzante/v2/extensions"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/colors"
 	"github.com/razshare/frizzante/v2/logo"
@@ -76,7 +75,20 @@ func main() {
 		DangerLight:  colors.HexToRgba("#FFBEB3"),
 		DangerDark:   colors.HexToRgba("#612A1F"),
 	}
-	f := program.Flags{
+	type Flags struct {
+		Go           *string
+		Air          *string
+		Bun          *string
+		Sqlc         *string
+		SqlcYaml     *string
+		Tags         *string
+		Database     *string
+		DatabaseType *string
+		Context      *string
+		Output       *string
+		Incremental  *bool
+	}
+	f := Flags{
 		Go:           flag.String("go", fmt.Sprintf("go%s", extensions.Find()), "sets the go binary file location"),
 		Air:          flag.String("air", filepath.Join(".gen", "air", fmt.Sprintf("air%s", extensions.Find())), "sets the air binary file location"),
 		Bun:          flag.String("bun", filepath.Join(".gen", "bun", fmt.Sprintf("bun%s", extensions.Find())), "sets the bun binary file location"),
