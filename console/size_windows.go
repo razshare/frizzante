@@ -2,6 +2,8 @@
 
 package console
 
+import "golang.org/x/sys/windows"
+
 func Size() (w, h int, err error) {
 	var inf windows.ConsoleScreenBufferInfo
 	if err = windows.GetConsoleScreenBufferInfo(windows.Handle(fd), &inf); err != nil {
