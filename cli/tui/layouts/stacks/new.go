@@ -92,11 +92,11 @@ func New() *Stack {
 				if com.Exclude != nil && com.Exclude() {
 					continue
 				}
-				if com.Mode == components.ModeDefault || c == 0 {
+				if com.Mode == components.ModePush || c == 0 {
 					stk := make([]*components.Component, 1)
 					stk[0] = com
 					scs = append(scs, stk)
-				} else if com.Mode == components.ModeStack {
+				} else if com.Mode == components.ModePop {
 					scs[c-1] = append(scs[c-1], com)
 				}
 				c++

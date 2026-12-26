@@ -26,7 +26,7 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 	var sval = stores.New("")
 	return &Component{
 		Id:   uuid.New().String(),
-		Mode: components.ModeStack,
+		Mode: components.ModePop,
 		Confirm: func(usr string) (val bool) {
 			mut.Lock()
 			mod = ModeBoolean
