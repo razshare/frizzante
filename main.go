@@ -464,7 +464,7 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("format")
-				actions.Reset(h)
+				actions.Format(c.Get(), h, *f.Go, *f.Bun)
 				go tik()
 			},
 		},
