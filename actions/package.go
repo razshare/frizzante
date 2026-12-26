@@ -15,14 +15,15 @@ import (
 )
 
 func Package(
+	c context.Context,
 	h *history.Component,
 	bun string,
 ) (ok bool) {
-	if !commands.Run(context.Background(), h, "app", os.Environ(), bun, "x", "vite", "build", "--logLevel=info", "--outDir=dist/client", "--emptyOutDir=true") {
+	if !commands.Run(c, h, "app", os.Environ(), bun, "x", "vite", "build", "--logLevel=info", "--outDir=dist/client", "--emptyOutDir=true") {
 		h.Failure("could not package ./app client")
 		return
 	}
-	if !commands.Run(context.Background(), h, "app", os.Environ(), bun, "x", "vite", "build", "--logLevel=info", "--outDir=dist/server", "--emptyOutDir=true", "--ssr=app.server.ts") {
+	if !commands.Run(c, h, "app", os.Environ(), bun, "x", "vite", "build", "--logLevel=info", "--outDir=dist/server", "--emptyOutDir=true", "--ssr=app.server.ts") {
 		h.Failure("could not package ./app server")
 		return
 	}

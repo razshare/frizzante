@@ -256,6 +256,21 @@ func main() {
 			},
 		},
 		{
+			Id: "package",
+			Render: func() string {
+				if cmd.Get() == "package" {
+					return fmt.Sprintf("packaging project...%s", animations.Frame("spinner", tik))
+				}
+				return "package"
+			},
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("package")
+				actions.Package(c.Get(), h, *f.Bun)
+				go tik()
+			},
+		},
+		{
 			Id: "build",
 			Render: func() string {
 				if cmd.Get() == "build" {
@@ -394,41 +409,41 @@ func main() {
 			},
 		},
 		{
-			Id:     "generate/config:air",
+			Id:     "generate/config/air",
 			Render: func() string { return "generate air config" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate/config:air")
+				cmd.Set("generate/config/air")
 				actions.GenerateAirConfig(h, efs)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate/binary:air",
+			Id:     "generate/binary/air",
 			Render: func() string { return "generate air binary" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate/binary:air")
+				cmd.Set("generate/binary/air")
 				actions.GenerateAir(h, *f.Air)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate/binary:sqlc",
+			Id:     "generate/binary/sqlc",
 			Render: func() string { return "generate sqlc binary" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate/binary:sqlc")
+				cmd.Set("generate/binary/sqlc")
 				actions.GenerateSqlc(h, *f.Sqlc)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate/binary:bun",
+			Id:     "generate/binary/bun",
 			Render: func() string { return "generate bun binary" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate/binary:bun")
+				cmd.Set("generate/binary/bun")
 				actions.GenerateBun(h, *f.Bun)
 				go tik()
 			},
