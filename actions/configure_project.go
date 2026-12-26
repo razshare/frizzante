@@ -21,7 +21,7 @@ func ConfigureProject(
 	if !Install(c, h, g, bun) {
 		return
 	}
-	if !Package(h, bun) {
+	if !Package(c, h, bun) {
 		return
 	}
 	if !Prebuild(c, h, ts, g) {

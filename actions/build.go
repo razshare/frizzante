@@ -20,7 +20,7 @@ func Build(
 	if !Prebuild(c, h, ts, g, args...) {
 		return
 	}
-	if !Package(h, bun) {
+	if !Package(c, h, bun) {
 		return
 	}
 	bout := filepath.Join(strings.ReplaceAll(out, "/", string(filepath.Separator)), "start")
