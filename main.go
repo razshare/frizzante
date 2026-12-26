@@ -24,6 +24,7 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/commands"
 	"github.com/razshare/frizzante/v2/cli/tui/components"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
+	"github.com/razshare/frizzante/v2/cli/tui/draw"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/history"
 	"github.com/razshare/frizzante/v2/cli/tui/input"
@@ -54,8 +55,6 @@ var intr bool
 func main() {
 	in := os.Stdin
 	out := os.Stdout
-	ctx, can := context.WithCancel(context.Background())
-	defer can()
 	thm := console.Theme{
 		Primary:      colors.HexToRgba("#FF5F00"),
 		Secondary:    colors.HexToRgba("#FF8700"),
@@ -90,81 +89,19 @@ func main() {
 		Output:       flag.String("output", filepath.Join(".gen", "bin"), "sets the output directory of the build process"),
 		Incremental:  flag.Bool("incremental", false, "enables incremental mode for svelte-check"),
 	}
+	ctxv, can := context.WithCancel(context.Background())
+	defer can()
 	fil := "•"
 	wdt := 73
 	wrk := workspaces.New()
 	foc := stores.New("")
+	ctx := stores.New(ctxv)
 	dis := make(chan events.Event, 1)
 	tik := func() { events.Tick(dis) }
 	inp := input.New(tik, thm, fil, wdt)
 	lgo := logo.New(thm)
 	cmd := stores.New("")
 	its := []*menu.Item{
-		{
-			Id: "create",
-			Render: func() string {
-				if cmd.Get() == "create" {
-					return fmt.Sprintf("creating project...%s", animations.Frame("spinner", tik))
-				}
-				return "create project"
-			},
-			OnActivate: func() {
-				defer cmd.Set("")
-				cmd.Set("create")
-				var pnm string
-				if pnm = args.Get(1); pnm == "" {
-					if !intr {
-						hst.Failure("project name cannot be blank")
-						return
-					}
-					if pnm = inp.Text("give the project a name"); pnm == "" {
-						hst.Failure("project name cannot be empty")
-						return
-					}
-				}
-				go tik()
-				if !actions.GenerateProject(hst, inp, efs, []string{}, pnm, intr) {
-					return
-				}
-				go tik()
-			},
-		},
-		{
-			Id: "dev",
-			Render: func() string {
-				if cmd.Get() == "dev" {
-					return fmt.Sprintf("dev server started...%s", animations.Frame("spinner/slow", tik))
-				}
-				return "start dev server"
-			},
-			OnActivate: func() {
-				if cmd.Get() == "dev" {
-					can()
-					cmd.Set("")
-					return
-				}
-				cmd.Set("dev")
-				actions.Dev(ctx, hst, *flg.Air, *flg.Bun, efs)
-				cmd.Set("")
-				hst.Info("dev server stopped")
-				go tik()
-			},
-		},
-		{
-			Id: "clean",
-			Render: func() string {
-				if cmd.Get() == "clean" {
-					return fmt.Sprintf("cleaning project...%s", animations.Frame("spinner", tik))
-				}
-				return "clean"
-			},
-			OnActivate: func() {
-				defer cmd.Set("")
-				cmd.Set("clean")
-				actions.CleanProject(ctx, hst, *flg.Go)
-				go tik()
-			},
-		},
 		{
 			Id: "configure",
 			Render: func() string {
@@ -177,6 +114,48 @@ func main() {
 				defer cmd.Set("")
 				cmd.Set("configure")
 				actions.ConfigureProject(context.Background(), hst, *flg.Tags, *flg.Go, *flg.Bun, *flg.Air)
+				go tik()
+			},
+		},
+		{
+			Id: "migrate",
+			Render: func() string {
+				if cmd.Get() == "migrate" {
+					return fmt.Sprintf("migrating database...%s", animations.Frame("spinner", tik))
+				}
+				return "migrate"
+			},
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("migrate")
+				actions.Migrate(context.Background(), hst, *flg.Tags, *flg.Go, *flg.Bun, *flg.Output)
+				go tik()
+			},
+		},
+		{
+			Id: "dev",
+			Render: func() string {
+				if cmd.Get() == "dev" {
+					return fmt.Sprintf(
+						"dev server started...%s %s(press again to stop)%s",
+						animations.Frame("spinner/slow", tik),
+						draw.Color(thm.Hint), draw.Bleach,
+					)
+				}
+				return "dev"
+			},
+			OnActivate: func() {
+				if cmd.Get() == "dev" {
+					can()
+					ctxv, can = context.WithCancel(context.Background())
+					ctx.Set(ctxv)
+					cmd.Set("")
+					return
+				}
+				cmd.Set("dev")
+				actions.Dev(ctx.Get(), hst, *flg.Air, *flg.Bun, efs)
+				cmd.Set("")
+				hst.Info("dev server stopped")
 				go tik()
 			},
 		},
@@ -211,19 +190,49 @@ func main() {
 			},
 		},
 		{
-			Id: "migrate",
+			Id: "create",
 			Render: func() string {
-				if cmd.Get() == "migrate" {
-					return fmt.Sprintf("migrating database...%s", animations.Frame("spinner", tik))
+				if cmd.Get() == "create" {
+					return fmt.Sprintf("creating project...%s", animations.Frame("spinner", tik))
 				}
-				return "migrate"
+				return "create project"
 			},
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("migrate")
-				actions.Migrate(context.Background(), hst, *flg.Tags, *flg.Go, *flg.Bun, *flg.Output)
+				cmd.Set("create")
+				var pnm string
+				if pnm = args.Get(1); pnm == "" {
+					if !intr {
+						hst.Failure("project name cannot be blank")
+						return
+					}
+					if pnm = inp.Text("give the project a name"); pnm == "" {
+						hst.Failure("project name cannot be empty")
+						return
+					}
+				}
 				go tik()
-			}},
+				if !actions.GenerateProject(hst, inp, efs, []string{}, pnm, intr) {
+					return
+				}
+				go tik()
+			},
+		},
+		{
+			Id: "clean",
+			Render: func() string {
+				if cmd.Get() == "clean" {
+					return fmt.Sprintf("cleaning project...%s", animations.Frame("spinner", tik))
+				}
+				return "clean"
+			},
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("clean")
+				actions.CleanProject(ctx.Get(), hst, *flg.Go)
+				go tik()
+			},
+		},
 		{
 			Id: "build",
 			Render: func() string {
@@ -288,6 +297,21 @@ func main() {
 			},
 		},
 		{
+			Id: "test",
+			Render: func() string {
+				if cmd.Get() == "test" {
+					return fmt.Sprintf("running tests...%s", animations.Frame("spinner", tik))
+				}
+				return "test"
+			},
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("test")
+				actions.Reset(hst)
+				go tik()
+			},
+		},
+		{
 			Id:     "lock packages",
 			Render: func() string { return "lock packages" },
 			OnActivate: func() {
@@ -318,6 +342,16 @@ func main() {
 				go tik()
 			},
 		},
+		{
+			Id:     "version",
+			Render: func() string { return "version" },
+			OnActivate: func() {
+				defer foc.Set("")
+				foc.Set("version")
+				actions.Version(hst, efs)
+				go tik()
+			},
+		},
 	}
 	flag.Parse()
 	args.Parse()
@@ -338,7 +372,7 @@ func main() {
 		})
 		animations.Register("pointer", 1*time.Second, "▶", "▷")
 		animations.Register("spinner", 300*time.Millisecond, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
-		animations.Register("spinner/slow", 2*time.Second, "⯌ ", "⯏", "⯎ ", "⯍ ")
+		animations.Register("spinner/slow", 2*time.Second, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
 		workspaces.Append(wrk, &components.Component{
 			Update: func(ev events.Event) {
 				if events.Is(ev, keys.CtrlC) {
