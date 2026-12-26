@@ -51,6 +51,16 @@ var stk *stacks.Stack
 var h *history.Component
 var intr bool
 
+func alias(val string) (id string) {
+	switch val {
+	case "c":
+		id = "create"
+	default:
+		id = val
+	}
+	return
+}
+
 func main() {
 	in := os.Stdin
 	out := os.Stdout
@@ -543,7 +553,7 @@ func main() {
 	tik = func() {}
 	h = history.Proxy(thm, out)
 	for _, it := range its {
-		if it != nil && it.Id == args.Get(0) {
+		if it != nil && it.Id == alias(args.Get(0)) {
 			var group sync.WaitGroup
 			group.Go(func() {
 				<-sig.Done()

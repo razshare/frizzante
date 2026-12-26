@@ -61,8 +61,8 @@ schema:
 .PHONY: migrate
 .PHONY: migrate/up
 .PHONY: migrate/down
-.PHONY: new/migration
-.PHONY: list/migrations
+.PHONY: migrations/list
+.PHONY: migrations/new
 .PHONY: types
 .PHONY: snapshot
 .PHONY: schema
