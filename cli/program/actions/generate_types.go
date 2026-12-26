@@ -45,14 +45,14 @@ func GenerateType(
 			if !commands.Run(ctx, hst, "", os.Environ(), g, targs...) {
 				return
 			}
-			hst.Success("types generated")
-			hst.Tip(strings.Join([]string{
-				"## usage example",
+			hst.Info(strings.Join([]string{
+				"usage example",
 				"<script lang=\"ts\">",
 				"    import type { Props } from \"$gen/types/main/lib/routes/todos/props\"",
 				"    let { items }: Props = $props()",
 				"</script>",
 			}, "\n"))
+			hst.Success("types generated")
 			break
 		}
 	}

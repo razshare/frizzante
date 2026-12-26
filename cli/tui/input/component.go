@@ -1,9 +1,12 @@
 package input
 
-import "github.com/razshare/frizzante/v2/cli/tui/components"
+import (
+	"github.com/razshare/frizzante/v2/cli/tui/components"
+)
 
 type Component struct {
 	components.Component
-	Text    func(usr string) (val string)
-	Confirm func(usr string) (val bool)
+	Text         func(msg string) (val string)
+	Confirm      func(msg string) (val bool)
+	SingleChoice func(msg string, opts []Option) (val string)
 }

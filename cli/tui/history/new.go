@@ -4,7 +4,6 @@ import (
 	"fmt"
 	colors "image/color"
 	"sync"
-	"uuid"
 
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/draw"
@@ -15,6 +14,8 @@ import (
 )
 
 func New(
+	id string,
+	ttl string,
 	tik events.Ticker,
 	thm console.Theme,
 	foc stores.Store[string],
@@ -34,7 +35,7 @@ func New(
 	var scs console.Success = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
+		for _, val := range text.WrapIntoLines(true, wdt-dlt, msg) {
 			its = append(its, &Item{Render: func() string { return draw.Success(thm, val) }})
 		}
 		go tik()
@@ -42,7 +43,7 @@ func New(
 	var fai console.Failure = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
+		for _, val := range text.WrapIntoLines(true, wdt-dlt, msg) {
 			its = append(its, &Item{Render: func() string { return draw.Failure(thm, val) }})
 		}
 		go tik()
@@ -50,7 +51,7 @@ func New(
 	var war console.Warning = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
+		for _, val := range text.WrapIntoLines(true, wdt-dlt, msg) {
 			its = append(its, &Item{Render: func() string { return draw.Warning(thm, val) }})
 		}
 		go tik()
@@ -58,7 +59,7 @@ func New(
 	var tip console.Tip = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
+		for _, val := range text.WrapIntoLines(true, wdt-dlt, msg) {
 			its = append(its, &Item{Render: func() string { return draw.Tip(thm, val) }})
 		}
 		go tik()
@@ -66,13 +67,13 @@ func New(
 	var inf console.Info = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
+		for _, val := range text.WrapIntoLines(true, wdt-dlt, msg) {
 			its = append(its, &Item{Render: func() string { return draw.Info(thm, val) }})
 		}
 		go tik()
 	}
 	return &Component{
-		Id:      uuid.New().String(),
+		Id:      id,
 		Failure: fai,
 		Success: scs,
 		Info:    inf,
@@ -80,7 +81,7 @@ func New(
 		Warning: war,
 		Ignore:  func() bool { return len(its) == 0 },
 		Update: func(ev events.Event) {
-			if foc.Get() != "history" {
+			if foc.Get() != id {
 				pos = len(its) - 1
 				return
 			}
@@ -125,7 +126,7 @@ func New(
 			for i, it := range its {
 				it.Highlighted = i == pos
 			}
-			var dsb = foc.Get() != "history"
+			var dsb = foc.Get() != id
 			var ptr string
 			if dsb {
 				ptr = "▶"
@@ -141,8 +142,8 @@ func New(
 				Items: lst,
 				RenderHeader: func() string {
 					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
-						"%s│ %s⏱ history%s ",
-						draw.Color(thm.Info), draw.Bold, draw.Bleach,
+						"%s│ %s⏱ %s%s ",
+						draw.Color(thm.Info), draw.Bold, ttl, draw.Bleach,
 					))
 				},
 				RenderTopHint: func() string {

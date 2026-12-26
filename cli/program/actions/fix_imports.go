@@ -10,9 +10,9 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/files"
 )
 
-func FixImports(h *history.Component, directoryName string) (ok bool) {
-	if !files.IsDirectory(directoryName) {
-		h.Failure(fmt.Sprintf("directory %s not found", directoryName))
+func FixImports(h *history.Component, dir string) (ok bool) {
+	if !files.IsDirectory(dir) {
+		h.Failure(fmt.Sprintf("directory %s not found", dir))
 		return
 	}
 	befores := [][]byte{
@@ -21,7 +21,7 @@ func FixImports(h *history.Component, directoryName string) (ok bool) {
 	after := []byte("main")
 	var err error
 	var entries []string
-	if entries, err = files.ReadDirectory(directoryName); err != nil {
+	if entries, err = files.ReadDirectory(dir); err != nil {
 		h.Failure(err.Error())
 		return
 	}

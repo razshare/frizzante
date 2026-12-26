@@ -3,7 +3,6 @@ package menu
 import (
 	"fmt"
 	"strings"
-	"uuid"
 
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/draw"
@@ -14,6 +13,8 @@ import (
 )
 
 func New(
+	id string,
+	ttl string,
 	tik events.Ticker,
 	thm console.Theme,
 	foc stores.Store[string],
@@ -40,10 +41,10 @@ func New(
 		return
 	}
 	return &Component{
-		Id:      uuid.New().String(),
+		Id:      id,
 		OnMount: func() { fltrd = append(fltrd, its...) },
 		Update: func(ev events.Event) {
-			defer func() { dsb = foc.Get() != "menu" }()
+			defer func() { dsb = foc.Get() != id }()
 			if c := len(its); c > 0 {
 				pos %= c
 			} else {
@@ -140,9 +141,8 @@ func New(
 						val = fmt.Sprintf(" %s%s", draw.Color(thm.UserInput), src)
 					}
 					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
-						//"%s%s┌⛶➝ menu %s⁋/>%s%s%s%s",
-						"%s│ ⛶→ %s menu%s %s⁋/>%s%s ",
-						draw.Color(thm.Secondary), draw.Bold, draw.Bleach, draw.Color(thm.Hint),
+						"%s│ ⛶→%s %s%s %s⁋/>%s%s ",
+						draw.Color(thm.Secondary), draw.Bold, ttl, draw.Bleach, draw.Color(thm.Hint),
 						val, draw.Bleach,
 					))
 				},

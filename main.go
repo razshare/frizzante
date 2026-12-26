@@ -17,7 +17,6 @@ import (
 	"github.com/razshare/frizzante/v2/cli/program"
 	"github.com/razshare/frizzante/v2/cli/program/actions"
 	"github.com/razshare/frizzante/v2/cli/program/logo"
-	"github.com/razshare/frizzante/v2/cli/program/menu"
 	"github.com/razshare/frizzante/v2/cli/tui/animations"
 	"github.com/razshare/frizzante/v2/cli/tui/apps"
 	"github.com/razshare/frizzante/v2/cli/tui/args"
@@ -30,6 +29,7 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/input"
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
 	"github.com/razshare/frizzante/v2/cli/tui/layouts/stacks"
+	"github.com/razshare/frizzante/v2/cli/tui/menu"
 	"github.com/razshare/frizzante/v2/cli/tui/workspaces"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/colors"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
@@ -49,7 +49,7 @@ import (
 //go:embed internal/project/app/.prettierignore
 var efs embed.FS
 var stk *stacks.Stack
-var hst *history.Component
+var h *history.Component
 var intr bool
 
 func main() {
@@ -76,7 +76,7 @@ func main() {
 		DangerLight:  colors.HexToRgba("#FFBEB3"),
 		DangerDark:   colors.HexToRgba("#612A1F"),
 	}
-	flg := program.Flags{
+	f := program.Flags{
 		Go:           flag.String("go", fmt.Sprintf("go%s", extensions.Find()), "sets the go binary file location"),
 		Air:          flag.String("air", filepath.Join(".gen", "air", fmt.Sprintf("air%s", extensions.Find())), "sets the air binary file location"),
 		Bun:          flag.String("bun", filepath.Join(".gen", "bun", fmt.Sprintf("bun%s", extensions.Find())), "sets the bun binary file location"),
@@ -95,11 +95,11 @@ func main() {
 	wdt := 73
 	wrk := workspaces.New()
 	foc := stores.New("")
-	ctx := stores.New(ctxv)
+	c := stores.New(ctxv)
 	dis := make(chan events.Event, 1)
 	tik := func() { events.Tick(dis) }
-	inp := input.New(tik, thm, fil, wdt)
-	lgo := logo.New(thm)
+	i := input.New(tik, thm, fil, wdt)
+	l := logo.New(thm)
 	cmd := stores.New("")
 	its := []*menu.Item{
 		{
@@ -113,7 +113,7 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("configure")
-				actions.ConfigureProject(context.Background(), hst, *flg.Tags, *flg.Go, *flg.Bun, *flg.Air)
+				actions.ConfigureProject(context.Background(), h, *f.Tags, *f.Go, *f.Bun, *f.Air)
 				go tik()
 			},
 		},
@@ -128,7 +128,7 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("migrate")
-				actions.Migrate(context.Background(), hst, *flg.Tags, *flg.Go, args.Cut(1)...)
+				actions.Migrate(context.Background(), h, *f.Tags, *f.Go, args.Cut(1)...)
 				go tik()
 			},
 		},
@@ -148,14 +148,14 @@ func main() {
 				if cmd.Get() == "dev" {
 					can()
 					ctxv, can = context.WithCancel(context.Background())
-					ctx.Set(ctxv)
+					c.Set(ctxv)
 					cmd.Set("")
 					return
 				}
 				cmd.Set("dev")
-				actions.Dev(ctx.Get(), hst, *flg.Air, *flg.Bun, efs)
+				actions.Dev(c.Get(), h, *f.Air, *f.Bun, efs)
 				cmd.Set("")
-				hst.Info("dev server stopped")
+				h.Info("dev server stopped")
 				go tik()
 			},
 		},
@@ -170,7 +170,7 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("install")
-				actions.Install(context.Background(), hst, *flg.Go, *flg.Bun)
+				actions.Install(context.Background(), h, *f.Go, *f.Bun)
 				go tik()
 			},
 		},
@@ -185,7 +185,7 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("update")
-				actions.Update(ctx.Get(), hst, *flg.Go, *flg.Bun)
+				actions.Update(c.Get(), h, *f.Go, *f.Bun)
 				go tik()
 			},
 		},
@@ -203,16 +203,16 @@ func main() {
 				var pnm string
 				if pnm = args.Get(1); pnm == "" {
 					if !intr {
-						hst.Failure("project name cannot be blank")
+						h.Failure("project name cannot be blank")
 						return
 					}
-					if pnm = inp.Text("give the project a name"); pnm == "" {
-						hst.Failure("project name cannot be empty")
+					if pnm = i.Text("give the project a name"); pnm == "" {
+						h.Failure("project name cannot be empty")
 						return
 					}
 				}
 				go tik()
-				if !actions.GenerateProject(hst, inp, efs, []string{}, pnm, intr) {
+				if !actions.GenerateProject(h, i, efs, []string{}, pnm, intr) {
 					return
 				}
 				go tik()
@@ -229,7 +229,7 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("clean")
-				actions.CleanProject(ctx.Get(), hst, *flg.Go)
+				actions.CleanProject(c.Get(), h, *f.Go)
 				go tik()
 			},
 		},
@@ -244,7 +244,7 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("build")
-				actions.Build(context.Background(), hst, *flg.Tags, *flg.Go, *flg.Bun, *flg.Output)
+				actions.Build(context.Background(), h, *f.Tags, *f.Go, *f.Bun, *f.Output)
 				go tik()
 			},
 		},
@@ -259,7 +259,7 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("prebuild")
-				actions.Prebuild(context.Background(), hst, *flg.Tags, *flg.Go, args.Cut(1)...)
+				actions.Prebuild(context.Background(), h, *f.Tags, *f.Go, args.Cut(1)...)
 				go tik()
 			},
 		},
@@ -274,7 +274,7 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("postbuild")
-				actions.Postbuild(context.Background(), hst, *flg.Tags, *flg.Go, args.Cut(1)...)
+				actions.Postbuild(context.Background(), h, *f.Tags, *f.Go, args.Cut(1)...)
 				go tik()
 			},
 		},
@@ -289,9 +289,9 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("check")
-				hst.Info("checking code...")
-				if actions.Check(context.Background(), hst, *flg.Go, *flg.Bun, *flg.Incremental) {
-					hst.Success("code looks fine")
+				h.Info("checking code...")
+				if actions.Check(context.Background(), h, *f.Go, *f.Bun, *f.Incremental) {
+					h.Success("code looks fine")
 				}
 				go tik()
 			},
@@ -307,7 +307,7 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("test")
-				actions.Reset(hst)
+				actions.Reset(h)
 				go tik()
 			},
 		},
@@ -317,7 +317,7 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("reset")
-				actions.Reset(hst)
+				actions.LockPackages(h)
 				go tik()
 			},
 		},
@@ -327,7 +327,37 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("generate types")
-				actions.GenerateType(ctx.Get(), hst, *flg.Go, *flg.Tags, args.Cut(1)...)
+				actions.GenerateType(c.Get(), h, *f.Go, *f.Tags, args.Cut(1)...)
+				go tik()
+			},
+		},
+		{
+			Id:     "generate schema",
+			Render: func() string { return "generate schema" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("generate schema")
+				actions.GenerateSchema(c.Get(), h, i, *f.Sqlc, *f.SqlcYaml, intr)
+				go tik()
+			},
+		},
+		{
+			Id:     "generate makefile",
+			Render: func() string { return "generate makefile" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("generate makefile")
+				actions.GenerateMakefile(h, i, efs, intr)
+				go tik()
+			},
+		},
+		{
+			Id:     "generate snapshot",
+			Render: func() string { return "generate snapshot" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("generate snapshot")
+				actions.GenerateSnapshot(h, i, args.Get(1), intr)
 				go tik()
 			},
 		},
@@ -337,7 +367,7 @@ func main() {
 			OnActivate: func() {
 				defer cmd.Set("")
 				cmd.Set("reset")
-				actions.Reset(hst)
+				actions.Reset(h)
 				go tik()
 			},
 		},
@@ -345,7 +375,7 @@ func main() {
 			Id:     "history",
 			Render: func() string { return "history" },
 			OnActivate: func() {
-				if hst.Ignore() {
+				if h.Ignore() {
 					return
 				}
 				foc.Set("history")
@@ -358,7 +388,7 @@ func main() {
 			OnActivate: func() {
 				defer foc.Set("")
 				foc.Set("version")
-				actions.Version(hst, efs)
+				actions.Version(h, efs)
 				go tik()
 			},
 		},
@@ -373,8 +403,8 @@ func main() {
 			log.Fatal(err)
 		}
 		stk = stacks.New()
-		hst = history.New(tik, thm, foc, fil, wdt, 3)
-		mnu := menu.New(tik, thm, foc, fil, wdt, 3, its)
+		h = history.New("history", "history", tik, thm, foc, fil, wdt, 5)
+		m := menu.New("menu", "menu", tik, thm, foc, fil, wdt, 5, its)
 		foc.Subscribe(func(val string) {
 			if val == "" {
 				foc.Set("menu")
@@ -393,10 +423,10 @@ func main() {
 				}
 			},
 		})
-		workspaces.Append(wrk, &lgo.Component)
-		workspaces.Append(wrk, &hst.Component)
-		workspaces.Append(wrk, &mnu.Component)
-		workspaces.Append(wrk, &inp.Component)
+		workspaces.Append(wrk, &l.Component)
+		workspaces.Append(wrk, &h.Component)
+		workspaces.Append(wrk, &m.Component)
+		workspaces.Append(wrk, &i.Component)
 		apps.Start(app, dis, wrk, stk.Layout)
 		apps.Stop(app)
 		return
@@ -404,7 +434,7 @@ func main() {
 	sig, stp := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT, syscall.SIGKILL)
 	defer stp()
 	tik = func() {}
-	hst = history.Proxy(thm, out)
+	h = history.Proxy(thm, out)
 	for _, it := range its {
 		if it != nil && it.Id == args.Get(0) {
 			var group sync.WaitGroup

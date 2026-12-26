@@ -14,34 +14,34 @@ import (
 )
 
 func Copy(
-	hst *history.Component, inp *input.Component,
-	efs embed.FS, ign []string, frm, to string,
+	h *history.Component, i *input.Component,
+	efs embed.FS, ign []string, f, t string,
 	intr bool,
 ) (ok bool) {
-	if files.IsDirectory(to) {
+	if files.IsDirectory(t) {
 		if !intr {
-			hst.Failure(fmt.Sprintf("%s already exists", to))
+			h.Failure(fmt.Sprintf("%s already exists", t))
 			return
 		}
-		if !inp.Confirm(fmt.Sprintf("%s already exists. Remove?", to)) {
-			hst.Failure(fmt.Sprintf("%s already exists", to))
+		if !i.Confirm(fmt.Sprintf("%s already exists. Remove?", t)) {
+			h.Failure(fmt.Sprintf("%s already exists", t))
 			return
 		}
-		if err := os.RemoveAll(to); err != nil {
-			hst.Failure(err.Error())
+		if err := os.RemoveAll(t); err != nil {
+			h.Failure(err.Error())
 			return
 		}
 	}
-	if embeds.IsDirectory(efs, frm) {
+	if embeds.IsDirectory(efs, f) {
 		var err error
 		var entries []string
-		if entries, err = embeds.ReadDirectory(efs, frm); err != nil {
-			hst.Failure(err.Error())
+		if entries, err = embeds.ReadDirectory(efs, f); err != nil {
+			h.Failure(err.Error())
 			return
 		}
 		for _, entry := range entries {
 			if os.Getenv("DEBUG") == "1" {
-				hst.Info(fmt.Sprintf("embedded file: %s", entry))
+				h.Info(fmt.Sprintf("embedded file: %s", entry))
 			}
 			var ignored bool
 			for _, fileName := range ign {
@@ -53,8 +53,8 @@ func Copy(
 				continue
 			}
 			name := filepath.Join(
-				to, strings.ReplaceAll(
-					strings.TrimPrefix(entry, frm),
+				t, strings.ReplaceAll(
+					strings.TrimPrefix(entry, f),
 					"/",
 					string(filepath.Separator),
 				),
@@ -63,16 +63,16 @@ func Copy(
 				return
 			}
 		}
-	} else if embeds.IsFile(efs, frm) {
-		if err := embeds.CopyFile(efs, frm, to); err != nil {
-			hst.Failure(err.Error())
+	} else if embeds.IsFile(efs, f) {
+		if err := embeds.CopyFile(efs, f, t); err != nil {
+			h.Failure(err.Error())
 			return
 		}
 	} else {
-		hst.Failure(fmt.Sprintf("%s not found", frm))
+		h.Failure(fmt.Sprintf("%s not found", f))
 		return
 	}
-	hst.Success(fmt.Sprintf("%s created", to))
+	h.Success(fmt.Sprintf("%s created", t))
 	ok = true
 	return
 }

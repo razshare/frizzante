@@ -14,33 +14,33 @@ import (
 )
 
 func Run(
-	ctx context.Context,
-	hst *history.Component,
-	directory string,
-	environment []string,
-	program string,
+	c context.Context,
+	h *history.Component,
+	dir string,
+	env []string,
+	prg string,
 	args ...string,
 ) (ok bool) {
 	var err error
-	if files.IsFile(program) {
-		if program, err = filepath.Abs(program); err != nil {
-			hst.Failure(err.Error())
+	if files.IsFile(prg) {
+		if prg, err = filepath.Abs(prg); err != nil {
+			h.Failure(err.Error())
 			return
 		}
-	} else if program, err = exec.LookPath(program); err != nil {
-		hst.Failure(err.Error())
+	} else if prg, err = exec.LookPath(prg); err != nil {
+		h.Failure(err.Error())
 		return
 	}
-	cmd := exec.Command(program, args...)
+	cmd := exec.Command(prg, args...)
 	cmd.Stdin = os.Stdin
-	cmd.Dir = directory
-	cmd.Env = environment
+	cmd.Dir = dir
+	cmd.Env = env
 	var stdout *os.File
 	stdout, cmd.Stdout, _ = os.Pipe()
 	go func() {
 		scanner := bufio.NewScanner(stdout)
 		for scanner.Scan() {
-			hst.Info(scanner.Text())
+			h.Info(scanner.Text())
 		}
 	}()
 	var stderr *os.File
@@ -48,11 +48,11 @@ func Run(
 	go func() {
 		scanner := bufio.NewScanner(stderr)
 		for scanner.Scan() {
-			hst.Warning(scanner.Text())
+			h.Warning(scanner.Text())
 		}
 	}()
 	go func() {
-		<-ctx.Done()
+		<-c.Done()
 		switch platforms.Detect() {
 		case platforms.WindowsAmd64,
 			platforms.WindowsArm64:
@@ -64,7 +64,7 @@ func Run(
 	Group.Add(1)
 	defer Group.Done()
 	if err = cmd.Run(); err != nil {
-		hst.Failure(err.Error())
+		h.Failure(err.Error())
 		return
 	}
 	_ = cmd.Wait()

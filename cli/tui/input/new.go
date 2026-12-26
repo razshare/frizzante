@@ -9,6 +9,7 @@ import (
 	"github.com/razshare/frizzante/v2/cli/tui/draw"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
+	"github.com/razshare/frizzante/v2/cli/tui/menu"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
@@ -17,16 +18,52 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 	type Mode int
 	const ModeString Mode = 0
 	const ModeBoolean Mode = 1
+	const ModeSingleChoice Mode = 2
 	var mod Mode
 	var msg string
 	var mut sync.Mutex
+	var its []*menu.Item
 	var ign = true
 	var done = make(chan struct{}, 1)
 	var bval = stores.New(false)
 	var sval = stores.New("")
+	var scval = stores.New("")
+	var mnu *menu.Component
 	return &Component{
-		Id:   uuid.New().String(),
-		Mode: components.ModePop,
+		Id:     uuid.New().String(),
+		Mode:   components.ModePop,
+		Ignore: func() bool { return ign },
+		SingleChoice: func(umsg string, opts []Option) (val string) {
+			mut.Lock()
+			mod = ModeSingleChoice
+			msg = umsg
+			its = make([]*menu.Item, 0)
+			for _, opt := range opts {
+				its = append(its, &menu.Item{
+					Id:     opt.Value,
+					Render: func() string { return opt.Label },
+					OnActivate: func() {
+						scval.Set(opt.Value)
+						done <- struct{}{}
+					},
+				})
+			}
+			ign = false
+			defer func() {
+				mod = ModeString
+				msg = ""
+				ign = true
+				its = make([]*menu.Item, 0)
+				mnu = nil
+				scval.Set("")
+				mut.Unlock()
+				go tik()
+			}()
+			go tik()
+			<-done
+			val = scval.Get()
+			return
+		},
 		Confirm: func(usr string) (val bool) {
 			mut.Lock()
 			mod = ModeBoolean
@@ -45,7 +82,6 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 			val = bval.Get()
 			return
 		},
-		Ignore: func() bool { return ign },
 		Text: func(usr string) (val string) {
 			mut.Lock()
 			mod = ModeString
@@ -66,6 +102,17 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 		},
 		Update: func(ev events.Event) {
 			switch mod {
+			case ModeSingleChoice:
+				if mnu == nil {
+					id := uuid.New().String()
+					mnu = menu.New(id, msg, tik, thm, stores.New(id), fil, wdt, 3, its)
+					if mnu.Update != nil {
+						mnu.OnMount()
+					}
+				}
+				if mnu.Update != nil {
+					mnu.Update(ev)
+				}
 			case ModeBoolean:
 				switch true {
 				case events.Is(ev, keys.Enter):
@@ -112,6 +159,8 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 		},
 		Render: func(ev events.Event) string {
 			switch mod {
+			case ModeSingleChoice:
+				return mnu.Render(ev)
 			case ModeBoolean:
 				return draw.Confirm(draw.ConfirmOptions{
 					Title:  msg,

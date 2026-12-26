@@ -10,22 +10,22 @@ import (
 
 func Init(
 	h *history.Component,
-	fromFileName, toDirectoryName string,
+	f, t string,
 ) (ok bool) {
-	ext := filepath.Ext(fromFileName)
+	ext := filepath.Ext(f)
 	if ext == ".zip" {
-		if err := files.UnzipFile(fromFileName, toDirectoryName); err != nil {
+		if err := files.UnzipFile(f, t); err != nil {
 			h.Failure(err.Error())
 			return
 		}
 	} else {
-		local := filepath.Join(toDirectoryName, filepath.Base(toDirectoryName)+ext)
-		if err := files.CopyFile(fromFileName, local); err != nil {
+		local := filepath.Join(t, filepath.Base(t)+ext)
+		if err := files.CopyFile(f, local); err != nil {
 			h.Failure(err.Error())
 			return
 		}
 	}
-	h.Success(fmt.Sprintf("%s installed", toDirectoryName))
+	h.Success(fmt.Sprintf("%s installed", t))
 	ok = true
 	return
 }

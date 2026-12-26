@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"syscall"
 
-	"github.com/razshare/frizzante/v2/cli/caches"
+	"github.com/razshare/frizzante/v2/cli/program/actions/caches"
 	"github.com/razshare/frizzante/v2/cli/tui/history"
 	"github.com/razshare/frizzante/v2/platforms"
 )
@@ -13,31 +13,31 @@ func GenerateAir(
 	h *history.Component,
 	air string,
 ) (ok bool) {
-	platform := platforms.Detect()
+	p := platforms.Detect()
 	var url string
-	if platform == platforms.DarwinArm64 {
+	if p == platforms.DarwinArm64 {
 		url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_darwin_arm64"
-	} else if platform == platforms.DarwinAmd64 {
+	} else if p == platforms.DarwinAmd64 {
 		url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_darwin_amd64"
-	} else if platform == platforms.LinuxArm64 {
+	} else if p == platforms.LinuxArm64 {
 		url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_linux_arm64"
-	} else if platform == platforms.LinuxAmd64 {
+	} else if p == platforms.LinuxAmd64 {
 		url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_linux_amd64"
-	} else if platform == platforms.WindowsArm64 {
+	} else if p == platforms.WindowsArm64 {
 		url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_windows_arm64.exe"
-	} else if platform == platforms.WindowsAmd64 {
+	} else if p == platforms.WindowsAmd64 {
 		url = "https://github.com/air-verse/air/releases/download/v1.68.0/air_1.68.0_windows_amd64.exe"
 	}
+	var d bool
+	var f string
 	var err error
-	var fileName string
-	if fileName, err = caches.DownloadFile(caches.DownloadFileOptions{Url: url}); err != nil {
-		h.Failure(err.Error())
+	if f, d = caches.DownloadFile(h, url); !d {
 		return
 	}
-	if !caches.Init(h, fileName, filepath.Dir(air)) {
+	if !caches.Init(h, f, filepath.Dir(air)) {
 		return
 	}
-	if platform != platforms.WindowsArm64 && platform != platforms.WindowsAmd64 && filepath.Separator != '\\' {
+	if p != platforms.WindowsArm64 && p != platforms.WindowsAmd64 && filepath.Separator != '\\' {
 		if err = syscall.Chmod(air, 0755); err != nil {
 			h.Failure(err.Error())
 			return
