@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/razshare/frizzante/v2/internal/project/lib/web/files"
+	"github.com/razshare/frizzante/v2/internal/project/lib/files"
 )
 
 func Generate[T any]() (err error) {

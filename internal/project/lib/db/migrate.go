@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/razshare/frizzante/v2/internal/project/lib/web/embeds"
+	"github.com/razshare/frizzante/v2/internal/project/lib/embeds"
 )
 
 func Migrate(options MigrateOptions) (err error) {

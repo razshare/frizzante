@@ -13,7 +13,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/razshare/frizzante/v2/internal/project/lib/web/embeds"
+	"github.com/razshare/frizzante/v2/internal/project/lib/embeds"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/javascript"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/views"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/views/renders"

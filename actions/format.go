@@ -4,8 +4,8 @@ import (
 	"context"
 	"os"
 
-	"github.com/razshare/frizzante/v2/tui/commands"
-	"github.com/razshare/frizzante/v2/tui/history"
+	"github.com/razshare/frizzante/v2/commands"
+	"github.com/razshare/frizzante/v2/history"
 )
 
 func Format(c context.Context, h *history.Component, g, bun string) (ok bool) {

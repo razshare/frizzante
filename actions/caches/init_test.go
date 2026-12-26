@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/razshare/frizzante/v2/internal/project/lib/web/files"
-	"github.com/razshare/frizzante/v2/tui/console"
+	"github.com/razshare/frizzante/v2/console"
+	"github.com/razshare/frizzante/v2/internal/project/lib/files"
 )
 
 func TestInit(t *testing.T) {

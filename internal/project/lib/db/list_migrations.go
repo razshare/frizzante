@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/razshare/frizzante/v2/internal/project/lib/web/embeds"
+	"github.com/razshare/frizzante/v2/internal/project/lib/embeds"
 )
 
 func ListMigrations(options ListMigrationsOptions) (err error) {

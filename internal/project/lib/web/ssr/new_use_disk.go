@@ -13,8 +13,8 @@ import (
 	"strings"
 
 	"github.com/evanw/esbuild/pkg/api"
+	"github.com/razshare/frizzante/v2/internal/project/lib/files"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/esbuild"
-	"github.com/razshare/frizzante/v2/internal/project/lib/web/files"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/javascript"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/views"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/views/renders"

@@ -6,8 +6,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/razshare/frizzante/v2/tui/commands"
-	"github.com/razshare/frizzante/v2/tui/history"
+	"github.com/razshare/frizzante/v2/commands"
+	"github.com/razshare/frizzante/v2/history"
 )
 
 func Check(

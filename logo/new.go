@@ -3,9 +3,9 @@ package logo
 import (
 	"uuid"
 
-	"github.com/razshare/frizzante/v2/tui/console"
-	"github.com/razshare/frizzante/v2/tui/draw"
-	"github.com/razshare/frizzante/v2/tui/events"
+	"github.com/razshare/frizzante/v2/console"
+	"github.com/razshare/frizzante/v2/draw"
+	"github.com/razshare/frizzante/v2/events"
 )
 
 func New(thm console.Theme) *Component {

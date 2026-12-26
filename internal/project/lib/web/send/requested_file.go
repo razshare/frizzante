@@ -12,8 +12,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/razshare/frizzante/v2/internal/project/lib/web/embeds"
-	"github.com/razshare/frizzante/v2/internal/project/lib/web/files"
+	"github.com/razshare/frizzante/v2/internal/project/lib/embeds"
+	"github.com/razshare/frizzante/v2/internal/project/lib/files"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/mime"
 )
 

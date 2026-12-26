@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/razshare/frizzante/v2/commands"
+	"github.com/razshare/frizzante/v2/history"
 	"github.com/razshare/frizzante/v2/tags"
-	"github.com/razshare/frizzante/v2/tui/commands"
-	"github.com/razshare/frizzante/v2/tui/history"
 )
 
 func Build(

@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 
 	"github.com/razshare/frizzante/v2/actions/caches"
+	"github.com/razshare/frizzante/v2/history"
 	"github.com/razshare/frizzante/v2/platforms"
-	"github.com/razshare/frizzante/v2/tui/history"
 )
 
 func GenerateSqlc(h *history.Component, sqlc string) (ok bool) {

@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/razshare/frizzante/v2/internal/project/lib/web/files"
-	"github.com/razshare/frizzante/v2/tui/history"
+	"github.com/razshare/frizzante/v2/history"
+	"github.com/razshare/frizzante/v2/internal/project/lib/files"
 )
 
 func GenerateMigration(h *history.Component) (ok bool) {
