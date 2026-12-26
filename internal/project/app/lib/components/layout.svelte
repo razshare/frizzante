@@ -16,7 +16,7 @@
 </style>
 
 <script lang="ts">
-    import { root } from "$lib/scripts/core/root.svelte"
+    import { root } from "$lib/scripts/web/root.svelte"
     import { type Snippet } from "svelte"
     import { scale } from "svelte/transition"
     type Props = {
