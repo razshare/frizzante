@@ -35,19 +35,19 @@ migrate/down:
 	frizzante migrate down
 
 new/migration:
-	frizzante generate:migration
+	frizzante generate/migration
 
 list/migrations:
 	frizzante migrate list
 
 types:
-	frizzante generate:types
+	frizzante generate/types
 
 snapshot:
-	frizzante generate:snapshot http://127.0.0.1:8080/@statics
+	frizzante generate/snapshot http://127.0.0.1:8080/@statics
 
 schema:
-	frizzante generate:schema
+	frizzante generate/schema
 
 .PHONY: configure
 .PHONY: test

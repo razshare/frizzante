@@ -334,121 +334,121 @@ func main() {
 			},
 		},
 		{
-			Id:     "generate:migration",
+			Id:     "generate/migration",
 			Render: func() string { return "generate migration" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate:migration")
+				cmd.Set("generate/migration")
 				actions.GenerateMigration(h)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate:types",
+			Id:     "generate/types",
 			Render: func() string { return "generate types" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate:types")
+				cmd.Set("generate/types")
 				actions.GenerateType(c.Get(), h, *f.Go, *f.Tags, args.Cut(1)...)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate:schema",
+			Id:     "generate/schema",
 			Render: func() string { return "generate schema" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate:schema")
+				cmd.Set("generate/schema")
 				actions.GenerateSchema(c.Get(), h, i, *f.Sqlc, *f.SqlcYaml, intr)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate:snapshot",
+			Id:     "generate/snapshot",
 			Render: func() string { return "generate snapshot" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate:snapshot")
+				cmd.Set("generate/snapshot")
 				actions.GenerateSnapshot(h, i, args.Get(1), intr)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate:makefile",
+			Id:     "generate/makefile",
 			Render: func() string { return "generate makefile" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate:makefile")
+				cmd.Set("generate/makefile")
 				actions.GenerateMakefile(h, i, efs, intr)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate:config:air",
+			Id:     "generate/config:air",
 			Render: func() string { return "generate air config" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate:config:air")
+				cmd.Set("generate/config:air")
 				actions.GenerateAirConfig(h, efs)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate:binary:air",
+			Id:     "generate/binary:air",
 			Render: func() string { return "generate air binary" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate:binary:air")
+				cmd.Set("generate/binary:air")
 				actions.GenerateAir(h, *f.Air)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate:binary:sqlc",
+			Id:     "generate/binary:sqlc",
 			Render: func() string { return "generate sqlc binary" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate:binary:sqlc")
+				cmd.Set("generate/binary:sqlc")
 				actions.GenerateSqlc(h, *f.Sqlc)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate:binary:bun",
+			Id:     "generate/binary:bun",
 			Render: func() string { return "generate bun binary" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate:binary:bun")
+				cmd.Set("generate/binary:bun")
 				actions.GenerateBun(h, *f.Bun)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate:package:web",
+			Id:     "generate/package/web",
 			Render: func() string { return "generate web package" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate:package:web")
+				cmd.Set("generate/package/web")
 				actions.GenerateWeb(h, i, efs, intr)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate:package:databases",
+			Id:     "generate/package/databases",
 			Render: func() string { return "generate databases package" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate:package:databases")
+				cmd.Set("generate/package/databases")
 				actions.GenerateDatabases(h, i, efs, intr)
 				go tik()
 			},
 		},
 		{
-			Id:     "generate:package:icons",
+			Id:     "generate/package/icons",
 			Render: func() string { return "generate icons package" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("generate:package:icons")
+				cmd.Set("generate/package/icons")
 				actions.GenerateIcons(c.Get(), h, i, *f.Bun, efs, intr)
 				go tik()
 			},
