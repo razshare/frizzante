@@ -1,17 +1,18 @@
 package caches
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/razshare/frizzante/v2/console"
+	"github.com/razshare/frizzante/v2/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/files"
 )
 
 func TestInit(t *testing.T) {
-	var failure console.Failure = func(message string) {}
-	var success console.Success = func(message string) {}
-	if !Init(failure, success, "test.zip", filepath.Join(".gen", "download")) {
+	h := history.Proxy(console.Theme{}, os.Stdout)
+	if !Init(h, "test.zip", filepath.Join(".gen", "download")) {
 		t.Fatal("could not initialize cache")
 	}
 	if !files.IsDirectory(".gen/download") {

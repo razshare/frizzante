@@ -6,7 +6,7 @@ import type { DebounceFunction } from "$lib/types/web/debounce_function"
  * @returns {DebounceFunction}
  */
 function create(delayInMilliseconds: number): DebounceFunction {
-    let id: NodeJS.Timeout
+    let id: number
     let controller: AbortController
     return function debounce(callback: false | ((signal: AbortSignal) => void | Promise<void>)) {
         if (id) {

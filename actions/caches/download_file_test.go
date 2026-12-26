@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/razshare/frizzante/v2/console"
+	"github.com/razshare/frizzante/v2/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/files"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/security"
 	"github.com/razshare/frizzante/v2/paths"
@@ -51,10 +53,9 @@ func TestDownloadFile(t *testing.T) {
 	}
 	defer func() { _ = os.RemoveAll("test_out.zip") }()
 	defer func() { _ = os.RemoveAll(cachedFileName) }()
-	if _, err = DownloadFile(DownloadFileOptions{
-		Url: testServer.URL,
-	}); err != nil {
-		t.Fatal(err)
+	h := history.Proxy(console.Theme{}, os.Stdout)
+	if _, ok := DownloadFile(h, testServer.URL); !ok {
+		t.Fatal("could not download file")
 	}
 	if !files.IsFile(cachedFileName) {
 		t.Fatal("file should be cached")

@@ -55,6 +55,8 @@ func alias(val string) (id string) {
 	switch val {
 	case "c":
 		id = "create"
+	case "v":
+		id = "version"
 	default:
 		id = val
 	}
@@ -349,11 +351,11 @@ func main() {
 			},
 		},
 		{
-			Id:     "packages:lock",
+			Id:     "lock",
 			Render: func() string { return "lock packages" },
 			OnActivate: func() {
 				defer cmd.Set("")
-				cmd.Set("packages:lock")
+				cmd.Set("lock")
 				actions.LockPackages(h)
 				go tik()
 			},

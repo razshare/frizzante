@@ -20,13 +20,13 @@ func Dev(
 	grp.Go(func() {
 		commands.Run(
 			c, h, "app", append(os.Environ(), "DEV=1"), bun,
-			"x", "vite", "build", "--logLevel=info", "--outDir=dist/client", "--emptyOutDir=true", "--watch",
+			"x", "vite", "build", "--logLevel=info", "--outDir=dist/client", "--emptyOutDir=true", "--watch", "--bypass-lock",
 		)
 	})
 	grp.Go(func() {
 		commands.Run(
 			c, h, "app", append(os.Environ(), "DEV=1"), bun,
-			"x", "vite", "build", "--logLevel=info", "--outDir=dist/server", "--emptyOutDir=true", "--ssr=app.server.ts", "--watch",
+			"x", "vite", "build", "--logLevel=info", "--outDir=dist/server", "--emptyOutDir=true", "--ssr=app.server.ts", "--watch", "--bypass-lock",
 		)
 	})
 	if !files.IsFile(".air.toml") {
