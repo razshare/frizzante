@@ -14,7 +14,7 @@ import (
 )
 
 func New(
-	tik events.Ticker,
+	_ events.Ticker,
 	thm console.Theme,
 	foc stores.Store[string],
 	fil string,
@@ -40,17 +40,10 @@ func New(
 		return
 	}
 	return &Component{
-		Id: uuid.New().String(),
-		OnMount: func() {
-			fltrd = append(fltrd, its...)
-		},
+		Id:      uuid.New().String(),
+		OnMount: func() { fltrd = append(fltrd, its...) },
 		Update: func(ev events.Event) {
-			if foc.Get() == "" {
-				foc.Set("menu")
-				go tik()
-				return
-			}
-			dsb = foc.Get() != "menu"
+			defer func() { dsb = foc.Get() != "menu" }()
 			if c := len(its); c > 0 {
 				pos %= c
 			} else {
@@ -148,7 +141,7 @@ func New(
 					}
 					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
 						//"%s%s┌⛶➝ menu %s⁋/>%s%s%s%s",
-						"%s│ %smenu%s %s⁋/>%s%s ",
+						"%s│ ⛶→ %s menu%s %s⁋/>%s%s ",
 						draw.Color(thm.Secondary), draw.Bold, draw.Bleach, draw.Color(thm.Hint),
 						val, draw.Bleach,
 					))

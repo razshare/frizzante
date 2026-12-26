@@ -18,7 +18,6 @@ func New(
 	tik events.Ticker,
 	thm console.Theme,
 	foc stores.Store[string],
-	he stores.Store[bool],
 	fil string,
 	wdt int,
 	hgt int,
@@ -35,7 +34,6 @@ func New(
 	var scs console.Success = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		he.Set(true)
 		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
 			its = append(its, &Item{Draw: func() string { return draw.Success(thm, val) }})
 		}
@@ -44,7 +42,6 @@ func New(
 	var fai console.Failure = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		he.Set(true)
 		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
 			its = append(its, &Item{Draw: func() string { return draw.Failure(thm, val) }})
 		}
@@ -53,7 +50,6 @@ func New(
 	var war console.Warning = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		he.Set(true)
 		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
 			its = append(its, &Item{Draw: func() string { return draw.Warning(thm, val) }})
 		}
@@ -62,7 +58,6 @@ func New(
 	var tip console.Tip = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		he.Set(true)
 		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
 			its = append(its, &Item{Draw: func() string { return draw.Tip(thm, val) }})
 		}
@@ -71,13 +66,11 @@ func New(
 	var inf console.Info = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		he.Set(true)
 		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
 			its = append(its, &Item{Draw: func() string { return draw.Info(thm, val) }})
 		}
 		go tik()
 	}
-
 	return &Component{
 		Id:      uuid.New().String(),
 		Failure: fai,

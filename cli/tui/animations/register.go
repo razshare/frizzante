@@ -7,10 +7,9 @@ import (
 )
 
 func Register(id string, rfr time.Duration, its ...string) {
-	val, set, rls := Registrations.Acquire()
+	val, rls := Registrations.Acquire()
 	defer rls()
-	defer func() { set(val) }()
-	val = append(val, stores.New(&Animation{
+	*val = append(*val, stores.New(&Animation{
 		Id:      id,
 		Frames:  its,
 		Refresh: rfr,

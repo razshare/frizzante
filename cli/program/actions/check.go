@@ -8,7 +8,6 @@ import (
 
 	"github.com/razshare/frizzante/v2/cli/tui/commands"
 	"github.com/razshare/frizzante/v2/cli/tui/history"
-	"github.com/razshare/frizzante/v2/tui/spinners"
 )
 
 func Check(
@@ -16,9 +15,6 @@ func Check(
 	hst *history.Component,
 	g, bun string, incr bool,
 ) (ok bool) {
-	spin := spinners.New("checking code")
-	go spinners.Start(spin)
-	defer spinners.Stop(spin)
 	if !commands.Run(ctx, hst, "", os.Environ(), g, "vet", "./...") {
 		hst.Failure("code check failed")
 		return

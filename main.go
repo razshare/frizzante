@@ -93,11 +93,11 @@ func main() {
 	fil := "•"
 	wdt := 73
 	wrk := workspaces.New()
-	he := stores.New(false)
 	foc := stores.New("")
 	dis := make(chan events.Event, 1)
 	tik := func() { events.Tick(dis) }
 	inp := input.New(tik, thm, fil, wdt)
+	lgo := logo.New(thm)
 	cmd := stores.New("")
 	its := []*menu.Item{
 		{
@@ -147,6 +147,21 @@ func main() {
 				actions.Dev(ctx, hst, *flg.Air, *flg.Bun, efs)
 				cmd.Set("")
 				hst.Info("dev server stopped")
+				go tik()
+			},
+		},
+		{
+			Id: "clean",
+			Draw: func() string {
+				if cmd.Get() == "clean" {
+					return fmt.Sprintf("cleaning project...%s", animations.Frame("spinner", tik))
+				}
+				return "clean"
+			},
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("clean")
+				actions.CleanProject(ctx, hst, *flg.Go)
 				go tik()
 			},
 		},
@@ -273,6 +288,15 @@ func main() {
 			},
 		},
 		{
+			Id:   "reset",
+			Draw: func() string { return "reset" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("reset")
+				go tik()
+			},
+		},
+		{
 			Id:   "history",
 			Draw: func() string { return "history" },
 			OnActivate: func() {
@@ -291,11 +315,16 @@ func main() {
 			log.Fatal(err)
 		}
 		stk = stacks.New()
-		hst = history.New(tik, thm, foc, he, fil, wdt, 3)
+		hst = history.New(tik, thm, foc, fil, wdt, 3)
 		mnu := menu.New(tik, thm, foc, fil, wdt, 3, its)
+		foc.Subscribe(func(val string) {
+			if val == "" {
+				foc.Set("menu")
+			}
+		})
 		animations.Register("pointer", 1*time.Second, "▶", "▷")
 		animations.Register("spinner", 300*time.Millisecond, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
-		animations.Register("spinner/slow", 2*time.Second, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
+		animations.Register("spinner/slow", 2*time.Second, "⯌ ", "⯏", "⯎ ", "⯍ ")
 		workspaces.Append(wrk, &components.Component{
 			Update: func(ev events.Event) {
 				if events.Is(ev, keys.CtrlC) {
@@ -306,7 +335,7 @@ func main() {
 				}
 			},
 		})
-		workspaces.Append(wrk, &logo.New(thm, he).Component)
+		workspaces.Append(wrk, &lgo.Component)
 		workspaces.Append(wrk, &hst.Component)
 		workspaces.Append(wrk, &mnu.Component)
 		workspaces.Append(wrk, &inp.Component)
@@ -314,15 +343,15 @@ func main() {
 		apps.Stop(app)
 		return
 	}
-	sigctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT, syscall.SIGKILL)
-	defer stop()
+	sig, stp := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT, syscall.SIGKILL)
+	defer stp()
 	tik = func() {}
 	hst = history.Proxy(thm, out)
 	for _, it := range its {
 		if it != nil && it.Id == args.Get(0) {
 			var group sync.WaitGroup
 			group.Go(func() {
-				<-sigctx.Done()
+				<-sig.Done()
 				can()
 				commands.Group.Wait()
 				os.Exit(0)

@@ -7,7 +7,7 @@ import (
 func New[T any](val T) Store[T] {
 	var loc = &val
 	var mut sync.Mutex
-	var subs []func(val T)
+	var subs []Subscriber[T]
 	return Store[T]{
 		Get: func() (out T) {
 			mut.Lock()
@@ -17,25 +17,36 @@ func New[T any](val T) Store[T] {
 		},
 		Set: func(in T) {
 			mut.Lock()
-			defer mut.Unlock()
 			*loc = in
 			for _, sub := range subs {
-				sub(in)
+				if sub.Active {
+					continue
+				}
+				sub.Active = true
+				mut.Unlock()
+				sub.Callback(in)
+				mut.Lock()
+				sub.Active = false
 			}
+			mut.Unlock()
 		},
-		Acquire: func() (it T, set func(val T), rls func()) {
+		Acquire: func() (it *T, rls func()) {
 			mut.Lock()
-			it = *loc
-			set = func(val T) { *loc = val }
+			it = loc
 			rls = mut.Unlock
 			return
 		},
-		Subscribe: func(sub func(val T)) (unsub func()) {
+		Subscribe: func(cb func(val T)) (unsub func()) {
 			mut.Lock()
-			defer mut.Unlock()
+			sub := Subscriber[T]{Callback: cb}
 			subs = append(subs, sub)
+			lloc := *loc
+			mut.Unlock()
+			sub.Active = true
+			sub.Callback(lloc)
+			sub.Active = false
 			unsub = func() {
-				var tmp []func(val T)
+				var tmp []Subscriber[T]
 				for _, it := range subs {
 					tmp = append(tmp, it)
 				}
