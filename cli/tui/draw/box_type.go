@@ -2,10 +2,11 @@ package draw
 
 type BoxType int
 
-var BoxTypeSuccess BoxType = 0
-var BoxTypeDanger BoxType = 1
-var BoxTypeWarning BoxType = 2
-var BoxTypeInfo BoxType = 3
-var BoxTypeTip BoxType = 4
-var BoxTypePrimary BoxType = 5
-var BoxTypeSecondary BoxType = 6
+var BoxTypeNone BoxType = 0
+var BoxTypeSuccess BoxType = 1
+var BoxTypeDanger BoxType = 2
+var BoxTypeWarning BoxType = 3
+var BoxTypeInfo BoxType = 4
+var BoxTypeTip BoxType = 5
+var BoxTypePrimary BoxType = 6
+var BoxTypeSecondary BoxType = 7

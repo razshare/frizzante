@@ -3,22 +3,23 @@ package history
 import (
 	"fmt"
 	colors "image/color"
-	"strings"
 	"sync"
 	"uuid"
 
-	"github.com/razshare/frizzante/v2/cli/tui/animations"
 	"github.com/razshare/frizzante/v2/cli/tui/console"
 	"github.com/razshare/frizzante/v2/cli/tui/draw"
 	"github.com/razshare/frizzante/v2/cli/tui/events"
 	"github.com/razshare/frizzante/v2/cli/tui/keys"
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/stores"
+	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
 
 func New(
 	tik events.Ticker,
 	thm console.Theme,
 	foc stores.Store[string],
+	he stores.Store[bool],
+	fil string,
 	wdt int,
 	hgt int,
 ) *Component {
@@ -27,13 +28,15 @@ func New(
 		End   int
 	}
 	var pos int
-	var v = View{End: hgt}
-	var mut sync.Mutex
 	var its []*Item
+	var mut sync.Mutex
+	var v = View{End: hgt}
+	dlt := 15
 	var scs console.Success = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		for _, val := range draw.WrapIntoLines(false, wdt-13, msg) {
+		he.Set(true)
+		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
 			its = append(its, &Item{Draw: func() string { return draw.Success(thm, val) }})
 		}
 		go tik()
@@ -41,7 +44,8 @@ func New(
 	var fai console.Failure = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		for _, val := range draw.WrapIntoLines(false, wdt-13, msg) {
+		he.Set(true)
+		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
 			its = append(its, &Item{Draw: func() string { return draw.Failure(thm, val) }})
 		}
 		go tik()
@@ -49,7 +53,8 @@ func New(
 	var war console.Warning = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		for _, val := range draw.WrapIntoLines(false, wdt-12, msg) {
+		he.Set(true)
+		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
 			its = append(its, &Item{Draw: func() string { return draw.Warning(thm, val) }})
 		}
 		go tik()
@@ -57,7 +62,8 @@ func New(
 	var tip console.Tip = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		for _, val := range draw.WrapIntoLines(false, wdt-8, msg) {
+		he.Set(true)
+		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
 			its = append(its, &Item{Draw: func() string { return draw.Tip(thm, val) }})
 		}
 		go tik()
@@ -65,19 +71,13 @@ func New(
 	var inf console.Info = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		for _, val := range draw.WrapIntoLines(false, wdt-10, msg) {
+		he.Set(true)
+		for _, val := range text.WrapIntoLines(false, wdt-dlt, msg) {
 			its = append(its, &Item{Draw: func() string { return draw.Info(thm, val) }})
 		}
 		go tik()
 	}
-	var cmsg console.Message = func(msg string) {
-		mut.Lock()
-		defer mut.Unlock()
-		for _, val := range draw.WrapIntoLines(false, wdt-3, msg) {
-			its = append(its, &Item{Draw: func() string { return val }})
-		}
-		go tik()
-	}
+
 	return &Component{
 		Id:      uuid.New().String(),
 		Failure: fai,
@@ -85,7 +85,6 @@ func New(
 		Info:    inf,
 		Tip:     tip,
 		Warning: war,
-		Message: cmsg,
 		Exclude: func() bool { return len(its) == 0 },
 		Update: func(ev events.Event) {
 			if foc.Get() != "history" {
@@ -112,7 +111,7 @@ func New(
 				}
 			}
 		},
-		Draw: func(ev events.Event) string {
+		Render: func(ev events.Event) string {
 			if pos >= v.End {
 				v.Start = pos + 1 - hgt
 				v.End = pos + 1
@@ -138,37 +137,31 @@ func New(
 			if dsb {
 				ptr = "▶"
 			} else {
-				ptr = animations.Frame("pointer", tik)
+				//ptr = animations.Frame("pointer", tik)
+				ptr = "▶"
 			}
 			var lst []draw.ListItem
 			for _, it := range its[v.Start:v.End] {
 				lst = append(lst, it.ListItem)
 			}
 			return draw.List(draw.ListOptions{
-				Theme:  thm,
-				Items:  lst,
-				Height: hgt,
-				Width:  wdt,
+				Items: lst,
 				RenderHeader: func() string {
-					return fmt.Sprintf(
-						"%s%s┌⏱➝ history %s\n",
-						draw.Bold, draw.Color(thm.Info), draw.Bleach,
-					)
+					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
+						"%s│ %s⏱ history%s ",
+						draw.Color(thm.Info), draw.Bold, draw.Bleach,
+					))
 				},
 				RenderTopHint: func() string {
 					if v.Start <= 0 {
 						return ""
 					}
-					return fmt.Sprintf(
-						"%s│ %s↑ more above%s\n",
-						draw.Color(thm.Info),
-						draw.Color(thm.Hint),
-						draw.Bleach,
-					)
+					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
+						"%s│ %s↑ more above%s ",
+						draw.Color(thm.Info), draw.Color(thm.Hint), draw.Bleach,
+					))
 				},
 				RenderItem: func(it draw.ListItem) (value string) {
-					var bld strings.Builder
-					bld.Reset()
 					var pnt string
 					if it.Highlighted {
 						var clr colors.RGBA
@@ -184,29 +177,25 @@ func New(
 					} else {
 						pnt = " "
 					}
-					bld.WriteString(fmt.Sprintf(
-						"%s│%s%s%s%s\n",
+					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
+						"%s│ %s %s%s%s ",
 						draw.Color(thm.Info), pnt, draw.Bleach, it.Draw(), draw.Bleach,
 					))
-					return bld.String()
 				},
 				RenderBottomHint: func() string {
 					if v.End >= len(its) {
 						return ""
 					}
-					return fmt.Sprintf(
-						"%s│ %s↓ more below%s\n",
-						draw.Color(thm.Info),
-						draw.Color(thm.Hint),
-						draw.Bleach,
-					)
+					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
+						"%s│ %s↓ more below%s ",
+						draw.Color(thm.Info), draw.Color(thm.Hint), draw.Bleach,
+					))
 				},
 				RenderFooter: func() string {
-					return fmt.Sprintf(
-						"%s⩩ %s↑ up • ↓ down • enter submit • esc back%s\n",
-						draw.Color(thm.Info),
-						draw.Color(thm.Hint), draw.Bleach,
-					)
+					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
+						"%s│ %s↑ up • ↓ down • enter submit • esc back%s ",
+						draw.Color(thm.Info), draw.Color(thm.Hint), draw.Bleach,
+					))
 				},
 			})
 		},

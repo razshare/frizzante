@@ -9,5 +9,7 @@ type ConfirmOptions struct {
 	Theme       console.Theme
 	RenderTitle func(val string) string
 	RenderValue func(val bool) string
+	Width       int
 	Value       bool
+	Filler      string
 }

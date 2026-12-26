@@ -9,5 +9,7 @@ type InputOptions struct {
 	Theme       console.Theme
 	RenderTitle func(title string) string
 	RenderValue func(value string) string
+	Width       int
 	Value       string
+	Filler      string
 }

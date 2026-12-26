@@ -72,6 +72,5 @@ func Box(opt BoxOptions) string {
 	bld.WriteString(fmt.Sprintf("%s╚%s", bcol, Bleach))
 	bld.WriteString(fmt.Sprintf("%s%s%s", bcol, strings.Repeat("═", w+2), Bleach))
 	bld.WriteString(fmt.Sprintf("%s╝%s", bcol, Bleach))
-	bld.WriteString("\n")
 	return bld.String()
 }

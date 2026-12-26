@@ -90,12 +90,14 @@ func main() {
 		Output:       flag.String("output", filepath.Join(".gen", "bin"), "sets the output directory of the build process"),
 		Incremental:  flag.Bool("incremental", false, "enables incremental mode for svelte-check"),
 	}
+	fil := "•"
+	wdt := 73
 	wrk := workspaces.New()
+	he := stores.New(false)
 	foc := stores.New("")
 	dis := make(chan events.Event, 1)
 	tik := func() { events.Tick(dis) }
-	inp := input.New(tik, thm)
-	lgo := logo.New(thm)
+	inp := input.New(tik, thm, fil, wdt)
 	cmd := stores.New("")
 	its := []*menu.Item{
 		{
@@ -289,8 +291,8 @@ func main() {
 			log.Fatal(err)
 		}
 		stk = stacks.New()
-		hst = history.New(tik, thm, foc, 70, 3)
-		mnu := menu.New(tik, thm, foc, 70, 3, its)
+		hst = history.New(tik, thm, foc, he, fil, wdt, 3)
+		mnu := menu.New(tik, thm, foc, fil, wdt, 3, its)
 		animations.Register("pointer", 1*time.Second, "▶", "▷")
 		animations.Register("spinner", 300*time.Millisecond, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
 		animations.Register("spinner/slow", 2*time.Second, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
@@ -304,7 +306,7 @@ func main() {
 				}
 			},
 		})
-		workspaces.Append(wrk, &lgo.Component)
+		workspaces.Append(wrk, &logo.New(thm, he).Component)
 		workspaces.Append(wrk, &hst.Component)
 		workspaces.Append(wrk, &mnu.Component)
 		workspaces.Append(wrk, &inp.Component)

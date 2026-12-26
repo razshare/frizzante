@@ -7,5 +7,5 @@ import (
 )
 
 func Info(theme console.Theme, value any) string {
-	return Message(theme.Info, theme.InfoDark, theme.Info, "INFO", fmt.Sprintf("%s", value))
+	return Message(theme.Info, theme.InfoDark, theme.Info, " INFO  ", fmt.Sprintf("%s", value))
 }

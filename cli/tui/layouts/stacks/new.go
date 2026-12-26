@@ -22,8 +22,8 @@ func New() *Stack {
 			com.Update(ev)
 		}
 		var org string
-		if com.Draw != nil {
-			org = com.Draw(ev)
+		if com.Render != nil {
+			org = com.Render(ev)
 		}
 		var cw int
 		var lns []Line
@@ -55,7 +55,7 @@ func New() *Stack {
 		}
 		return bld.String()
 	}
-	var al = func(scr *workspaces.Workspace, ev events.Event, org string) string {
+	var _ = func(scr *workspaces.Workspace, ev events.Event, org string) string {
 		var ch int
 		var lns []string
 		for value := range strings.SplitSeq(org, "\n") {
@@ -116,7 +116,8 @@ func New() *Stack {
 					bld.WriteString(jus(scr, ev, com))
 				}
 			}
-			return al(scr, ev, bld.String())
+			//return al(scr, ev, bld.String())
+			return bld.String()
 		},
 	}
 }

@@ -11,11 +11,15 @@ func Confirm(opt ConfirmOptions) string {
 	thm := opt.Theme
 	ttl := opt.Title
 	val := opt.Value
+	wdt := opt.Width
+	fil := opt.Filler
 	if rtt == nil {
 		rtt = func(val string) string {
 			return fmt.Sprintf(
-				"%s┌⌯➤ %s%s",
-				Color(thm.Secondary), val, Bleach,
+				//"%s┌⌯➤ %s%s",
+				//Color(thm.Secondary), val, Bleach,
+				"%s│ %s%s%s ",
+				Color(thm.Secondary), Bold, val, Bleach,
 			)
 		}
 	}
@@ -23,7 +27,7 @@ func Confirm(opt ConfirmOptions) string {
 		rvl = func(val bool) string {
 			if val {
 				return fmt.Sprintf(
-					"%s ⛨ confirmation required %sY%s/%sn%s\n",
+					"%s ⛨ confirmation required %sY%s/%sn%s ",
 					Color(thm.Hint),
 					Color(thm.Secondary),
 					Color(thm.Hint),
@@ -32,7 +36,7 @@ func Confirm(opt ConfirmOptions) string {
 				)
 			}
 			return fmt.Sprintf(
-				"%s ⛨ confirmation required %sy%s/%sN%s\n",
+				"%s ⛨ confirmation required %sy%s/%sN%s ",
 				Color(thm.Hint),
 				Color(thm.UserInput),
 				Color(thm.Hint),
@@ -42,12 +46,13 @@ func Confirm(opt ConfirmOptions) string {
 		}
 	}
 	var bld strings.Builder
-	bld.WriteString(rtt(ttl))
-	bld.WriteString(rvl(val))
-	bld.WriteString(fmt.Sprintf(
-		"%s⩩ %sarrows siwtch • enter submit%s\n",
+	bld.WriteString(MultilineSuffix(thm.Hint, fil, wdt, rtt(ttl)+rvl(val)))
+	bld.WriteRune('\n')
+	bld.WriteString(MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
+		"%s│ %sarrows siwtch • enter submit%s ",
 		Color(thm.Secondary),
 		Color(thm.Hint), Bleach,
-	))
-	return Fill(thm, ".", strings.TrimSpace(bld.String()))
+	)))
+	bld.WriteRune('\n')
+	return bld.String()
 }

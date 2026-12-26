@@ -17,6 +17,7 @@ func New(
 	tik events.Ticker,
 	thm console.Theme,
 	foc stores.Store[string],
+	fil string,
 	wdt int,
 	hgt int,
 	its []*Item,
@@ -111,7 +112,7 @@ func New(
 				}
 			}
 		},
-		Draw: func(ev events.Event) string {
+		Render: func(ev events.Event) string {
 			if pos >= v.End {
 				v.Start = pos + 1 - hgt
 				v.End = pos + 1
@@ -136,32 +137,32 @@ func New(
 			for _, it := range fltrd[v.Start:v.End] {
 				lst = append(lst, it.ListItem)
 			}
-			var spcr string
-			if src != "" {
-				spcr = " "
-			}
 			return draw.List(draw.ListOptions{
-				Theme:  thm,
-				Items:  lst,
-				Height: hgt,
-				Width:  wdt,
+				Items: lst,
 				RenderHeader: func() string {
-					return fmt.Sprintf(
-						"%s%s┌⛶➝ menu %s⁋/>%s%s%s%s\n",
-						draw.Bold, draw.Color(thm.Secondary), draw.Color(thm.Hint),
-						spcr, draw.Color(thm.UserInput), src, draw.Bleach,
-					)
+					var val string
+					if src == "" {
+						val = fmt.Sprintf(" %stype to search", draw.Color(thm.Hint))
+					} else {
+						val = fmt.Sprintf(" %s%s", draw.Color(thm.UserInput), src)
+					}
+					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
+						//"%s%s┌⛶➝ menu %s⁋/>%s%s%s%s",
+						"%s│ %smenu%s %s⁋/>%s%s ",
+						draw.Color(thm.Secondary), draw.Bold, draw.Bleach, draw.Color(thm.Hint),
+						val, draw.Bleach,
+					))
 				},
 				RenderTopHint: func() string {
 					if v.Start <= 0 {
 						return ""
 					}
-					return fmt.Sprintf(
-						"%s│ %s↑ more above%s\n",
+					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
+						"%s│ %s↑ more above%s ",
 						draw.Color(thm.Secondary),
 						draw.Color(thm.Hint),
 						draw.Bleach,
-					)
+					))
 				},
 				RenderItem: func(it draw.ListItem) (value string) {
 					var p string
@@ -185,28 +186,28 @@ func New(
 					} else {
 						cnt = fmt.Sprintf("%s%s%s", draw.Color(thm.UserInput), it.Draw(), draw.Bleach)
 					}
-					return fmt.Sprintf(
-						"%s│%s %s %s\n",
+					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
+						"%s│%s %s %s ",
 						draw.Color(thm.Secondary), draw.Bleach, p, cnt,
-					)
+					))
 				},
 				RenderBottomHint: func() string {
 					if v.End >= len(fltrd) {
 						return ""
 					}
-					return fmt.Sprintf(
-						"%s│ %s↓ more below%s\n",
+					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
+						"%s│ %s↓ more below%s ",
 						draw.Color(thm.Secondary),
 						draw.Color(thm.Hint),
 						draw.Bleach,
-					)
+					))
 				},
 				RenderFooter: func() string {
-					return fmt.Sprintf(
-						"%s⩩ %s↑ up • ↓ down • enter submit • esc back%s\n",
+					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
+						"%s│ %s↑ up • ↓ down • enter submit • esc back%s ",
 						draw.Color(thm.Secondary),
 						draw.Color(thm.Hint), draw.Bleach,
-					)
+					))
 				},
 			})
 		},

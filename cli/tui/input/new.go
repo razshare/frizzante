@@ -13,7 +13,7 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/core/text"
 )
 
-func New(tik events.Ticker, thm console.Theme) *Component {
+func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 	type Mode int
 	const ModeString Mode = 0
 	const ModeBoolean Mode = 1
@@ -110,19 +110,23 @@ func New(tik events.Ticker, thm console.Theme) *Component {
 				}
 			}
 		},
-		Draw: func(ev events.Event) string {
+		Render: func(ev events.Event) string {
 			switch mod {
 			case ModeBoolean:
 				return draw.Confirm(draw.ConfirmOptions{
-					Title: msg,
-					Theme: thm,
-					Value: bval.Get(),
+					Title:  msg,
+					Theme:  thm,
+					Width:  wdt,
+					Filler: fil,
+					Value:  bval.Get(),
 				})
 			case ModeString:
 				return draw.Input(draw.InputOptions{
-					Title: msg,
-					Theme: thm,
-					Value: sval.Get(),
+					Title:  msg,
+					Theme:  thm,
+					Width:  wdt,
+					Filler: fil,
+					Value:  sval.Get(),
 				})
 			}
 			return ""

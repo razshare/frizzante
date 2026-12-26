@@ -24,8 +24,5 @@ func Proxy(thm console.Theme, out *os.File) *Component {
 		Warning: func(msg string) {
 			_, _ = out.WriteString(draw.Warning(thm, msg) + "\r\n")
 		},
-		Message: func(msg string) {
-			_, _ = out.WriteString(msg + "\r\n")
-		},
 	}
 }

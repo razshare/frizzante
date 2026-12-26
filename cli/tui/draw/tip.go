@@ -7,5 +7,5 @@ import (
 )
 
 func Tip(theme console.Theme, value any) string {
-	return Message(theme.Tip, theme.TipDark, theme.Tip, "TIP", fmt.Sprintf("%s", value))
+	return Message(theme.Tip, theme.TipDark, theme.Tip, "  TIP  ", fmt.Sprintf("%s", value))
 }
