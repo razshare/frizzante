@@ -76,3 +76,7 @@ __debug*
 /*.sqlite
 /.start
 /.start.exe
+/.migrate
+/.migrate.exe
+/.types
+/.types.exe
