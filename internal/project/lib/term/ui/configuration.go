@@ -16,9 +16,11 @@ type Configuration struct {
 	Out           *os.File
 	Theme         console.Theme
 	Cancel        stores.Store[context.CancelFunc]
+	Focus         stores.Store[string]
 	Items         func(h *history.Component, i *input.Component) []*menu.Item
 	Logo          string
 	Width         int
+	DumpEvent     bool
 	MenuHeight    int
 	HistoryHeight int
 }

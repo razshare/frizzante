@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-func Input(opt InputOptions) string {
+func TextInput(opt TextInputOptions) string {
 	rtt := opt.RenderTitle
 	rvl := opt.RenderValue
 	thm := opt.Theme

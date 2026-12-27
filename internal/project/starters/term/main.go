@@ -46,9 +46,9 @@ func main() {
 	e := stores.New(can)
 	ui.Start(func(opt ui.Options) ui.Configuration {
 		tik := opt.Ticker
-		itr := opt.Interactive
+		intr := opt.Interactive
 		cod := opt.Code
-		_ = itr
+		_ = intr
 		_ = cod
 		_ = foc
 		_ = c

@@ -4,6 +4,7 @@ var Backspace = byte(127)
 var CtrlBackspace = byte(8)
 var CtrlC = byte(3)
 var Enter = byte(13)
+var Spacebar = byte(32)
 var Escape = byte(27)
 var CtrlL = byte(12)
 var ArrowUp = []byte{27, 91, 65}

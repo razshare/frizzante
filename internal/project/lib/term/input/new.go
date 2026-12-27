@@ -11,6 +11,7 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/events"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/keys"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/menu"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/picker"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/text"
 )
 
@@ -19,31 +20,62 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 	const ModeString Mode = 0
 	const ModeBoolean Mode = 1
 	const ModeSingleChoice Mode = 2
+	const ModeMultipleChoice Mode = 3
 	var mod Mode
 	var msg string
 	var mut sync.Mutex
-	var its []*menu.Item
 	var ign = true
 	var done = make(chan struct{}, 1)
-	var bval = stores.New(false)
-	var sval = stores.New("")
-	var scval = stores.New("")
+	var bv = stores.New(false)
+	var sv = stores.New("")
+	var scv = stores.New("")
+	var mit []*menu.Item
 	var mnu *menu.Component
+	var pit []*picker.Item
+	var pik *picker.Component
+	var mcv = stores.New(make([]string, 0))
 	return &Component{
 		Id:     uuid.New().String(),
 		Mode:   components.ModePop,
 		Ignore: func() bool { return ign },
+		MultipleChoice: func(umsg string, opts []Option) (vals []string) {
+			mut.Lock()
+			mod = ModeMultipleChoice
+			msg = umsg
+			pit = make([]*picker.Item, 0)
+			for _, opt := range opts {
+				pit = append(pit, &picker.Item{
+					Id:     opt.Value,
+					Render: func() string { return opt.Label },
+				})
+			}
+			ign = false
+			defer func() {
+				mod = ModeString
+				msg = ""
+				ign = true
+				pit = make([]*picker.Item, 0)
+				pik = nil
+				mcv.Set(make([]string, 0))
+				mut.Unlock()
+				go tik()
+			}()
+			go tik()
+			<-done
+			vals = mcv.Get()
+			return
+		},
 		SingleChoice: func(umsg string, opts []Option) (val string) {
 			mut.Lock()
 			mod = ModeSingleChoice
 			msg = umsg
-			its = make([]*menu.Item, 0)
+			mit = make([]*menu.Item, 0)
 			for _, opt := range opts {
-				its = append(its, &menu.Item{
+				mit = append(mit, &menu.Item{
 					Id:     opt.Value,
 					Render: func() string { return opt.Label },
 					OnActivate: func() {
-						scval.Set(opt.Value)
+						scv.Set(opt.Value)
 						done <- struct{}{}
 					},
 				})
@@ -53,15 +85,15 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 				mod = ModeString
 				msg = ""
 				ign = true
-				its = make([]*menu.Item, 0)
+				mit = make([]*menu.Item, 0)
 				mnu = nil
-				scval.Set("")
+				scv.Set("")
 				mut.Unlock()
 				go tik()
 			}()
 			go tik()
 			<-done
-			val = scval.Get()
+			val = scv.Get()
 			return
 		},
 		Confirm: func(usr string) (val bool) {
@@ -73,13 +105,13 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 				mod = ModeString
 				msg = ""
 				ign = true
-				bval.Set(false)
+				bv.Set(false)
 				mut.Unlock()
 				go tik()
 			}()
 			go tik()
 			<-done
-			val = bval.Get()
+			val = bv.Get()
 			return
 		},
 		Text: func(usr string) (val string) {
@@ -91,21 +123,39 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 				mod = ModeString
 				msg = ""
 				ign = true
-				sval.Set("")
+				sv.Set("")
 				mut.Unlock()
 				go tik()
 			}()
 			go tik()
 			<-done
-			val = sval.Get()
+			val = sv.Get()
 			return
 		},
 		Update: func(ev events.Event) {
 			switch mod {
+			case ModeMultipleChoice:
+				if pik == nil {
+					id := uuid.New().String()
+					pik = picker.New(id, msg, tik, thm, stores.New(id), fil, wdt, 3, pit, func(its []*picker.Item) {
+						var vals []string
+						for _, it := range its {
+							vals = append(vals, it.Id)
+						}
+						mcv.Set(vals)
+						done <- struct{}{}
+					})
+					if pik.Update != nil {
+						pik.OnMount()
+					}
+				}
+				if pik.Update != nil {
+					pik.Update(ev)
+				}
 			case ModeSingleChoice:
 				if mnu == nil {
 					id := uuid.New().String()
-					mnu = menu.New(id, msg, tik, thm, stores.New(id), fil, wdt, 3, its)
+					mnu = menu.New(id, msg, tik, thm, stores.New(id), fil, wdt, 3, mit)
 					if mnu.Update != nil {
 						mnu.OnMount()
 					}
@@ -118,47 +168,49 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 				case events.Is(ev, keys.Enter):
 					done <- struct{}{}
 				case events.Is(ev, 'y'):
-					bval.Set(true)
+					bv.Set(true)
 					done <- struct{}{}
 				case events.Is(ev, 'n'):
-					bval.Set(false)
+					bv.Set(false)
 					done <- struct{}{}
 				case events.Is(ev, keys.ArrowLeft...) ||
 					events.Is(ev, keys.CtrlArrowLeft...) ||
 					events.Is(ev, keys.ArrowRight...) ||
 					events.Is(ev, keys.CtrlArrowRight...):
-					bval.Set(!bval.Get())
+					bv.Set(!bv.Get())
 				}
 			case ModeString:
 				switch true {
 				case events.Is(ev, keys.Enter):
 					done <- struct{}{}
 				case events.Is(ev, keys.Escape):
-					sval.Set("")
+					sv.Set("")
 					done <- struct{}{}
 				case events.Is(ev, keys.Backspace):
-					if c := len(sval.Get()); c > 0 {
-						sval.Set(sval.Get()[:c-1])
+					if c := len(sv.Get()); c > 0 {
+						sv.Set(sv.Get()[:c-1])
 					}
 				case events.Is(ev, keys.CtrlBackspace):
-					if c := len(sval.Get()); c > 0 {
+					if c := len(sv.Get()); c > 0 {
 						var off int
 						for i := c - 1; i >= 0; i-- {
-							if ch := sval.Get()[i]; ch == ' ' {
+							if ch := sv.Get()[i]; ch == ' ' {
 								off = i
 								break
 							}
 
 						}
-						sval.Set(sval.Get()[:off])
+						sv.Set(sv.Get()[:off])
 					}
 				default:
-					sval.Set(text.Printable(sval.Get() + string(ev.Data)))
+					sv.Set(text.Printable(sv.Get() + string(ev.Data)))
 				}
 			}
 		},
 		Render: func(ev events.Event) string {
 			switch mod {
+			case ModeMultipleChoice:
+				return pik.Render(ev)
 			case ModeSingleChoice:
 				return mnu.Render(ev)
 			case ModeBoolean:
@@ -167,15 +219,15 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 					Theme:  thm,
 					Width:  wdt,
 					Filler: fil,
-					Value:  bval.Get(),
+					Value:  bv.Get(),
 				})
 			case ModeString:
-				return draw.Input(draw.InputOptions{
+				return draw.TextInput(draw.TextInputOptions{
 					Title:  msg,
 					Theme:  thm,
 					Width:  wdt,
 					Filler: fil,
-					Value:  sval.Get(),
+					Value:  sv.Get(),
 				})
 			}
 			return ""

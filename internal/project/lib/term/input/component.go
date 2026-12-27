@@ -6,7 +6,8 @@ import (
 
 type Component struct {
 	components.Component
-	Text         func(msg string) (val string)
-	Confirm      func(msg string) (val bool)
-	SingleChoice func(msg string, opts []Option) (val string)
+	Text           func(msg string) (val string)
+	Confirm        func(msg string) (val bool)
+	SingleChoice   func(msg string, opts []Option) (val string)
+	MultipleChoice func(msg string, opts []Option) (vals []string)
 }

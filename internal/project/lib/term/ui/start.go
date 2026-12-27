@@ -16,6 +16,7 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/args"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/commands"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/components"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/draw"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/events"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/input"
@@ -42,8 +43,7 @@ func Start(cnf func(opt Options) Configuration) {
 	}
 	fil := "•"
 	cod := stores.New(0)
-	wrk := workspaces.New()
-	foc := stores.New("")
+	ws := workspaces.New()
 	dis := make(chan events.Event, 1)
 	tik := func() { events.Tick(dis) }
 	flag.Parse()
@@ -54,6 +54,8 @@ func Start(cnf func(opt Options) Configuration) {
 			Interactive: true,
 			Code:        cod,
 		})
+		foc := cfv.Focus
+		de := cfv.DumpEvent
 		var wdt int
 		if wdt = cfv.Width; wdt <= 0 {
 			wdt = 73
@@ -89,7 +91,7 @@ func Start(cnf func(opt Options) Configuration) {
 		animations.Register("pointer", 1*time.Second, "▶", "▷")
 		animations.Register("spinner", 300*time.Millisecond, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
 		animations.Register("spinner/slow", 2*time.Second, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
-		workspaces.Append(wrk, &components.Component{
+		workspaces.Append(ws, &components.Component{
 			Update: func(ev events.Event) {
 				if events.Is(ev, keys.CtrlC) {
 					apps.Stop(app)
@@ -97,11 +99,18 @@ func Start(cnf func(opt Options) Configuration) {
 				}
 			},
 		})
-		workspaces.Append(wrk, &l.Component)
-		workspaces.Append(wrk, &h.Component)
-		workspaces.Append(wrk, &m.Component)
-		workspaces.Append(wrk, &i.Component)
-		apps.Start(app, dis, wrk, stk.Layout)
+		workspaces.Append(ws, &l.Component)
+		workspaces.Append(ws, &h.Component)
+		workspaces.Append(ws, &m.Component)
+		workspaces.Append(ws, &i.Component)
+		if de {
+			workspaces.Append(ws, &components.Component{
+				Render: func(ev events.Event) string {
+					return draw.Dump(ev)
+				},
+			})
+		}
+		apps.Start(app, dis, ws, stk.Layout)
 		apps.Stop(app)
 		return
 	}

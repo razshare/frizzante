@@ -101,16 +101,30 @@ func main() {
 	e := stores.New(can)
 	ui.Start(func(opt ui.Options) ui.Configuration {
 		tik := opt.Ticker
-		itr := opt.Interactive
+		intr := opt.Interactive
 		cod := opt.Code
 		return ui.Configuration{
 			Cancel: e,
 			Logo:   l,
 			Theme:  t,
+			Focus:  foc,
 			In:     os.Stdin,
 			Out:    os.Stdout,
 			Items: func(h *history.Component, i *input.Component) []*menu.Item {
 				return []*menu.Item{
+					{
+						Id:     "asd",
+						Render: func() string { return "asd" },
+						OnActivate: func() {
+							its := i.MultipleChoice("pick a few items", []input.Option{
+								{Value: "1", Label: "first choice"},
+								{Value: "2", Label: "second choice"},
+							})
+							for _, id := range its {
+								h.Info(fmt.Sprintf("picked %s", id))
+							}
+						},
+					},
 					{
 						Id: "configure",
 						Render: func() string {
@@ -122,6 +136,8 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("configure")
+							go tik()
+							h.Info("configuring project...")
 							if !actions.ConfigureProject(context.Background(), h, *f.Tags, *f.Go, *f.Bun, *f.Air) {
 								cod.Set(1)
 							}
@@ -139,6 +155,8 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("migrate")
+							go tik()
+							h.Info("migrating database...")
 							if !actions.Migrate(context.Background(), h, *f.Tags, *f.Go, args.Cut(1)...) {
 								cod.Set(1)
 							}
@@ -166,6 +184,7 @@ func main() {
 								return
 							}
 							cmd.Set("dev")
+							go tik()
 							if !actions.Dev(c.Get(), h, *f.Air, *f.Bun) {
 								cod.Set(1)
 							}
@@ -185,6 +204,8 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("install")
+							go tik()
+							h.Info("installing packages...")
 							if !actions.Install(context.Background(), h, *f.Go, *f.Bun) {
 								cod.Set(1)
 							}
@@ -202,6 +223,8 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("update")
+							go tik()
+							h.Info("updating packages...")
 							if !actions.Update(c.Get(), h, *f.Go, *f.Bun) {
 								cod.Set(1)
 							}
@@ -219,9 +242,11 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("create")
+							go tik()
+							h.Info("creating project...")
 							var pnm string
 							if pnm = args.Get(1); pnm == "" {
-								if !itr {
+								if !intr {
 									h.Failure("project name cannot be blank")
 									return
 								}
@@ -230,7 +255,7 @@ func main() {
 									return
 								}
 							}
-							if !actions.GenerateProject(h, i, efs, []string{}, pnm, *f.ProjectType, itr) {
+							if !actions.GenerateProject(h, i, efs, []string{}, pnm, *f.ProjectType, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -247,6 +272,8 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("clean")
+							go tik()
+							h.Info("cleaning packages...")
 							if !actions.CleanProject(c.Get(), h, *f.Go) {
 								cod.Set(1)
 							}
@@ -264,6 +291,8 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("package")
+							go tik()
+							h.Info("packaging project...")
 							if !actions.Package(c.Get(), h, *f.Bun) {
 								cod.Set(1)
 							}
@@ -281,6 +310,8 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("build")
+							go tik()
+							h.Info("building packages...")
 							if !actions.Build(context.Background(), h, *f.Tags, *f.Go, *f.Bun, *f.Output) {
 								cod.Set(1)
 							}
@@ -298,6 +329,8 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("prebuild")
+							go tik()
+							h.Info("running prebuild checkpoint...")
 							if !actions.Prebuild(context.Background(), h, *f.Tags, *f.Go, args.Cut(1)...) {
 								cod.Set(1)
 							}
@@ -315,6 +348,8 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("postbuild")
+							go tik()
+							h.Info("running postbuild checkpoint...")
 							if !actions.Postbuild(context.Background(), h, *f.Tags, *f.Go, args.Cut(1)...) {
 								cod.Set(1)
 							}
@@ -332,6 +367,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("check")
+							go tik()
 							h.Info("checking code...")
 							if actions.Check(context.Background(), h, *f.Go, *f.Bun, *f.Incremental) {
 								h.Success("code looks fine")
@@ -352,6 +388,8 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("test")
+							go tik()
+							h.Info("running tests...")
 							if !actions.Test(c.Get(), h, *f.Go) {
 								cod.Set(1)
 							}
@@ -400,19 +438,26 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/schema")
-							if !actions.GenerateSchema(c.Get(), h, i, *f.Sqlc, *f.SqlcYaml, itr) {
+							if !actions.GenerateSchema(c.Get(), h, i, *f.Sqlc, *f.SqlcYaml, intr) {
 								cod.Set(1)
 							}
 							go tik()
 						},
 					},
 					{
-						Id:     "generate/snapshot",
-						Render: func() string { return "generate snapshot" },
+						Id: "generate/snapshot",
+						Render: func() string {
+							if cmd.Get() == "generate/snapshot" {
+								return fmt.Sprintf("generating snapshot...%s", animations.Frame("spinner", tik))
+							}
+							return "generate snapshot"
+						},
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/snapshot")
-							if !actions.GenerateSnapshot(h, i, args.Get(1), itr) {
+							go tik()
+							h.Info("generating snapshot...")
+							if !actions.GenerateSnapshot(h, i, args.Get(1), intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -424,7 +469,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/web/makefile")
-							if !actions.GenerateWebMakefile(h, i, efs, itr) {
+							if !actions.GenerateWebMakefile(h, i, efs, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -436,7 +481,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/term/makefile")
-							if !actions.GenerateTermMakefile(h, i, efs, itr) {
+							if !actions.GenerateTermMakefile(h, i, efs, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -455,11 +500,18 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/binary/air",
-						Render: func() string { return "generate air binary" },
+						Id: "generate/binary/air",
+						Render: func() string {
+							if cmd.Get() == "generate/binary/air" {
+								return fmt.Sprintf("generating air binary...%s", animations.Frame("spinner", tik))
+							}
+							return "generate air binary"
+						},
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/binary/air")
+							go tik()
+							h.Info("generating air binary...")
 							if actions.GenerateAir(h, *f.Air) {
 								cod.Set(1)
 							}
@@ -467,11 +519,18 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/binary/sqlc",
-						Render: func() string { return "generate sqlc binary" },
+						Id: "generate/binary/sqlc",
+						Render: func() string {
+							if cmd.Get() == "generate/binary/sqlc" {
+								return fmt.Sprintf("generating sqlc binary...%s", animations.Frame("spinner", tik))
+							}
+							return "generate sqlc binary"
+						},
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/binary/sqlc")
+							go tik()
+							h.Info("generating sqlc binary...")
 							if actions.GenerateSqlc(h, *f.Sqlc) {
 								cod.Set(1)
 							}
@@ -479,11 +538,18 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/binary/bun",
-						Render: func() string { return "generate bun binary" },
+						Id: "generate/binary/bun",
+						Render: func() string {
+							if cmd.Get() == "generate/binary/bun" {
+								return fmt.Sprintf("generating bun binary...%s", animations.Frame("spinner", tik))
+							}
+							return "generate bun binary"
+						},
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/binary/bun")
+							go tik()
+							h.Info("generating bun binary...")
 							if actions.GenerateBun(h, *f.Bun) {
 								cod.Set(1)
 							}
@@ -496,7 +562,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/go/web")
-							if !actions.GenerateGoWeb(c.Get(), h, i, *f.Go, efs, itr) {
+							if !actions.GenerateGoWeb(c.Get(), h, i, *f.Go, efs, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -508,7 +574,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/app/web")
-							if !actions.GenerateAppWeb(h, i, efs, itr) {
+							if !actions.GenerateAppWeb(h, i, efs, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -520,7 +586,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/term")
-							if !actions.GenerateTerm(h, i, efs, itr) {
+							if !actions.GenerateTerm(h, i, efs, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -532,7 +598,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/databases")
-							if !actions.GenerateDatabases(h, i, efs, itr) {
+							if !actions.GenerateDatabases(h, i, efs, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -544,7 +610,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/files")
-							if !actions.GenerateFiles(h, i, efs, itr) {
+							if !actions.GenerateFiles(h, i, efs, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -556,7 +622,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/embeds")
-							if !actions.GenerateEmbeds(h, i, efs, itr) {
+							if !actions.GenerateEmbeds(h, i, efs, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -568,7 +634,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/icons")
-							if !actions.GenerateIcons(c.Get(), h, i, *f.Bun, efs, itr) {
+							if !actions.GenerateIcons(c.Get(), h, i, *f.Bun, efs, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -580,7 +646,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/csr")
-							if !actions.GenerateCsr(h, i, efs, itr) {
+							if !actions.GenerateCsr(h, i, efs, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -592,7 +658,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/ssr")
-							if !actions.GenerateSsr(h, i, efs, itr) {
+							if !actions.GenerateSsr(h, i, efs, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -604,7 +670,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/app")
-							if !actions.GenerateApp(h, i, efs, itr) {
+							if !actions.GenerateApp(h, i, efs, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -621,6 +687,8 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("format")
+							go tik()
+							h.Info("formatting code...")
 							if !actions.Format(c.Get(), h, *f.Go, *f.Bun) {
 								cod.Set(1)
 							}

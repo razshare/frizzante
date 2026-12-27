@@ -6,16 +6,16 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/components"
 )
 
-func Append(scr *Workspace, it *components.Component) (rm func()) {
-	scr.Mutex.Lock()
-	defer scr.Mutex.Unlock()
-	scr.Items = append(scr.Items, it)
+func Append(ws *Workspace, com *components.Component) (rm func()) {
+	ws.Mutex.Lock()
+	defer ws.Mutex.Unlock()
+	ws.Items = append(ws.Items, com)
 	rm = func() {
-		scr.Mutex.Lock()
-		defer scr.Mutex.Unlock()
-		for i, com := range scr.Items {
-			if com == it {
-				scr.Items = slices.Delete(scr.Items, i, i+1)
+		ws.Mutex.Lock()
+		defer ws.Mutex.Unlock()
+		for i, it := range ws.Items {
+			if it == it {
+				ws.Items = slices.Delete(ws.Items, i, i+1)
 				return
 			}
 		}

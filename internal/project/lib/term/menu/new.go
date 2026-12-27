@@ -15,7 +15,7 @@ import (
 func New(
 	id string,
 	ttl string,
-	tik events.Ticker,
+	_ events.Ticker,
 	thm console.Theme,
 	foc stores.Store[string],
 	fil string,
@@ -29,10 +29,10 @@ func New(
 	}
 	var v = View{End: hgt}
 	var dsb bool
-	var src string
+	var srv string
 	var pos int
-	var fltrd []*Item
-	var find = func(val string) (res []*Item) {
+	var flt []*Item
+	var src = func(val string) (res []*Item) {
 		for _, it := range its {
 			if strings.Contains(it.Render(), val) {
 				res = append(res, it)
@@ -40,9 +40,17 @@ func New(
 		}
 		return
 	}
+	var find = func(id string) Item {
+		for _, it := range flt {
+			if id == it.Id {
+				return *it
+			}
+		}
+		return Item{}
+	}
 	return &Component{
 		Id:      id,
-		OnMount: func() { fltrd = append(fltrd, its...) },
+		OnMount: func() { flt = append(flt, its...) },
 		Update: func(ev events.Event) {
 			defer func() { dsb = foc.Get() != id }()
 			if c := len(its); c > 0 {
@@ -53,54 +61,54 @@ func New(
 			if !dsb {
 				switch true {
 				case events.Is(ev, keys.Enter):
-					for i, it := range fltrd {
+					for i, it := range flt {
 						if i != pos {
 							continue
 						}
-						src = ""
-						fltrd = find(src)
+						srv = ""
+						flt = src(srv)
 						if it.OnActivate != nil {
 							go it.OnActivate()
 						}
 						break
 					}
 				case events.Is(ev, keys.ArrowDown...):
-					pos = (pos + 1) % len(fltrd)
+					pos = (pos + 1) % len(flt)
 				case events.Is(ev, keys.ArrowUp...):
 					if pos <= 0 {
-						pos = len(fltrd) - 1
+						pos = len(flt) - 1
 					} else {
 						pos = pos - 1
 					}
 				case events.Is(ev, keys.Backspace):
-					if c := len(src); c > 0 {
-						src = src[:c-1]
-						fltrd = find(src)
-						if len(fltrd) != len(its) {
+					if c := len(srv); c > 0 {
+						srv = srv[:c-1]
+						flt = src(srv)
+						if len(flt) != len(its) {
 							pos = 0
 						}
 					}
 				case events.Is(ev, keys.CtrlBackspace):
-					if c := len(src); c > 0 {
+					if c := len(srv); c > 0 {
 						var coff int
 						for i := c - 1; i >= 0; i-- {
-							if chr := src[i]; chr == ' ' {
+							if chr := srv[i]; chr == ' ' {
 								coff = i
 								break
 							}
 						}
-						src = src[:coff]
-						fltrd = find(src)
-						if len(fltrd) != len(its) {
+						srv = srv[:coff]
+						flt = src(srv)
+						if len(flt) != len(its) {
 							pos = 0
 						}
 					}
 				default:
 					if cnt := text.Printable(string(ev.Data)); cnt != "" {
-						src += cnt
+						srv += cnt
 					}
-					fltrd = find(src)
-					if len(fltrd) != len(its) {
+					flt = src(srv)
+					if len(flt) != len(its) {
 						pos = 0
 					}
 				}
@@ -114,31 +122,31 @@ func New(
 				v.Start = pos
 				v.End = pos + hgt
 			}
-			if c := len(fltrd); v.End > c {
+			if c := len(flt); v.End > c {
 				v.End = c
 				v.Start = v.End - hgt
 			}
 			if v.End < hgt {
-				v.End = min(hgt, len(fltrd))
+				v.End = min(hgt, len(flt))
 			}
 			if v.Start < 0 {
 				v.Start = 0
 			}
-			for i, it := range fltrd {
+			for i, it := range flt {
 				it.Highlighted = i == pos
 			}
 			var lst []draw.ListItem
-			for _, it := range fltrd[v.Start:v.End] {
+			for _, it := range flt[v.Start:v.End] {
 				lst = append(lst, it.ListItem)
 			}
 			return draw.List(draw.ListOptions{
 				Items: lst,
 				RenderHeader: func() string {
 					var val string
-					if src == "" {
+					if val == "" {
 						val = fmt.Sprintf(" %stype to search", draw.Color(thm.Hint))
 					} else {
-						val = fmt.Sprintf(" %s%s", draw.Color(thm.UserInput), src)
+						val = fmt.Sprintf(" %s%s", draw.Color(thm.UserInput), val)
 					}
 					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
 						"%s│ ⛶→%s %s%s %s⁋/>%s%s ",
@@ -162,7 +170,7 @@ func New(
 					if it.Render == nil {
 						it.Render = func() string { return "" }
 					}
-					if it.Highlighted {
+					if find(it.Id).Highlighted {
 						if dsb {
 							p = fmt.Sprintf("%s◈%s", draw.Color(thm.UserInput), draw.Bleach)
 						} else {
@@ -174,7 +182,7 @@ func New(
 					var cnt string
 					if dsb {
 						cnt = fmt.Sprintf("%s%s%s", draw.Color(thm.UserInput), it.Render(), draw.Bleach)
-					} else if it.Highlighted {
+					} else if find(it.Id).Highlighted {
 						cnt = fmt.Sprintf("%s%s%s", draw.Color(thm.Primary), it.Render(), draw.Bleach)
 					} else {
 						cnt = fmt.Sprintf("%s%s%s", draw.Color(thm.UserInput), it.Render(), draw.Bleach)
@@ -185,7 +193,7 @@ func New(
 					))
 				},
 				RenderBottomHint: func() string {
-					if v.End >= len(fltrd) {
+					if v.End >= len(flt) {
 						return ""
 					}
 					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(

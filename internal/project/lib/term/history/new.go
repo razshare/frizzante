@@ -4,6 +4,7 @@ import (
 	"fmt"
 	colors "image/color"
 	"sync"
+	"uuid"
 
 	"github.com/razshare/frizzante/v2/internal/project/lib/stores"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/console"
@@ -36,7 +37,7 @@ func New(
 		mut.Lock()
 		defer mut.Unlock()
 		for _, val := range text.WrapIntoLines(true, wdt-dlt, msg) {
-			its = append(its, &Item{Render: func() string { return draw.Success(thm, val) }})
+			its = append(its, &Item{Id: uuid.NewV4().String(), Render: func() string { return draw.Success(thm, val) }})
 		}
 		go tik()
 	}
@@ -44,7 +45,7 @@ func New(
 		mut.Lock()
 		defer mut.Unlock()
 		for _, val := range text.WrapIntoLines(true, wdt-dlt, msg) {
-			its = append(its, &Item{Render: func() string { return draw.Failure(thm, val) }})
+			its = append(its, &Item{Id: uuid.NewV4().String(), Render: func() string { return draw.Failure(thm, val) }})
 		}
 		go tik()
 	}
@@ -52,7 +53,7 @@ func New(
 		mut.Lock()
 		defer mut.Unlock()
 		for _, val := range text.WrapIntoLines(true, wdt-dlt, msg) {
-			its = append(its, &Item{Render: func() string { return draw.Warning(thm, val) }})
+			its = append(its, &Item{Id: uuid.NewV4().String(), Render: func() string { return draw.Warning(thm, val) }})
 		}
 		go tik()
 	}
@@ -60,7 +61,7 @@ func New(
 		mut.Lock()
 		defer mut.Unlock()
 		for _, val := range text.WrapIntoLines(true, wdt-dlt, msg) {
-			its = append(its, &Item{Render: func() string { return draw.Tip(thm, val) }})
+			its = append(its, &Item{Id: uuid.NewV4().String(), Render: func() string { return draw.Tip(thm, val) }})
 		}
 		go tik()
 	}
@@ -68,9 +69,17 @@ func New(
 		mut.Lock()
 		defer mut.Unlock()
 		for _, val := range text.WrapIntoLines(true, wdt-dlt, msg) {
-			its = append(its, &Item{Render: func() string { return draw.Info(thm, val) }})
+			its = append(its, &Item{Id: uuid.NewV4().String(), Render: func() string { return draw.Info(thm, val) }})
 		}
 		go tik()
+	}
+	var find = func(id string) Item {
+		for _, it := range its {
+			if id == it.Id {
+				return *it
+			}
+		}
+		return Item{}
 	}
 	return &Component{
 		Id:      id,
@@ -142,7 +151,7 @@ func New(
 				Items: lst,
 				RenderHeader: func() string {
 					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
-						"%s│ %s⏱ %s%s ",
+						"%s│%s⌛︎ %s%s ",
 						draw.Color(thm.Info), draw.Bold, ttl, draw.Bleach,
 					))
 				},
@@ -157,7 +166,7 @@ func New(
 				},
 				RenderItem: func(it draw.ListItem) (value string) {
 					var pnt string
-					if it.Highlighted {
+					if find(it.Id).Highlighted {
 						var clr colors.RGBA
 						if dsb {
 							clr = thm.Hint
@@ -187,7 +196,7 @@ func New(
 				},
 				RenderFooter: func() string {
 					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
-						"%s│ %s↑ up • ↓ down • enter submit • esc back%s ",
+						"%s│ %s↑ up • ↓ down • esc/enter back to menu%s ",
 						draw.Color(thm.Info), draw.Color(thm.Hint), draw.Bleach,
 					))
 				},

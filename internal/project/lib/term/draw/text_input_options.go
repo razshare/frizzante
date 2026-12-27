@@ -4,7 +4,7 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/console"
 )
 
-type InputOptions struct {
+type TextInputOptions struct {
 	Title       string
 	Theme       console.Theme
 	RenderTitle func(title string) string
