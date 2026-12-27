@@ -94,6 +94,10 @@ func Start(cnf func(opt Options) Configuration) {
 		workspaces.Append(ws, &components.Component{
 			Update: func(ev events.Event) {
 				if events.Is(ev, keys.CtrlC) {
+					if can := cfv.Cancel.Get(); can != nil {
+						can()
+					}
+					commands.Group.Wait()
 					apps.Stop(app)
 					os.Exit(0)
 				}
