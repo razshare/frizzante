@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/razshare/frizzante/v2/history"
-	"github.com/razshare/frizzante/v2/input"
 	"github.com/razshare/frizzante/v2/internal/project/lib/files"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/history"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/input"
 )
 
 func GenerateSnapshot(

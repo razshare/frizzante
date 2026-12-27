@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "debug main.go",
+      "type": "go",
+      "request": "launch",
+      "mode": "auto",
+      "program": "${workspaceFolder}/main.go",
+      "buildFlags": "-tags=trace",
+      "env": { "DEV": "1" },
+      "args": ["ui"]
+    }
+  ]
+}

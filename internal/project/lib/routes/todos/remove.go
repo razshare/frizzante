@@ -3,7 +3,6 @@ package todos
 import (
 	"net/http"
 
-	"github.com/razshare/frizzante/v2/internal/project/lib/keys"
 	"github.com/razshare/frizzante/v2/internal/project/lib/schema"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/receive"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/routes"
@@ -16,7 +15,7 @@ func Remove(queries *schema.Queries) routes.Handler {
 			Id string `form:"id"`
 		}
 		context := request.Context()
-		session := scope[keys.Session].(schema.Session)
+		session := scope[scopes.Session].(schema.Session)
 		_ = receive.Form(request, &form)
 		_ = queries.RemoveTodosByIdAndSessionId(context, schema.RemoveTodosByIdAndSessionIdParams{
 			ID:        form.Id,

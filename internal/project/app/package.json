@@ -13,7 +13,7 @@
         "eslint-plugin-svelte": "3.24.1",
         "prettier": "3.10.3",
         "prettier-plugin-svelte": "4.2.0",
-        "sass-embedded": "2.3.0",
+        "sass-embedded": "1.108.2",
         "svelte": "5.63.0",
         "svelte-check": "4.8.2",
         "typescript": "6.0.3",

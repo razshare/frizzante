@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/razshare/frizzante/v2/console"
-	"github.com/razshare/frizzante/v2/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/files"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/console"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/security"
 	"github.com/razshare/frizzante/v2/paths"
 )

@@ -3,7 +3,6 @@ package todos
 import (
 	"net/http"
 
-	"github.com/razshare/frizzante/v2/internal/project/lib/keys"
 	"github.com/razshare/frizzante/v2/internal/project/lib/schema"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/routes"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/scopes"
@@ -15,7 +14,7 @@ import (
 func View(queries *schema.Queries, render renders.Render) routes.Handler {
 	return func(scope scopes.Scope, request *http.Request, writer http.ResponseWriter) {
 		context := request.Context()
-		session := scope[keys.Session].(schema.Session)
+		session := scope[scopes.Session].(schema.Session)
 		todos, _ := queries.FindTodosBySessionId(context, session.ID)
 		_ = queries.ModifySessionById(context, schema.ModifySessionByIdParams{
 			ID: session.ID,

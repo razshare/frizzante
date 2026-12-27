@@ -4,7 +4,7 @@ import (
 	"embed"
 	"strings"
 
-	"github.com/razshare/frizzante/v2/history"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/history"
 )
 
 func Version(h *history.Component, efs embed.FS) (ok bool) {

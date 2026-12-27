@@ -7,10 +7,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/razshare/frizzante/v2/history"
-	"github.com/razshare/frizzante/v2/input"
 	"github.com/razshare/frizzante/v2/internal/project/lib/embeds"
 	"github.com/razshare/frizzante/v2/internal/project/lib/files"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/history"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/input"
 )
 
 func Copy(
@@ -18,7 +18,7 @@ func Copy(
 	efs embed.FS, ign []string, f, t string,
 	intr bool,
 ) (ok bool) {
-	if files.IsDirectory(t) {
+	if files.IsDirectory(t) || files.IsFile(t) {
 		if !intr {
 			h.Failure(fmt.Sprintf("%s already exists", t))
 			return

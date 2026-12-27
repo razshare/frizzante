@@ -3,7 +3,6 @@ package todos
 import (
 	"net/http"
 
-	"github.com/razshare/frizzante/v2/internal/project/lib/keys"
 	"github.com/razshare/frizzante/v2/internal/project/lib/schema"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/receive"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/routes"
@@ -17,7 +16,7 @@ func Toggle(queries *schema.Queries) routes.Handler {
 			Value int64  `form:"value"`
 		}
 		context := request.Context()
-		session := scope[keys.Session].(schema.Session)
+		session := scope[scopes.Session].(schema.Session)
 		_ = receive.Form(request, &form)
 		_ = queries.ToggleTodosByIdAndSessionId(context, schema.ToggleTodosByIdAndSessionIdParams{
 			ID:        form.Id,

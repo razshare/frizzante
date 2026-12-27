@@ -4,7 +4,6 @@ import (
 	"net/http"
 
 	uuid "github.com/nu7hatch/gouuid"
-	"github.com/razshare/frizzante/v2/internal/project/lib/keys"
 	"github.com/razshare/frizzante/v2/internal/project/lib/schema"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/receive"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/routes"
@@ -17,7 +16,7 @@ func Add(queries *schema.Queries) routes.Handler {
 			Description string `form:"description"`
 		}
 		context := request.Context()
-		session := scope[keys.Session].(schema.Session)
+		session := scope[scopes.Session].(schema.Session)
 		_ = receive.Form(request, &form)
 		if form.Description == "" {
 			session.Error = "description cannot be empty"

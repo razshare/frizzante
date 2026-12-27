@@ -1,0 +1,141 @@
+package ui
+
+import (
+	"context"
+	"flag"
+	"log"
+	"os"
+	"os/signal"
+	"sync"
+	"syscall"
+	"time"
+
+	"github.com/razshare/frizzante/v2/internal/project/lib/stores"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/animations"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/apps"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/args"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/commands"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/components"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/events"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/history"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/input"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/keys"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/layouts/stacks"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/logo"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/menu"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/workspaces"
+)
+
+func Start(cnf func(opt Options) Configuration) {
+	var stk *stacks.Stack
+	var h *history.Component
+	alias := func(val string) (id string) {
+		switch val {
+		case "c":
+			id = "create"
+		case "v":
+			id = "version"
+		default:
+			id = val
+		}
+		return
+	}
+	fil := "•"
+	wdt := 73
+	cod := stores.New(0)
+	wrk := workspaces.New()
+	foc := stores.New("")
+	dis := make(chan events.Event, 1)
+	tik := func() { events.Tick(dis) }
+	flag.Parse()
+	args.Parse()
+	if args.Get(0) == "ui" {
+		cfv := cnf(Options{
+			Ticker:      tik,
+			Interactive: true,
+			Code:        cod,
+		})
+		in := cfv.In
+		out := cfv.Out
+		logd := cfv.Logo
+		var err error
+		var app *apps.App
+		if app, err = apps.New(dis, in, out); err != nil {
+			log.Fatal(err)
+		}
+		thm := cfv.Theme
+		i := input.New(tik, thm, fil, wdt)
+		l := logo.New(thm, logd)
+		stk = stacks.New()
+		var hh int
+		if hh = cfv.HistoryHeight; hh <= 0 {
+			hh = 5
+		}
+		var mh int
+		if mh = cfv.MenuHeight; mh <= 0 {
+			mh = 5
+		}
+		h = history.New("history", "history", tik, thm, foc, fil, wdt, hh)
+		its := cfv.Items(h, i)
+		m := menu.New("menu", "menu", tik, thm, foc, fil, wdt, mh, its)
+		foc.Subscribe(func(val string) {
+			if val == "" {
+				foc.Set("menu")
+			}
+		})
+		animations.Register("pointer", 1*time.Second, "▶", "▷")
+		animations.Register("spinner", 300*time.Millisecond, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
+		animations.Register("spinner/slow", 2*time.Second, "⯌ ", "⯏ ", "⯎ ", "⯍ ")
+		workspaces.Append(wrk, &components.Component{
+			Update: func(ev events.Event) {
+				if events.Is(ev, keys.CtrlC) {
+					apps.Stop(app)
+					os.Exit(0)
+				}
+			},
+		})
+		workspaces.Append(wrk, &l.Component)
+		workspaces.Append(wrk, &h.Component)
+		workspaces.Append(wrk, &m.Component)
+		workspaces.Append(wrk, &i.Component)
+		apps.Start(app, dis, wrk, stk.Layout)
+		apps.Stop(app)
+		return
+	}
+	sig, stp := signal.NotifyContext(
+		context.Background(),
+		syscall.SIGINT,
+		syscall.SIGTERM,
+		syscall.SIGQUIT,
+		syscall.SIGKILL,
+	)
+	defer stp()
+	tik = func() {}
+	cfv := cnf(Options{Ticker: tik, Code: cod})
+	out := cfv.Out
+	thm := cfv.Theme
+	h = history.Proxy(thm, out)
+	i := input.New(tik, thm, fil, wdt)
+	its := cfv.Items(h, i)
+	for _, it := range its {
+		if it != nil && it.Id == alias(args.Get(0)) {
+			var group sync.WaitGroup
+			group.Go(func() {
+				<-sig.Done()
+				if can := cfv.Cancel.Get(); can != nil {
+					can()
+				}
+				commands.Group.Wait()
+				os.Exit(0)
+			})
+			if it.OnActivate != nil {
+				it.OnActivate()
+			}
+			os.Exit(cod.Get())
+		}
+	}
+	flag.PrintDefaults()
+	println("  ui")
+	println("        enters tui mode")
+	return
+}
