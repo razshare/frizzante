@@ -56,6 +56,7 @@ func main() {
 			Cancel: e,
 			Logo:   l,
 			Theme:  t,
+			Focus:  foc,
 			In:     os.Stdin,
 			Out:    os.Stdout,
 			Items: func(h *history.Component, i *input.Component) []*menu.Item {
