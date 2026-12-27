@@ -66,7 +66,7 @@ func Start(cnf func(opt Options) Configuration) {
 		}
 		var mh int
 		if mh = cfv.MenuHeight; mh <= 0 {
-			mh = 5
+			mh = 4
 		}
 		in := cfv.In
 		out := cfv.Out
