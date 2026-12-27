@@ -5,7 +5,7 @@ tmp_dir = ".gen/tmp"
 [build]
 args_bin = []
 entrypoint = ".start"
-cmd = "go build -tags=use_disk,trace -o .start ."
+cmd = "go build -tags=\"use_disk,trace\" -o .start ."
 delay = 50
 exclude_dir = ["app", ".gen", ".git", ".github", "lib/core/ssr/app"]
 exclude_file = []
@@ -29,7 +29,7 @@ stop_on_error = false
 
 [build.windows]
 entrypoint = ".start.exe"
-cmd = "go build -tags=use_disk,trace -o .start.exe ."
+cmd = "go build -tags=\"use_disk,trace\" -o .start.exe ."
 exclude_dir = ["app", ".gen", ".git", ".github", "lib/core/ssr/app"]
 
 [color]
