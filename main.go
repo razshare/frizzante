@@ -503,6 +503,18 @@ func main() {
 						},
 					},
 					{
+						Id:     "generate/package/term",
+						Render: func() string { return "generate term package" },
+						OnActivate: func() {
+							defer cmd.Set("")
+							cmd.Set("generate/package/term")
+							if !actions.GenerateTerm(h, i, efs, itr) {
+								cod.Set(1)
+							}
+							go tik()
+						},
+					},
+					{
 						Id:     "generate/package/databases",
 						Render: func() string { return "generate databases package" },
 						OnActivate: func() {
