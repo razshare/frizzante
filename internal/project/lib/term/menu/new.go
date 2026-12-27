@@ -149,7 +149,7 @@ func New(
 						val = fmt.Sprintf(" %s%s", draw.Color(thm.UserInput), val)
 					}
 					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
-						"%s│ ⛶→%s %s%s %s⁋/>%s%s ",
+						"%s│%s ⛶ %s%s %s⁋/>%s%s ",
 						draw.Color(thm.Secondary), draw.Bold, ttl, draw.Bleach, draw.Color(thm.Hint),
 						val, draw.Bleach,
 					))

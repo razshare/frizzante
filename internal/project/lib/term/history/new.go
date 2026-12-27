@@ -152,7 +152,7 @@ func New(
 				Items: lst,
 				RenderHeader: func() string {
 					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
-						"%s│%s⌛︎ %s%s ",
+						"%s│%s ⴵ %s%s ",
 						draw.Color(thm.Info), draw.Bold, ttl, draw.Bleach,
 					))
 				},
