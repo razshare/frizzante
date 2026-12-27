@@ -62,7 +62,7 @@ func Start(cnf func(opt Options) Configuration) {
 		}
 		var hh int
 		if hh = cfv.HistoryHeight; hh <= 0 {
-			hh = 5
+			hh = 4
 		}
 		var mh int
 		if mh = cfv.MenuHeight; mh <= 0 {
