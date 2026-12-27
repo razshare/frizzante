@@ -22,4 +22,4 @@ Build production.
     frizzante build
     ```
 
-    This will create one executable `.gen/bin/start`.
+This will create one executable `.gen/bin/start`.
