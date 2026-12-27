@@ -7,6 +7,7 @@ import (
 	"uuid"
 
 	"github.com/razshare/frizzante/v2/internal/project/lib/stores"
+	"github.com/razshare/frizzante/v2/internal/project/lib/term/animations"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/console"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/draw"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/events"
@@ -140,8 +141,8 @@ func New(
 			if dsb {
 				ptr = "▶"
 			} else {
-				//ptr = animations.Frame("pointer", tik)
-				ptr = "▶"
+				ptr = animations.Frame("pointer", tik)
+				//ptr = "▶"
 			}
 			var lst []draw.ListItem
 			for _, it := range its[v.Start:v.End] {
