@@ -10,6 +10,7 @@ import (
 	"github.com/razshare/frizzante/v2/commands"
 	"github.com/razshare/frizzante/v2/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/files"
+	"github.com/razshare/frizzante/v2/platforms"
 	"github.com/razshare/frizzante/v2/tags"
 )
 
@@ -43,7 +44,11 @@ func Migrate(
 			}
 			margs = append(margs, fmt.Sprintf(".%smigrate", string(filepath.Separator)))
 			margs = append(margs, args...)
-			if !commands.Run(c, h, "", os.Environ(), g, margs...) {
+			env := os.Environ()
+			if p := platforms.Detect(); p == platforms.WindowsAmd64 || p == platforms.WindowsArm64 {
+				env = append(env, "CGO_ENABLED=1")
+			}
+			if !commands.Run(c, h, "", env, g, margs...) {
 				h.Failure("something went wrong while running migrations")
 				return
 			}
