@@ -1,3 +1,5 @@
+//go:build windows
+
 package commands
 
 import (
@@ -6,11 +8,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"syscall"
 
 	"github.com/razshare/frizzante/v2/internal/project/lib/files"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/history"
-	"github.com/razshare/frizzante/v2/platforms"
 )
 
 func Run(
@@ -53,13 +53,7 @@ func Run(
 	}()
 	go func() {
 		<-c.Done()
-		switch platforms.Detect() {
-		case platforms.WindowsAmd64,
-			platforms.WindowsArm64:
-			_ = cmd.Process.Kill()
-		default:
-			_ = cmd.Process.Signal(syscall.SIGTERM)
-		}
+		_ = cmd.Process.Kill()
 	}()
 	Group.Add(1)
 	defer Group.Done()
