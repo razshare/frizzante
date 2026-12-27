@@ -41,7 +41,6 @@ func Start(cnf func(opt Options) Configuration) {
 		return
 	}
 	fil := "•"
-	wdt := 73
 	cod := stores.New(0)
 	wrk := workspaces.New()
 	foc := stores.New("")
@@ -55,6 +54,18 @@ func Start(cnf func(opt Options) Configuration) {
 			Interactive: true,
 			Code:        cod,
 		})
+		var wdt int
+		if wdt = cfv.Width; wdt <= 0 {
+			wdt = 73
+		}
+		var hh int
+		if hh = cfv.HistoryHeight; hh <= 0 {
+			hh = 5
+		}
+		var mh int
+		if mh = cfv.MenuHeight; mh <= 0 {
+			mh = 5
+		}
 		in := cfv.In
 		out := cfv.Out
 		logd := cfv.Logo
@@ -67,14 +78,6 @@ func Start(cnf func(opt Options) Configuration) {
 		i := input.New(tik, thm, fil, wdt)
 		l := logo.New(thm, logd)
 		stk = stacks.New()
-		var hh int
-		if hh = cfv.HistoryHeight; hh <= 0 {
-			hh = 5
-		}
-		var mh int
-		if mh = cfv.MenuHeight; mh <= 0 {
-			mh = 5
-		}
 		h = history.New("history", "history", tik, thm, foc, fil, wdt, hh)
 		its := cfv.Items(h, i)
 		m := menu.New("menu", "menu", tik, thm, foc, fil, wdt, mh, its)
@@ -114,6 +117,10 @@ func Start(cnf func(opt Options) Configuration) {
 	cfv := cnf(Options{Ticker: tik, Code: cod})
 	out := cfv.Out
 	thm := cfv.Theme
+	var wdt int
+	if wdt = cfv.Width; wdt <= 0 {
+		wdt = 73
+	}
 	h = history.Proxy(thm, out)
 	i := input.New(tik, thm, fil, wdt)
 	its := cfv.Items(h, i)

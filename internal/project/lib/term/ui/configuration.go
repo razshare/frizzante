@@ -18,6 +18,7 @@ type Configuration struct {
 	Cancel        stores.Store[context.CancelFunc]
 	Items         func(h *history.Component, i *input.Component) []*menu.Item
 	Logo          string
+	Width         int
 	MenuHeight    int
 	HistoryHeight int
 }
