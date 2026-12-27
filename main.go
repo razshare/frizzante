@@ -113,19 +113,6 @@ func main() {
 			Items: func(h *history.Component, i *input.Component) []*menu.Item {
 				return []*menu.Item{
 					{
-						Id:     "asd",
-						Render: func() string { return "asd" },
-						OnActivate: func() {
-							its := i.MultipleChoice("pick a few items", []input.Option{
-								{Value: "1", Label: "first choice"},
-								{Value: "2", Label: "second choice"},
-							})
-							for _, id := range its {
-								h.Info(fmt.Sprintf("picked %s", id))
-							}
-						},
-					},
-					{
 						Id: "configure",
 						Render: func() string {
 							if cmd.Get() == "configure" {
