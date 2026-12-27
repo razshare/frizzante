@@ -491,12 +491,24 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/package/web",
-						Render: func() string { return "generate web package" },
+						Id:     "generate/package/go/web",
+						Render: func() string { return "generate go web package" },
 						OnActivate: func() {
 							defer cmd.Set("")
-							cmd.Set("generate/package/web")
-							if !actions.GenerateWeb(h, i, efs, itr) {
+							cmd.Set("generate/package/go/web")
+							if !actions.GenerateGoWeb(c.Get(), h, i, *f.Go, efs, itr) {
+								cod.Set(1)
+							}
+							go tik()
+						},
+					},
+					{
+						Id:     "generate/package/app/web",
+						Render: func() string { return "generate app web package" },
+						OnActivate: func() {
+							defer cmd.Set("")
+							cmd.Set("generate/package/app/web")
+							if !actions.GenerateAppWeb(h, i, efs, itr) {
 								cod.Set(1)
 							}
 							go tik()
