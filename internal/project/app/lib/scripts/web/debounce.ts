@@ -6,11 +6,11 @@ import type { DebounceFunction } from "$lib/types/web/debounce_function"
  * @returns {DebounceFunction}
  */
 function create(delayInMilliseconds: number): DebounceFunction {
-    let id: number
+    let id: unknown
     let controller: AbortController
     return function debounce(callback: false | ((signal: AbortSignal) => void | Promise<void>)) {
         if (id) {
-            clearTimeout(id)
+            clearTimeout(id as number)
             if (controller) {
                 controller.abort("")
             }
