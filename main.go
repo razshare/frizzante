@@ -42,7 +42,7 @@ import (
 var efs embed.FS
 
 //go:embed logo.txt
-var logo string
+var l string
 
 func main() {
 	type Flags struct {
@@ -73,7 +73,7 @@ func main() {
 		Incremental:  flag.Bool("incremental", false, "enables incremental mode for svelte-check"),
 		ProjectType:  flag.String("project-type", "", "defines the project type (web,term)"),
 	}
-	thm := console.Theme{
+	t := console.Theme{
 		Primary:      colors.HexToRgba("#FF5F00"),
 		Secondary:    colors.HexToRgba("#FF8700"),
 		UserInput:    colors.HexToRgba("#ccd1c7"),
@@ -105,8 +105,8 @@ func main() {
 		cod := opt.Code
 		return ui.Configuration{
 			Cancel: e,
-			Logo:   logo,
-			Theme:  thm,
+			Logo:   l,
+			Theme:  t,
 			In:     os.Stdin,
 			Out:    os.Stdout,
 			Items: func(h *history.Component, i *input.Component) []*menu.Item {
@@ -152,7 +152,7 @@ func main() {
 								return fmt.Sprintf(
 									"dev server started...%s %s(press again to stop)%s",
 									animations.Frame("spinner/slow", tik),
-									draw.Color(thm.Hint), draw.Bleach,
+									draw.Color(t.Hint), draw.Bleach,
 								)
 							}
 							return "dev"

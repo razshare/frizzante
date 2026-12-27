@@ -15,10 +15,10 @@ import (
 )
 
 //go:embed logo.txt
-var logo string
+var l string
 
 func main() {
-	thm := console.Theme{
+	t := console.Theme{
 		Primary:      colors.HexToRgba("#FF5F00"),
 		Secondary:    colors.HexToRgba("#FF8700"),
 		UserInput:    colors.HexToRgba("#ccd1c7"),
@@ -54,8 +54,8 @@ func main() {
 		_ = c
 		return ui.Configuration{
 			Cancel: e,
-			Logo:   logo,
-			Theme:  thm,
+			Logo:   l,
+			Theme:  t,
 			In:     os.Stdin,
 			Out:    os.Stdout,
 			Items: func(h *history.Component, i *input.Component) []*menu.Item {
