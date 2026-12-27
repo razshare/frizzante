@@ -6,6 +6,7 @@ import (
 
 	"github.com/razshare/frizzante/v2/commands"
 	"github.com/razshare/frizzante/v2/history"
+	"github.com/razshare/frizzante/v2/internal/project/lib/files"
 )
 
 func Update(c context.Context, h *history.Component, g, bun string) (ok bool) {
@@ -15,8 +16,10 @@ func Update(c context.Context, h *history.Component, g, bun string) (ok bool) {
 	if !commands.Run(c, h, "", os.Environ(), g, "mod", "tidy") {
 		return
 	}
-	if !commands.Run(c, h, "app", os.Environ(), bun, "update") {
-		return
+	if files.IsDirectory("app") {
+		if !commands.Run(c, h, "app", os.Environ(), bun, "update") {
+			return
+		}
 	}
 	h.Success("packages updated")
 	ok = true

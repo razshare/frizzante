@@ -11,7 +11,7 @@ import (
 	"github.com/razshare/frizzante/v2/commands"
 	"github.com/razshare/frizzante/v2/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/files"
-	"github.com/razshare/frizzante/v2/internal/project/lib/web/esbuild"
+	"github.com/razshare/frizzante/v2/internal/project/lib/ssr/esbuild"
 )
 
 func Package(
@@ -19,6 +19,10 @@ func Package(
 	h *history.Component,
 	bun string,
 ) (ok bool) {
+	if !files.IsDirectory("app") {
+		ok = true
+		return
+	}
 	if !commands.Run(c, h, "app", os.Environ(), bun, "x", "vite", "build", "--logLevel=info", "--outDir=dist/client", "--emptyOutDir=true") {
 		h.Failure("could not package ./app client")
 		return

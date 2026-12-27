@@ -17,18 +17,20 @@ func Dev(
 	air, bun string, efs embed.FS,
 ) (ok bool) {
 	var grp sync.WaitGroup
-	grp.Go(func() {
-		commands.Run(
-			c, h, "app", append(os.Environ(), "DEV=1"), bun,
-			"x", "vite", "build", "--logLevel=info", "--outDir=dist/client", "--emptyOutDir=true", "--watch", "--bypass-lock",
-		)
-	})
-	grp.Go(func() {
-		commands.Run(
-			c, h, "app", append(os.Environ(), "DEV=1"), bun,
-			"x", "vite", "build", "--logLevel=info", "--outDir=dist/server", "--emptyOutDir=true", "--ssr=app.server.ts", "--watch", "--bypass-lock",
-		)
-	})
+	if files.IsDirectory("app") {
+		grp.Go(func() {
+			commands.Run(
+				c, h, "app", append(os.Environ(), "DEV=1"), bun,
+				"x", "vite", "build", "--logLevel=info", "--outDir=dist/client", "--emptyOutDir=true", "--watch", "--bypass-lock",
+			)
+		})
+		grp.Go(func() {
+			commands.Run(
+				c, h, "app", append(os.Environ(), "DEV=1"), bun,
+				"x", "vite", "build", "--logLevel=info", "--outDir=dist/server", "--emptyOutDir=true", "--ssr=app.server.ts", "--watch", "--bypass-lock",
+			)
+		})
+	}
 	if !files.IsFile(".air.toml") {
 		if !GenerateAir(h, air) {
 			return

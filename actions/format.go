@@ -6,6 +6,7 @@ import (
 
 	"github.com/razshare/frizzante/v2/commands"
 	"github.com/razshare/frizzante/v2/history"
+	"github.com/razshare/frizzante/v2/internal/project/lib/files"
 )
 
 func Format(c context.Context, h *history.Component, g, bun string) (ok bool) {
@@ -13,9 +14,11 @@ func Format(c context.Context, h *history.Component, g, bun string) (ok bool) {
 		h.Failure("could not format go code")
 		return
 	}
-	if !commands.Run(c, h, "app", os.Environ(), bun, "x", "prettier", "--write", ".") {
-		h.Failure("could not format js code")
-		return
+	if files.IsDirectory("app") {
+		if !commands.Run(c, h, "app", os.Environ(), bun, "x", "prettier", "--write", ".") {
+			h.Failure("could not format js code")
+			return
+		}
 	}
 	h.Success("project formatted")
 	ok = true

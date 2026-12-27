@@ -14,12 +14,12 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/routes/todos"
 	"github.com/razshare/frizzante/v2/internal/project/lib/routes/welcome"
 	"github.com/razshare/frizzante/v2/internal/project/lib/schema"
+	"github.com/razshare/frizzante/v2/internal/project/lib/ssr"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/guards"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/negotiate"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/routes"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/scopes"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/servers"
-	"github.com/razshare/frizzante/v2/internal/project/lib/web/ssr"
 )
 
 //go:generate frizzante clean

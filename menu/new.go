@@ -7,9 +7,9 @@ import (
 	"github.com/razshare/frizzante/v2/console"
 	"github.com/razshare/frizzante/v2/draw"
 	"github.com/razshare/frizzante/v2/events"
-	"github.com/razshare/frizzante/v2/internal/project/lib/web/text"
 	"github.com/razshare/frizzante/v2/keys"
 	"github.com/razshare/frizzante/v2/stores"
+	"github.com/razshare/frizzante/v2/text"
 )
 
 func New(

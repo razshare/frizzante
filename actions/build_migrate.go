@@ -19,6 +19,7 @@ func BuildMigrate(
 	ts, g, out string,
 ) (ok bool) {
 	if !files.IsDirectory("migrate") {
+		ok = true
 		return
 	}
 	var err error

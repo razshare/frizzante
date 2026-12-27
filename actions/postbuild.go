@@ -19,6 +19,7 @@ func Postbuild(
 	ts, g string, args ...string,
 ) (ok bool) {
 	if !files.IsDirectory("post") {
+		ok = true
 		return
 	}
 	var err error

@@ -6,6 +6,7 @@ import (
 
 	"github.com/razshare/frizzante/v2/commands"
 	"github.com/razshare/frizzante/v2/history"
+	"github.com/razshare/frizzante/v2/internal/project/lib/files"
 )
 
 func Install(
@@ -21,11 +22,13 @@ func Install(
 		return
 	}
 	h.Success("go packages installed")
-	if !commands.Run(c, h, "app", os.Environ(), bun, "install") {
-		h.Failure("could not install app packages")
-		return
+	if files.IsDirectory("app") {
+		if !commands.Run(c, h, "app", os.Environ(), bun, "install") {
+			h.Failure("could not install app packages")
+			return
+		}
+		h.Success("app packages installed")
 	}
-	h.Success("app packages installed")
 	ok = true
 	return
 }

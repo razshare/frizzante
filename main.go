@@ -555,6 +555,42 @@ func main() {
 			},
 		},
 		{
+			Id:     "generate/package/csr",
+			Render: func() string { return "generate csr package" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("generate/package/csr")
+				if !actions.GenerateCsr(h, i, efs, intr) {
+					cod.Set(1)
+				}
+				go tik()
+			},
+		},
+		{
+			Id:     "generate/package/ssr",
+			Render: func() string { return "generate ssr package" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("generate/package/ssr")
+				if !actions.GenerateSsr(h, i, efs, intr) {
+					cod.Set(1)
+				}
+				go tik()
+			},
+		},
+		{
+			Id:     "generate/app",
+			Render: func() string { return "generate app directory" },
+			OnActivate: func() {
+				defer cmd.Set("")
+				cmd.Set("generate/app")
+				if !actions.GenerateApp(h, i, efs, intr) {
+					cod.Set(1)
+				}
+				go tik()
+			},
+		},
+		{
 			Id: "format",
 			Render: func() string {
 				if cmd.Get() == "format" {
