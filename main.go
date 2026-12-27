@@ -504,7 +504,7 @@ func main() {
 					},
 					{
 						Id:     "generate/package/term",
-						Render: func() string { return "generate term package" },
+						Render: func() string { return "generate terminal package" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/term")
