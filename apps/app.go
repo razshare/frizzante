@@ -3,13 +3,12 @@ package apps
 import (
 	"os"
 	"sync"
-	"syscall"
 
 	"github.com/razshare/frizzante/v2/events"
 )
 
 type App struct {
-	Terminal   syscall.Termios
+	Reset      func() error
 	Dispatcher chan events.Event
 	Mutex      sync.Mutex
 	Stop       chan struct{}
