@@ -11,7 +11,7 @@ type MigrateOptions struct {
 	Direction    MigrationDirection
 	FirstVersion string
 	Stop         func(version string) bool
-	Exists       func(version string) (exists bool, err error)
+	Exists       func(version string) (x bool, err error)
 	Add          func(version string) (err error)
 	Remove       func(version string) (err error)
 }

@@ -15,15 +15,15 @@ import (
 
 //go:embed migrations
 var efs embed.FS
-var direction = db.MigrationDirectionUp
+var di = db.MigrationDirectionUp
 
 func main() {
 	flag.Parse()
 	args := flag.Args()
-	list := len(args) > 0 && args[0] == "list"
+	lst := len(args) > 0 && args[0] == "list"
 	down := len(args) > 0 && args[0] == "down"
 	if down {
-		direction = db.MigrationDirectionDown
+		di = db.MigrationDirectionDown
 		fmt.Println("migrating down")
 	} else {
 		fmt.Println("migrating up")
@@ -31,55 +31,55 @@ func main() {
 	// no need to close database connection,
 	// this program runs once and dies immediately
 	var err error
-	var database *sql.DB
-	if database, err = sqlite.Connect(); err != nil {
+	var con *sql.DB
+	if con, err = sqlite.Connect(); err != nil {
 		log.Fatal(err)
 	}
-	queries := schema.New(database)
+	qrs := schema.New(con)
 	switch true {
-	case list:
+	case lst:
 		if err = db.ListMigrations(db.ListMigrationsOptions{
 			Efs:       efs,
-			Direction: direction,
-			Exists: func(version string) (exists bool, err error) {
-				var migration []schema.Migration
-				if migration, err = queries.FindMigration(context.Background(), version); err != nil {
+			Direction: di,
+			Exists: func(v string) (x bool, err error) {
+				var mi []schema.Migration
+				if mi, err = qrs.FindMigration(context.Background(), v); err != nil {
 					return false, err
 				}
-				exists = len(migration) > 0
+				x = len(mi) > 0
 				return
 			},
 		}); err != nil {
 			log.Fatal(err)
 		}
 	default:
-		var counter int
+		var c int
 		if err = db.Migrate(db.MigrateOptions{
 			Efs:          efs,
-			Database:     database,
-			Direction:    direction,
+			Database:     con,
+			Direction:    di,
 			FirstVersion: "2026_07_13T09_19_15+02_00.sql",
 			Stop: func(_ string) bool {
-				counter++
-				if direction == db.MigrationDirectionDown {
-					return counter > 1
+				c++
+				if di == db.MigrationDirectionDown {
+					return c > 1
 				}
 				return false
 			},
-			Add: func(version string) (err error) {
-				err = queries.AddMigration(context.Background(), version)
+			Add: func(v string) (err error) {
+				err = qrs.AddMigration(context.Background(), v)
 				return
 			},
-			Remove: func(version string) (err error) {
-				err = queries.RemoveMigration(context.Background(), version)
+			Remove: func(v string) (err error) {
+				err = qrs.RemoveMigration(context.Background(), v)
 				return
 			},
-			Exists: func(version string) (exists bool, err error) {
-				var migration []schema.Migration
-				if migration, err = queries.FindMigration(context.Background(), version); err != nil {
+			Exists: func(v string) (x bool, err error) {
+				var mi []schema.Migration
+				if mi, err = qrs.FindMigration(context.Background(), v); err != nil {
 					return false, err
 				}
-				exists = len(migration) > 0
+				x = len(mi) > 0
 				return
 			},
 		}); err != nil {

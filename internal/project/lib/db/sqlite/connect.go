@@ -14,7 +14,6 @@ func Connect() (database *sql.DB, err error) {
 		if data, err = Efs.ReadFile("source.sqlite"); err != nil {
 			return
 		}
-
 		if err = os.WriteFile("source.sqlite", data, os.ModePerm); err != nil {
 			return
 		}
