@@ -9,24 +9,18 @@
 
 .zepto {
     --dzi: 100;
-    --font:
-            system-ui, Segoe UI, Roboto, Oxygen, Ubuntu, Cantarell, Helvetica, Arial, Helvetica Neue, sans-serif,
-            Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji;
-
+    --font: system-ui, Segoe UI, Roboto, Oxygen, Ubuntu, Cantarell, Helvetica, Arial, Helvetica Neue, sans-serif,
+    Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji;
     --tt-bg: rgb(0, 0, 0);
     --tt-txt: #c2c7d0;
-
     --bg: #0f131c;
     --txt: #c2c7d0;
-
     --unit: 2rem;
     --dly: 200ms;
-
     --rnd: calc(var(--unit)/3);
     --pd: calc(var(--unit) * 0.3);
     --mgn: calc(var(--unit) * 0.3);
     --blr: var(--pd);
-
     --thm-bg: #017fc0;
     --thm-fg: #bee0f0;
     --dng-bg: #954a50;
@@ -34,9 +28,7 @@
     --scs-bg: #4b7a69;
     --scs-fg: #d1eec5;
     --strip: true;
-
     --chvrn: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'><path d='M9 18L15 12L9 6' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
-    --hlnk: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71' /><path d='M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71' /></svg>");
     --ext: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M13 5h6v6' /><path d='M19 5L10 14' /><path d='M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5' /></svg>");
     --srch: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='7' /><path d='m16 16 4 4' /></svg>");
     --chk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
@@ -54,7 +46,6 @@
     & {
         font-family: var(--font);
     }
-
     hr {
         border: 0;
         height: 1px;
@@ -64,7 +55,6 @@
         margin-top: calc(var(--unit) * 0.3);
         margin-bottom: calc(var(--unit) * 0.3);
     }
-
     details {
         width: 100%;
         margin-top: var(--mgn);
@@ -267,7 +257,7 @@
                 content: ">>";
                 position: absolute;
                 right: calc(var(--unit) * -0.7);
-                mask-image: var(--hlnk);
+                mask-image: var(--ext);
                 mask-size: var(--unit) auto;
                 mask-repeat: no-repeat;
                 mask-position: center;

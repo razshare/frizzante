@@ -1,8 +1,9 @@
 @import url("$lib/styles/zepto.css");
 
 .zepto {
+    --bg: #0A0A0A;
     --thm-bg: #FF5F00;
-    --thm-fg: #362b1f;
+    --thm-fg: #0A0A0A;
     --dng-bg: #954a50;
     --dng-fg: #edc1c1;
     --scs-bg: #4b7a69;
