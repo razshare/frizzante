@@ -94,23 +94,23 @@ func main() {
 		DangerLight:  colors.HexToRgba("#FFBEB3"),
 		DangerDark:   colors.HexToRgba("#612A1F"),
 	}
-	foc := stores.New("")
-	cmd := stores.New("")
 	ctx, can := context.WithCancel(context.Background())
 	c := stores.New(ctx)
 	e := stores.New(can)
-	ui.Start(func(opt ui.Options) ui.Configuration {
-		tik := opt.Ticker
-		intr := opt.Interactive
-		cod := opt.Code
-		return ui.Configuration{
-			Cancel: e,
+	ui.Menu(func(sco ui.MenuScope) ui.MenuConfiguration {
+		tik := sco.Ticker
+		intr := sco.Interactive
+		cod := sco.Code
+		foc := sco.Focus
+		cmd := sco.Command
+		go tik()
+		return ui.MenuConfiguration{
 			Logo:   l,
+			Cancel: e,
 			Theme:  t,
-			Focus:  foc,
-			In:     os.Stdin,
 			Out:    os.Stdout,
-			Items: func(h *history.Component, i *input.Component) []*menu.Item {
+			In:     os.Stdin,
+			Init: func(h *history.Component, i *input.Component) []*menu.Item {
 				return []*menu.Item{
 					{
 						Id: "configure",

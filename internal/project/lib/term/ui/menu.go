@@ -27,7 +27,7 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/workspaces"
 )
 
-func Start(cnf func(opt Options) Configuration) {
+func Menu(cfg MenuConfigurator) {
 	var stk *stacks.Stack
 	var h *history.Component
 	alias := func(val string) (id string) {
@@ -44,44 +44,47 @@ func Start(cnf func(opt Options) Configuration) {
 	fil := "•"
 	cod := stores.New(0)
 	ws := workspaces.New()
+	foc := stores.New("")
+	cmd := stores.New("")
 	dis := make(chan events.Event, 1)
 	tik := func() { events.Tick(dis) }
 	flag.Parse()
 	args.Parse()
 	if args.Get(0) == "ui" {
-		cfv := cnf(Options{
+		cnf := cfg(MenuScope{
 			Ticker:      tik,
 			Interactive: true,
 			Code:        cod,
+			Focus:       foc,
+			Command:     cmd,
 		})
-		foc := cfv.Focus
-		de := cfv.DumpEvent
+		de := cnf.DumpEvent
 		var wdt int
-		if wdt = cfv.Width; wdt <= 0 {
+		if wdt = cnf.Width; wdt <= 0 {
 			wdt = 73
 		}
 		var hh int
-		if hh = cfv.HistoryHeight; hh <= 0 {
+		if hh = cnf.HistoryHeight; hh <= 0 {
 			hh = 4
 		}
 		var mh int
-		if mh = cfv.MenuHeight; mh <= 0 {
+		if mh = cnf.MenuHeight; mh <= 0 {
 			mh = 4
 		}
-		in := cfv.In
-		out := cfv.Out
-		logd := cfv.Logo
+		in := cnf.In
+		out := cnf.Out
+		logd := cnf.Logo
 		var err error
 		var app *apps.App
 		if app, err = apps.New(dis, in, out); err != nil {
 			log.Fatal(err)
 		}
-		thm := cfv.Theme
+		thm := cnf.Theme
 		i := input.New(tik, thm, fil, wdt)
 		l := logo.New(thm, logd)
 		stk = stacks.New()
 		h = history.New("history", "history", tik, thm, foc, fil, wdt, hh)
-		its := cfv.Items(h, i)
+		its := cnf.Init(h, i)
 		m := menu.New("menu", "menu", tik, thm, foc, fil, wdt, mh, its)
 		foc.Subscribe(func(val string) {
 			if val == "" {
@@ -94,7 +97,7 @@ func Start(cnf func(opt Options) Configuration) {
 		workspaces.Append(ws, &components.Component{
 			Update: func(ev events.Event) {
 				if events.Is(ev, keys.CtrlC) {
-					if can := cfv.Cancel.Get(); can != nil {
+					if can := cnf.Cancel.Get(); can != nil {
 						can()
 					}
 					commands.Group.Wait()
@@ -127,7 +130,12 @@ func Start(cnf func(opt Options) Configuration) {
 	)
 	defer stp()
 	tik = func() {}
-	cfv := cnf(Options{Ticker: tik, Code: cod})
+	cfv := cfg(MenuScope{
+		Ticker:  tik,
+		Code:    cod,
+		Focus:   foc,
+		Command: cmd,
+	})
 	out := cfv.Out
 	thm := cfv.Theme
 	var wdt int
@@ -136,7 +144,7 @@ func Start(cnf func(opt Options) Configuration) {
 	}
 	h = history.Proxy(thm, out)
 	i := input.New(tik, thm, fil, wdt)
-	its := cfv.Items(h, i)
+	its := cfv.Init(h, i)
 	for _, it := range its {
 		if it != nil && it.Id == alias(args.Get(0)) {
 			var group sync.WaitGroup

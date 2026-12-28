@@ -39,27 +39,27 @@ func main() {
 		DangerLight:  colors.HexToRgba("#FFBEB3"),
 		DangerDark:   colors.HexToRgba("#612A1F"),
 	}
-	foc := stores.New("")
-	cmd := stores.New("")
 	ctx, can := context.WithCancel(context.Background())
 	c := stores.New(ctx)
 	e := stores.New(can)
-	ui.Start(func(opt ui.Options) ui.Configuration {
-		tik := opt.Ticker
-		intr := opt.Interactive
-		cod := opt.Code
+	ui.Menu(func(sco ui.MenuScope) ui.MenuConfiguration {
+		tik := sco.Ticker
+		intr := sco.Interactive
+		cod := sco.Code
+		foc := sco.Focus
+		cmd := sco.Command
 		_ = intr
 		_ = cod
 		_ = foc
 		_ = c
-		return ui.Configuration{
+		go tik()
+		return ui.MenuConfiguration{
 			Cancel: e,
 			Logo:   l,
 			Theme:  t,
-			Focus:  foc,
 			In:     os.Stdin,
 			Out:    os.Stdout,
-			Items: func(h *history.Component, i *input.Component) []*menu.Item {
+			Init: func(h *history.Component, i *input.Component) []*menu.Item {
 				return []*menu.Item{
 					{
 						Id:     "hello world",

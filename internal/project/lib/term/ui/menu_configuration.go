@@ -11,13 +11,12 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/menu"
 )
 
-type Configuration struct {
+type MenuConfiguration struct {
 	In            *os.File
 	Out           *os.File
 	Theme         console.Theme
 	Cancel        stores.Store[context.CancelFunc]
-	Focus         stores.Store[string]
-	Items         func(h *history.Component, i *input.Component) []*menu.Item
+	Init          func(h *history.Component, i *input.Component) []*menu.Item
 	Logo          string
 	Width         int
 	DumpEvent     bool
