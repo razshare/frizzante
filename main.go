@@ -624,6 +624,18 @@ func main() {
 						},
 					},
 					{
+						Id:     "generate/package/zepto",
+						Render: func() string { return "generate zepto css package" },
+						OnActivate: func() {
+							defer cmd.Set("")
+							cmd.Set("generate/package/zepto")
+							if !actions.GenerateZepto(ctx.Get(), h, i, *f.Bun, efs, intr) {
+								cod.Set(1)
+							}
+							go tik()
+						},
+					},
+					{
 						Id:     "generate/package/csr",
 						Render: func() string { return "generate csr package" },
 						OnActivate: func() {
