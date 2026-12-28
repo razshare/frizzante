@@ -557,6 +557,7 @@
         &::-moz-range-thumb {
             appearance: none;
             background-color: var(--thm-bg);
+            border-color: var(--thm-bg);
             width: calc(var(--unit) * 1);
             height: calc(var(--unit) * 1);
             margin-top: calc((var(--unit) * -0.5) + var(--unit) * 0.1);
@@ -568,6 +569,7 @@
             appearance: none;
             -webkit-appearance: none;
             background-color: var(--thm-bg);
+            border-color: var(--thm-bg);
             width: calc(var(--unit) * 1);
             height: calc(var(--unit) * 1);
             margin-top: calc((var(--unit) * -0.5) + var(--unit) * 0.1);
