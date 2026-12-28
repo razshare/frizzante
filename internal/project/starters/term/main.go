@@ -50,7 +50,6 @@ func main() {
 		_ = foc
 		_ = ctx
 		_ = can
-		go tik()
 		return ui.MenuConfiguration{
 			Logo:  l,
 			Theme: t,

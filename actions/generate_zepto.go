@@ -41,7 +41,7 @@ func GenerateZepto(
 	h.Tip(strings.Join([]string{
 		"usage example",
 		"<style>",
-		"@import url(\"./zepto.css\");",
+		"@import url(\"$lib/styles/zepto.css\");",
 		"",
 		".zepto {",
 		"	--thm-bg: #FF5F00;",

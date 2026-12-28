@@ -93,7 +93,6 @@ func main() {
 		DangerLight:  colors.HexToRgba("#FFBEB3"),
 		DangerDark:   colors.HexToRgba("#612A1F"),
 	}
-	//ctx, can := context.WithCancel(context.Background())
 	ui.Menu(func(sco ui.MenuScope) ui.MenuConfiguration {
 		tik := sco.Ticker
 		intr := sco.Interactive
@@ -102,7 +101,6 @@ func main() {
 		cmd := sco.Command
 		ctx := sco.Context
 		can := sco.Cancel
-		go tik()
 		return ui.MenuConfiguration{
 			Logo:  l,
 			Theme: t,
@@ -624,18 +622,6 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/package/zepto",
-						Render: func() string { return "generate zepto css package" },
-						OnActivate: func() {
-							defer cmd.Set("")
-							cmd.Set("generate/package/zepto")
-							if !actions.GenerateZepto(ctx.Get(), h, i, *f.Bun, efs, intr) {
-								cod.Set(1)
-							}
-							go tik()
-						},
-					},
-					{
 						Id:     "generate/package/csr",
 						Render: func() string { return "generate csr package" },
 						OnActivate: func() {
@@ -654,6 +640,18 @@ func main() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/ssr")
 							if !actions.GenerateSsr(h, i, efs, intr) {
+								cod.Set(1)
+							}
+							go tik()
+						},
+					},
+					{
+						Id:     "generate/zepto.css",
+						Render: func() string { return "generate zepto.css" },
+						OnActivate: func() {
+							defer cmd.Set("")
+							cmd.Set("generate/zepto.css")
+							if !actions.GenerateZepto(ctx.Get(), h, i, *f.Bun, efs, intr) {
 								cod.Set(1)
 							}
 							go tik()

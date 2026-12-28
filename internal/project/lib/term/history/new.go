@@ -3,6 +3,7 @@ package history
 import (
 	"fmt"
 	colors "image/color"
+	"strings"
 	"sync"
 	"uuid"
 
@@ -37,7 +38,7 @@ func New(
 	var scs console.Success = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		for _, val := range text.WrapIntoLines(true, wdt-dlt, msg) {
+		for _, val := range text.WrapIntoLines(true, wdt-dlt, strings.ReplaceAll(msg, "\t", "  ")) {
 			its = append(its, &Item{Id: uuid.NewV4().String(), Render: func() string { return draw.Success(thm, val) }})
 		}
 		go tik()
@@ -45,7 +46,7 @@ func New(
 	var fai console.Failure = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		for _, val := range text.WrapIntoLines(true, wdt-dlt, msg) {
+		for _, val := range text.WrapIntoLines(true, wdt-dlt, strings.ReplaceAll(msg, "\t", "  ")) {
 			its = append(its, &Item{Id: uuid.NewV4().String(), Render: func() string { return draw.Failure(thm, val) }})
 		}
 		go tik()
@@ -53,7 +54,7 @@ func New(
 	var war console.Warning = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		for _, val := range text.WrapIntoLines(true, wdt-dlt, msg) {
+		for _, val := range text.WrapIntoLines(true, wdt-dlt, strings.ReplaceAll(msg, "\t", "  ")) {
 			its = append(its, &Item{Id: uuid.NewV4().String(), Render: func() string { return draw.Warning(thm, val) }})
 		}
 		go tik()
@@ -61,7 +62,7 @@ func New(
 	var tip console.Tip = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		for _, val := range text.WrapIntoLines(true, wdt-dlt, msg) {
+		for _, val := range text.WrapIntoLines(true, wdt-dlt, strings.ReplaceAll(msg, "\t", "  ")) {
 			its = append(its, &Item{Id: uuid.NewV4().String(), Render: func() string { return draw.Tip(thm, val) }})
 		}
 		go tik()
@@ -69,7 +70,7 @@ func New(
 	var inf console.Info = func(msg string) {
 		mut.Lock()
 		defer mut.Unlock()
-		for _, val := range text.WrapIntoLines(true, wdt-dlt, msg) {
+		for _, val := range text.WrapIntoLines(true, wdt-dlt, strings.ReplaceAll(msg, "\t", "  ")) {
 			its = append(its, &Item{Id: uuid.NewV4().String(), Render: func() string { return draw.Info(thm, val) }})
 		}
 		go tik()
