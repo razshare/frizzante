@@ -91,6 +91,8 @@ func New(
 		Tip:     tip,
 		Warning: war,
 		Ignore:  func() bool { return len(its) == 0 },
+		Focus:   func() { foc.Set("history") },
+		Blur:    func() { foc.Set("") },
 		Update: func(ev events.Event) {
 			if foc.Get() != id {
 				pos = len(its) - 1

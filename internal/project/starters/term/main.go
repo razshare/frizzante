@@ -42,7 +42,6 @@ func main() {
 		intr := sco.Interactive
 		cod := sco.Code
 		foc := sco.Focus
-		cmd := sco.Command
 		ctx := sco.Context
 		can := sco.Cancel
 		_ = intr
@@ -58,12 +57,22 @@ func main() {
 			Init: func(h *history.Component, i *input.Component) []*menu.Item {
 				return []*menu.Item{
 					{
-						Id:     "hello world",
-						Render: func() string { return "hello world" },
+						Id:     "cats",
+						Render: func() string { return "cats" },
 						OnActivate: func() {
-							defer cmd.Set("")
-							cmd.Set("hello world")
-							i.Confirm("hello... world?")
+							if i.Confirm("cats?") {
+								h.Success("cats!")
+							} else {
+								h.Failure("no cats...")
+							}
+							go tik()
+						},
+					},
+					{
+						Id:     "focus history",
+						Render: func() string { return "focus history" },
+						OnActivate: func() {
+							foc.Set("history")
 							go tik()
 						},
 					},

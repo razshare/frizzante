@@ -48,7 +48,6 @@ func Menu(cfg MenuConfigurator) {
 	ctx := stores.New(ctxv)
 	can := stores.New(canv)
 	foc := stores.New("")
-	cmd := stores.New("")
 	dis := make(chan events.Event, 1)
 	tik := func() { events.Tick(dis) }
 	flag.Parse()
@@ -59,7 +58,6 @@ func Menu(cfg MenuConfigurator) {
 			Interactive: true,
 			Code:        cod,
 			Focus:       foc,
-			Command:     cmd,
 			Context:     ctx,
 			Cancel: func() {
 				fn, rls := can.Acquire()
@@ -146,7 +144,6 @@ func Menu(cfg MenuConfigurator) {
 		Ticker:  tik,
 		Code:    cod,
 		Focus:   foc,
-		Command: cmd,
 		Context: ctx,
 		Cancel: func() {
 			fn, rls := can.Acquire()

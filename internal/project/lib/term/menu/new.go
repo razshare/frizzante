@@ -29,7 +29,7 @@ func New(
 	}
 	var v = View{End: hgt}
 	var dsb bool
-	var srv string
+	var srcv string
 	var pos int
 	var flt []*Item
 	var src = func(val string) (res []*Item) {
@@ -63,8 +63,8 @@ func New(
 						if i != pos {
 							continue
 						}
-						srv = ""
-						flt = src(srv)
+						srcv = ""
+						flt = src(srcv)
 						if it.OnActivate != nil {
 							go it.OnActivate()
 						}
@@ -79,27 +79,27 @@ func New(
 						pos = pos - 1
 					}
 				case events.Is(ev, keys.Backspace):
-					if c := len(srv); c > 0 {
-						srv = srv[:c-1]
-						flt = src(srv)
+					if c := len(srcv); c > 0 {
+						srcv = srcv[:c-1]
+						flt = src(srcv)
 					}
 				case events.Is(ev, keys.CtrlBackspace):
-					if c := len(srv); c > 0 {
+					if c := len(srcv); c > 0 {
 						var coff int
 						for i := c - 1; i >= 0; i-- {
-							if chr := srv[i]; chr == ' ' {
+							if chr := srcv[i]; chr == ' ' {
 								coff = i
 								break
 							}
 						}
-						srv = srv[:coff]
-						flt = src(srv)
+						srcv = srcv[:coff]
+						flt = src(srcv)
 					}
 				default:
 					if cnt := text.Printable(string(ev.Data)); cnt != "" {
-						srv += cnt
+						srcv += cnt
 					}
-					flt = src(srv)
+					flt = src(srcv)
 				}
 			}
 		},
@@ -132,10 +132,10 @@ func New(
 				Items: lst,
 				RenderHeader: func() string {
 					var val string
-					if val == "" {
+					if srcv == "" {
 						val = fmt.Sprintf(" %stype to search", draw.Color(thm.Hint))
 					} else {
-						val = fmt.Sprintf(" %s%s", draw.Color(thm.UserInput), val)
+						val = fmt.Sprintf(" %s%s", draw.Color(thm.UserInput), srcv)
 					}
 					return draw.MultilineSuffix(thm.Hint, fil, wdt, fmt.Sprintf(
 						"%s│%s ⛶ %s%s %s⁋/>%s%s ",

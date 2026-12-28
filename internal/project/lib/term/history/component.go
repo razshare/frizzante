@@ -12,4 +12,6 @@ type Component struct {
 	Info    console.Info
 	Tip     console.Tip
 	Warning console.Warning
+	Focus   func()
+	Blur    func()
 }

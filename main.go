@@ -11,6 +11,7 @@ import (
 	"github.com/razshare/frizzante/v2/actions"
 	"github.com/razshare/frizzante/v2/extensions"
 	"github.com/razshare/frizzante/v2/internal/project/lib/colors"
+	"github.com/razshare/frizzante/v2/internal/project/lib/stores"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/animations"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/args"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/console"
@@ -93,12 +94,12 @@ func main() {
 		DangerLight:  colors.HexToRgba("#FFBEB3"),
 		DangerDark:   colors.HexToRgba("#612A1F"),
 	}
+	cmd := stores.New("")
 	ui.Menu(func(sco ui.MenuScope) ui.MenuConfiguration {
 		tik := sco.Ticker
 		intr := sco.Interactive
 		cod := sco.Code
 		foc := sco.Focus
-		cmd := sco.Command
 		ctx := sco.Context
 		can := sco.Cancel
 		return ui.MenuConfiguration{
