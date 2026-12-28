@@ -6,7 +6,7 @@
     "request": "launch",
     "mode": "debug",
     "buildFlags": [],
-    "args": ["generate"],
+    "args": ["ui"],
     "env": {"DEV": "1"}
   }
 ]

@@ -20,7 +20,7 @@ func Raw(in *os.File) (rst func() error, err error) {
 		uintptr(syscall.TCGETS),
 		uintptr(unsafe.Pointer(&old)),
 	); eno != 0 {
-		err = fmt.Errorf("syscall to ioctl failed with code %d", eno)
+		err = fmt.Errorf("syscall to ioctl (TCGETS) failed on %q (fd %d): %w", in.Name(), fd, eno)
 		return
 	}
 	cur := old
@@ -51,7 +51,7 @@ func Raw(in *os.File) (rst func() error, err error) {
 		uintptr(syscall.TCSETS),
 		uintptr(unsafe.Pointer(&cur)),
 	); eno != 0 {
-		err = fmt.Errorf("syscall to ioctl failed with code %d", eno)
+		err = fmt.Errorf("syscall to ioctl (TCSETS) failed on %q (fd %d): %w", in.Name(), fd, eno)
 		return
 	}
 	rst = func() (err error) {
