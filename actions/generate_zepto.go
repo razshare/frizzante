@@ -19,7 +19,7 @@ func GenerateZepto(
 	bun string, efs embed.FS, intr bool,
 ) (ok bool) {
 	var err error
-	dir := filepath.Join("app", "lib", "styles", "zepto")
+	dir := filepath.Join("app", "lib", "styles", "zepto.css")
 	if files.IsDirectory(dir) {
 		if !intr {
 			h.Failure(fmt.Sprintf("%s already exists", dir))
@@ -32,7 +32,7 @@ func GenerateZepto(
 			}
 		}
 	}
-	if !Copy(h, i, efs, make([]string, 0), "internal/project/app/lib/styles/zepto", filepath.Join("app", "lib", "styles", "zepto"), intr) {
+	if !Copy(h, i, efs, make([]string, 0), "internal/project/app/lib/styles/zepto.css", filepath.Join("app", "lib", "styles", "zepto.css"), intr) {
 		return
 	}
 	if !NpmInstall(c, h, bun, "@mdi/js") {
