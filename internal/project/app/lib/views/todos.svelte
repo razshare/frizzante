@@ -1,4 +1,4 @@
-<style lang="scss">
+<style>
     .todo-list {
         padding: 1rem;
         max-height: 300px;

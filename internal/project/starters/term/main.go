@@ -1,12 +1,10 @@
 package main
 
 import (
-	"context"
 	_ "embed"
 	"os"
 
 	"github.com/razshare/frizzante/v2/internal/project/lib/colors"
-	"github.com/razshare/frizzante/v2/internal/project/lib/stores"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/console"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/input"
@@ -39,26 +37,25 @@ func main() {
 		DangerLight:  colors.HexToRgba("#FFBEB3"),
 		DangerDark:   colors.HexToRgba("#612A1F"),
 	}
-	ctx, can := context.WithCancel(context.Background())
-	c := stores.New(ctx)
-	e := stores.New(can)
 	ui.Menu(func(sco ui.MenuScope) ui.MenuConfiguration {
 		tik := sco.Ticker
 		intr := sco.Interactive
 		cod := sco.Code
 		foc := sco.Focus
 		cmd := sco.Command
+		ctx := sco.Context
+		can := sco.Cancel
 		_ = intr
 		_ = cod
 		_ = foc
-		_ = c
+		_ = ctx
+		_ = can
 		go tik()
 		return ui.MenuConfiguration{
-			Cancel: e,
-			Logo:   l,
-			Theme:  t,
-			In:     os.Stdin,
-			Out:    os.Stdout,
+			Logo:  l,
+			Theme: t,
+			In:    os.Stdin,
+			Out:   os.Stdout,
 			Init: func(h *history.Component, i *input.Component) []*menu.Item {
 				return []*menu.Item{
 					{

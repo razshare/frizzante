@@ -11,7 +11,6 @@ import (
 	"github.com/razshare/frizzante/v2/actions"
 	"github.com/razshare/frizzante/v2/extensions"
 	"github.com/razshare/frizzante/v2/internal/project/lib/colors"
-	"github.com/razshare/frizzante/v2/internal/project/lib/stores"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/animations"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/args"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/console"
@@ -94,22 +93,21 @@ func main() {
 		DangerLight:  colors.HexToRgba("#FFBEB3"),
 		DangerDark:   colors.HexToRgba("#612A1F"),
 	}
-	ctx, can := context.WithCancel(context.Background())
-	c := stores.New(ctx)
-	e := stores.New(can)
+	//ctx, can := context.WithCancel(context.Background())
 	ui.Menu(func(sco ui.MenuScope) ui.MenuConfiguration {
 		tik := sco.Ticker
 		intr := sco.Interactive
 		cod := sco.Code
 		foc := sco.Focus
 		cmd := sco.Command
+		ctx := sco.Context
+		can := sco.Cancel
 		go tik()
 		return ui.MenuConfiguration{
-			Logo:   l,
-			Cancel: e,
-			Theme:  t,
-			Out:    os.Stdout,
-			In:     os.Stdin,
+			Logo:  l,
+			Theme: t,
+			Out:   os.Stdout,
+			In:    os.Stdin,
 			Init: func(h *history.Component, i *input.Component) []*menu.Item {
 				return []*menu.Item{
 					{
@@ -165,14 +163,12 @@ func main() {
 						OnActivate: func() {
 							if cmd.Get() == "dev" {
 								can()
-								ctx, can = context.WithCancel(context.Background())
-								c.Set(ctx)
 								cmd.Set("")
 								return
 							}
 							cmd.Set("dev")
 							go tik()
-							if !actions.Dev(c.Get(), h, *f.Air, *f.Bun) {
+							if !actions.Dev(ctx.Get(), h, *f.Air, *f.Bun) {
 								cod.Set(1)
 							}
 							cmd.Set("")
@@ -212,7 +208,7 @@ func main() {
 							cmd.Set("update")
 							go tik()
 							h.Info("updating packages...")
-							if !actions.Update(c.Get(), h, *f.Go, *f.Bun) {
+							if !actions.Update(ctx.Get(), h, *f.Go, *f.Bun) {
 								cod.Set(1)
 							}
 							go tik()
@@ -261,7 +257,7 @@ func main() {
 							cmd.Set("clean")
 							go tik()
 							h.Info("cleaning packages...")
-							if !actions.CleanProject(c.Get(), h, *f.Go) {
+							if !actions.CleanProject(ctx.Get(), h, *f.Go) {
 								cod.Set(1)
 							}
 							go tik()
@@ -280,7 +276,7 @@ func main() {
 							cmd.Set("package")
 							go tik()
 							h.Info("packaging project...")
-							if !actions.Package(c.Get(), h, *f.Bun) {
+							if !actions.Package(ctx.Get(), h, *f.Bun) {
 								cod.Set(1)
 							}
 							go tik()
@@ -377,7 +373,7 @@ func main() {
 							cmd.Set("test")
 							go tik()
 							h.Info("running tests...")
-							if !actions.Test(c.Get(), h, *f.Go) {
+							if !actions.Test(ctx.Get(), h, *f.Go) {
 								cod.Set(1)
 							}
 							go tik()
@@ -413,7 +409,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/types")
-							if !actions.GenerateType(c.Get(), h, *f.Go, *f.Tags, args.Cut(1)...) {
+							if !actions.GenerateType(ctx.Get(), h, *f.Go, *f.Tags, args.Cut(1)...) {
 								cod.Set(1)
 							}
 							go tik()
@@ -425,7 +421,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/schema")
-							if !actions.GenerateSchema(c.Get(), h, i, *f.Sqlc, *f.SqlcYaml, intr) {
+							if !actions.GenerateSchema(ctx.Get(), h, i, *f.Sqlc, *f.SqlcYaml, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -549,7 +545,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/go/web")
-							if !actions.GenerateGoWeb(c.Get(), h, i, *f.Go, efs, intr) {
+							if !actions.GenerateGoWeb(ctx.Get(), h, i, *f.Go, efs, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -621,7 +617,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/icons")
-							if !actions.GenerateIcons(c.Get(), h, i, *f.Bun, efs, intr) {
+							if !actions.GenerateIcons(ctx.Get(), h, i, *f.Bun, efs, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -676,7 +672,7 @@ func main() {
 							cmd.Set("format")
 							go tik()
 							h.Info("formatting code...")
-							if !actions.Format(c.Get(), h, *f.Go, *f.Bun) {
+							if !actions.Format(ctx.Get(), h, *f.Go, *f.Bun) {
 								cod.Set(1)
 							}
 							go tik()

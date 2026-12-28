@@ -2,7 +2,7 @@
     pre {
         line-height: 1.1em;
         font-size: calc(0.5vw + 0.2rem);
-        color: var(--pico-primary-background);
+        color: #FF5F00;
         overflow: hidden;
     }
     @media (width <= 720px) {

@@ -1,0 +1,10 @@
+@import url("./zepto.css");
+
+.zepto {
+    --thm-bg: #FF5F00;
+    --thm-fg: #362b1f;
+    --dng-bg: #954a50;
+    --dng-fg: #edc1c1;
+    --scs-bg: #4b7a69;
+    --scs-fg: #d1eec5;
+}

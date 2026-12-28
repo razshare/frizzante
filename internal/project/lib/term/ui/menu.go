@@ -44,6 +44,9 @@ func Menu(cfg MenuConfigurator) {
 	fil := "•"
 	cod := stores.New(0)
 	ws := workspaces.New()
+	ctxv, canv := context.WithCancel(context.Background())
+	ctx := stores.New(ctxv)
+	can := stores.New(canv)
 	foc := stores.New("")
 	cmd := stores.New("")
 	dis := make(chan events.Event, 1)
@@ -57,6 +60,15 @@ func Menu(cfg MenuConfigurator) {
 			Code:        cod,
 			Focus:       foc,
 			Command:     cmd,
+			Context:     ctx,
+			Cancel: func() {
+				fn, rls := can.Acquire()
+				defer rls()
+				(*fn)()
+				ctxv, canv = context.WithCancel(context.Background())
+				ctx.Set(ctxv)
+				can.Set(canv)
+			},
 		})
 		de := cnf.DumpEvent
 		var wdt int
@@ -97,8 +109,8 @@ func Menu(cfg MenuConfigurator) {
 		workspaces.Append(ws, &components.Component{
 			Update: func(ev events.Event) {
 				if events.Is(ev, keys.CtrlC) {
-					if can := cnf.Cancel.Get(); can != nil {
-						can()
+					if cfn := can.Get(); cfn != nil {
+						cfn()
 					}
 					commands.Group.Wait()
 					apps.Stop(app)
@@ -135,6 +147,15 @@ func Menu(cfg MenuConfigurator) {
 		Code:    cod,
 		Focus:   foc,
 		Command: cmd,
+		Context: ctx,
+		Cancel: func() {
+			fn, rls := can.Acquire()
+			defer rls()
+			(*fn)()
+			ctxv, canv = context.WithCancel(context.Background())
+			ctx.Set(ctxv)
+			can.Set(canv)
+		},
 	})
 	out := cfv.Out
 	thm := cfv.Theme
@@ -150,8 +171,8 @@ func Menu(cfg MenuConfigurator) {
 			var group sync.WaitGroup
 			group.Go(func() {
 				<-sig.Done()
-				if can := cfv.Cancel.Get(); can != nil {
-					can()
+				if cfn := can.Get(); cfn != nil {
+					cfn()
 				}
 				commands.Group.Wait()
 				os.Exit(0)
