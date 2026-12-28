@@ -43,6 +43,7 @@ func Run(
 		for scanner.Scan() {
 			h.Info(scanner.Text())
 		}
+		_ = scanner.Err()
 	}()
 	var stderr *os.File
 	stderr, cmd.Stderr, _ = os.Pipe()
@@ -51,6 +52,7 @@ func Run(
 		for scanner.Scan() {
 			h.Warning(scanner.Text())
 		}
+		_ = scanner.Err()
 	}()
 	go func() {
 		<-c.Done()
