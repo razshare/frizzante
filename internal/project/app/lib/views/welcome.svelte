@@ -31,6 +31,6 @@
 
 {#snippet DocumentationButton()}
     <a href="https://razshare.github.io/frizzante-docs/" target="_blank">
-        <button>Documentation</button>
+        <span>Documentation</span>
     </a>
 {/snippet}
