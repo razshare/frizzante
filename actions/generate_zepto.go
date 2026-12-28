@@ -52,6 +52,10 @@ func GenerateZepto(
 		"	--scs-fg: #d1eec5;",
 		"}",
 		"</style>",
+		"and then in your markup",
+		"<div class=\"zepto\">",
+		"   <!-- content goes here -->",
+		"</div>",
 	}, "\n"))
 	ok = true
 	return
