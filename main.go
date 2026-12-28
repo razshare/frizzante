@@ -22,7 +22,7 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/ui"
 )
 
-//go:embed version
+//go:embed version.txt
 //go:embed internal/project
 //go:embed internal/project/.gitignore
 //go:embed internal/project/starters/web/.air.toml

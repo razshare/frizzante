@@ -10,7 +10,7 @@ import (
 func Version(h *history.Component, efs embed.FS) (ok bool) {
 	var d []byte
 	var err error
-	if d, err = efs.ReadFile("version"); err != nil {
+	if d, err = efs.ReadFile("version.txt"); err != nil {
 		h.Failure(err.Error())
 		return
 	}
