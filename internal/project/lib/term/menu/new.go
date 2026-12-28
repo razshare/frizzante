@@ -55,8 +55,6 @@ func New(
 			defer func() { dsb = foc.Get() != id }()
 			if c := len(its); c > 0 {
 				pos %= c
-			} else {
-				pos = 0
 			}
 			if !dsb {
 				switch true {
@@ -84,9 +82,6 @@ func New(
 					if c := len(srv); c > 0 {
 						srv = srv[:c-1]
 						flt = src(srv)
-						if len(flt) != len(its) {
-							pos = 0
-						}
 					}
 				case events.Is(ev, keys.CtrlBackspace):
 					if c := len(srv); c > 0 {
@@ -99,18 +94,12 @@ func New(
 						}
 						srv = srv[:coff]
 						flt = src(srv)
-						if len(flt) != len(its) {
-							pos = 0
-						}
 					}
 				default:
 					if cnt := text.Printable(string(ev.Data)); cnt != "" {
 						srv += cnt
 					}
 					flt = src(srv)
-					if len(flt) != len(its) {
-						pos = 0
-					}
 				}
 			}
 		},
