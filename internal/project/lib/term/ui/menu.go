@@ -29,7 +29,7 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/workspaces"
 )
 
-func Menu(cfg MenuConfigurator) {
+func Menu(ui string, cfg MenuConfigurator) {
 	var stk *stacks.Stack
 	var h *history.Component
 	alias := func(val string) (id string) {
@@ -54,7 +54,7 @@ func Menu(cfg MenuConfigurator) {
 	tik := func() { events.Tick(dis) }
 	flag.Parse()
 	args.Parse()
-	if args.Get(0) == "ui" {
+	if args.Get(0) == ui {
 		cnf := cfg(MenuScope{
 			Ticker:      tik,
 			Interactive: true,
@@ -140,29 +140,27 @@ func Menu(cfg MenuConfigurator) {
 	)
 	defer stp()
 	tik = func() {}
-	cfv := cfg(MenuScope{
+	cnf := cfg(MenuScope{
 		Ticker:  tik,
 		Code:    cod,
 		Focus:   foc,
 		Context: ctx,
 		Cancel: func() {
-			fn, rls := can.Acquire()
-			defer rls()
-			(*fn)()
+			can.Get()()
 			ctxv, canv = context.WithCancel(context.Background())
 			ctx.Set(ctxv)
 			can.Set(canv)
 		},
 	})
-	out := cfv.Out
-	thm := cfv.Theme
+	out := cnf.Out
+	thm := cnf.Theme
 	var wdt int
-	if wdt = cfv.Width; wdt <= 0 {
+	if wdt = cnf.Width; wdt <= 0 {
 		wdt = 73
 	}
 	h = history.Proxy(thm, out)
 	i := input.New(tik, thm, fil, wdt)
-	its := cfv.Init(h, i)
+	its := cnf.Init(h, i)
 	for _, it := range its {
 		if it != nil && it.Id == alias(args.Get(0)) {
 			var group sync.WaitGroup
@@ -183,7 +181,7 @@ func Menu(cfg MenuConfigurator) {
 	flag.PrintDefaults()
 	lst := make([]*menu.Item, 0)
 	lst = append(lst, its...)
-	lst = append(lst, &menu.Item{Id: "ui", Description: "enters tui mode"})
+	lst = append(lst, &menu.Item{Id: ui, Description: "enters tui mode"})
 	for _, it := range lst {
 		id := strings.ReplaceAll(strings.ReplaceAll(it.Id, "\r", ""), "\n", " ")
 		println(fmt.Sprintf(

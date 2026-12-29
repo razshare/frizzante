@@ -92,7 +92,7 @@ func main() {
 		DangerDark:   colors.HexToRgba("#612A1F"),
 	}
 	cmd := stores.New("")
-	ui.Menu(func(sco ui.MenuScope) ui.MenuConfiguration {
+	ui.Menu("ui", func(sco ui.MenuScope) ui.MenuConfiguration {
 		tik := sco.Ticker
 		itr := sco.Interactive
 		cod := sco.Code

@@ -37,7 +37,7 @@ func main() {
 		DangerLight:  colors.HexToRgba("#FFBEB3"),
 		DangerDark:   colors.HexToRgba("#612A1F"),
 	}
-	ui.Menu(func(sco ui.MenuScope) ui.MenuConfiguration {
+	ui.Menu("ui", func(sco ui.MenuScope) ui.MenuConfiguration {
 		tik := sco.Ticker
 		intr := sco.Interactive
 		cod := sco.Code
