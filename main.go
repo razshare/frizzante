@@ -103,10 +103,9 @@ func main() {
 			Out:   os.Stdout,
 			In:    os.Stdin,
 			Init: func(h *history.Component, i *input.Component) []*menu.Item {
-				// if *f.Directory != "" {
-				// 	os.Chdir(*f.Directory)
-				// }
-				os.Chdir("/home/raz/Desktop/asd")
+				if *f.Directory != "" {
+					os.Chdir(*f.Directory)
+				}
 				return []*menu.Item{
 					{
 						Id: "configure",
