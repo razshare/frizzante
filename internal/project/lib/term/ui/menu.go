@@ -60,9 +60,7 @@ func Menu(cfg MenuConfigurator) {
 			Focus:       foc,
 			Context:     ctx,
 			Cancel: func() {
-				fn, rls := can.Acquire()
-				defer rls()
-				(*fn)()
+				can.Get()()
 				ctxv, canv = context.WithCancel(context.Background())
 				ctx.Set(ctxv)
 				can.Set(canv)
