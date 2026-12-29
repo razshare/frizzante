@@ -56,4 +56,5 @@ func Parse(source *os.File, references map[string]map[string]*FunctionInfo, onli
 			function.BinarySize = index - start
 		}
 	}
+	_ = scanner.Err()
 }
