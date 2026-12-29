@@ -32,17 +32,6 @@ import (
 func Menu(ui string, cfg MenuConfigurator) {
 	var stk *stacks.Stack
 	var h *history.Component
-	alias := func(val string) (id string) {
-		switch val {
-		case "c":
-			id = "create"
-		case "v":
-			id = "version"
-		default:
-			id = val
-		}
-		return
-	}
 	fil := "•"
 	cod := stores.New(0)
 	ws := workspaces.New()
@@ -161,6 +150,10 @@ func Menu(ui string, cfg MenuConfigurator) {
 	h = history.Proxy(thm, out)
 	i := input.New(tik, thm, fil, wdt)
 	its := cnf.Init(h, i)
+	alias := cnf.Alias
+	if alias == nil {
+		alias = func(val string) string { return val }
+	}
 	for _, it := range its {
 		if it != nil && it.Id == alias(args.Get(0)) {
 			var group sync.WaitGroup

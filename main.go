@@ -103,6 +103,17 @@ func main() {
 			Theme: t,
 			Out:   os.Stdout,
 			In:    os.Stdin,
+			Alias: func(val string) (id string) {
+				switch val {
+				case "c":
+					id = "create"
+				case "v":
+					id = "version"
+				default:
+					id = val
+				}
+				return
+			},
 			Init: func(h *history.Component, i *input.Component) []*menu.Item {
 				if *f.Directory != "" {
 					os.Chdir(*f.Directory)

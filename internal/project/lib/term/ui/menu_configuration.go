@@ -18,6 +18,7 @@ type MenuConfiguration struct {
 	DumpEvent     bool
 	MenuHeight    int
 	HistoryHeight int
+	Alias         func(val string) (id string)
 	Init          func(
 		h *history.Component,
 		i *input.Component,
