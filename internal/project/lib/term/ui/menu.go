@@ -181,5 +181,4 @@ func Menu(cfg MenuConfigurator) {
 	flag.PrintDefaults()
 	println("  ui")
 	println("        enters tui mode")
-	return
 }
