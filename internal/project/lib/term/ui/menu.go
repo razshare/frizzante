@@ -3,9 +3,11 @@ package ui
 import (
 	"context"
 	"flag"
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -179,6 +181,22 @@ func Menu(cfg MenuConfigurator) {
 		}
 	}
 	flag.PrintDefaults()
-	println("  ui")
-	println("        enters tui mode")
+	lst := make([]*menu.Item, 0)
+	lst = append(lst, its...)
+	lst = append(lst, &menu.Item{Id: "ui", Description: "enters tui mode"})
+	for _, it := range lst {
+		id := strings.ReplaceAll(strings.ReplaceAll(it.Id, "\r", ""), "\n", " ")
+		println(fmt.Sprintf(
+			"  %s%s%s%s",
+			draw.Color(thm.Primary), draw.Bold, id, draw.Bleach,
+		))
+		if it.Description != "" {
+			for ln := range strings.SplitSeq(it.Description, "\n") {
+				println(fmt.Sprintf(
+					"        %s%s%s",
+					draw.Color(thm.Hint), strings.TrimSpace(ln), draw.Bleach,
+				))
+			}
+		}
+	}
 }

@@ -6,4 +6,5 @@ type Item struct {
 	draw.ListItem
 	OnActivate  func()
 	Highlighted bool
+	Description string
 }

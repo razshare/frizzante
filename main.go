@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/razshare/frizzante/v2/actions"
 	"github.com/razshare/frizzante/v2/extensions"
@@ -108,7 +109,8 @@ func main() {
 				}
 				return []*menu.Item{
 					{
-						Id: "configure",
+						Id:          "configure",
+						Description: "configures project",
 						Render: func() string {
 							if cmd.Get() == "configure" {
 								return fmt.Sprintf("configuring project...%s", animations.Frame("spinner", tik))
@@ -127,7 +129,8 @@ func main() {
 						},
 					},
 					{
-						Id: "migrate",
+						Id:          "migrate",
+						Description: "migrates database",
 						Render: func() string {
 							if cmd.Get() == "migrate" {
 								return fmt.Sprintf("migrating database...%s", animations.Frame("spinner", tik))
@@ -146,7 +149,8 @@ func main() {
 						},
 					},
 					{
-						Id: "dev",
+						Id:          "dev",
+						Description: "starts development server",
 						Render: func() string {
 							if cmd.Get() == "dev" {
 								return fmt.Sprintf(
@@ -174,7 +178,8 @@ func main() {
 						},
 					},
 					{
-						Id: "install",
+						Id:          "install",
+						Description: "installs packages",
 						Render: func() string {
 							if cmd.Get() == "install" {
 								return fmt.Sprintf("installing packages...%s", animations.Frame("spinner", tik))
@@ -193,7 +198,8 @@ func main() {
 						},
 					},
 					{
-						Id: "update",
+						Id:          "update",
+						Description: "updates packages",
 						Render: func() string {
 							if cmd.Get() == "update" {
 								return fmt.Sprintf("updating packages...%s", animations.Frame("spinner", tik))
@@ -213,6 +219,10 @@ func main() {
 					},
 					{
 						Id: "create",
+						Description: strings.Join([]string{
+							"creates new project; it defaults to a web project",
+							"use -type=term to create a terminal project instead",
+						}, "\n"),
 						Render: func() string {
 							if cmd.Get() == "create" {
 								return fmt.Sprintf("creating project...%s", animations.Frame("spinner", tik))
@@ -243,6 +253,10 @@ func main() {
 					},
 					{
 						Id: "clean",
+						Description: strings.Join([]string{
+							"removes directories .gen, app/dist, app/node_modules, app/.vite",
+							"and files cover.html, cover.out",
+						}, "\n"),
 						Render: func() string {
 							if cmd.Get() == "clean" {
 								return fmt.Sprintf("cleaning project...%s", animations.Frame("spinner", tik))
@@ -261,7 +275,8 @@ func main() {
 						},
 					},
 					{
-						Id: "package",
+						Id:          "package",
+						Description: "packages app using vite",
 						Render: func() string {
 							if cmd.Get() == "package" {
 								return fmt.Sprintf("packaging project...%s", animations.Frame("spinner", tik))
@@ -281,6 +296,10 @@ func main() {
 					},
 					{
 						Id: "build",
+						Description: strings.Join([]string{
+							"build project; if app directory is present",
+							"it also tries to package it before building",
+						}, "\n"),
 						Render: func() string {
 							if cmd.Get() == "build" {
 								return fmt.Sprintf("building project...%s", animations.Frame("spinner", tik))
@@ -299,7 +318,8 @@ func main() {
 						},
 					},
 					{
-						Id: "prebuild",
+						Id:          "prebuild",
+						Description: "runs the prebuild checkpoint",
 						Render: func() string {
 							if cmd.Get() == "prebuild" {
 								return fmt.Sprintf("running prebuild checkpoint...%s", animations.Frame("spinner", tik))
@@ -318,7 +338,8 @@ func main() {
 						},
 					},
 					{
-						Id: "postbuild",
+						Id:          "postbuild",
+						Description: "runs the prebuild postbuild",
 						Render: func() string {
 							if cmd.Get() == "postbuild" {
 								return fmt.Sprintf("running postbuild checkpoint...%s", animations.Frame("spinner", tik))
@@ -337,7 +358,8 @@ func main() {
 						},
 					},
 					{
-						Id: "check",
+						Id:          "check",
+						Description: "checks for code errors",
 						Render: func() string {
 							if cmd.Get() == "check" {
 								return fmt.Sprintf("checking code...%s", animations.Frame("spinner", tik))
@@ -358,7 +380,8 @@ func main() {
 						},
 					},
 					{
-						Id: "test",
+						Id:          "test",
+						Description: "runs tests; it currently runs only go tests",
 						Render: func() string {
 							if cmd.Get() == "test" {
 								return fmt.Sprintf("running tests...%s", animations.Frame("spinner", tik))
@@ -378,6 +401,10 @@ func main() {
 					},
 					{
 						Id: "assemble",
+						Description: strings.Join([]string{
+							"builds the project into an assembly file .gen/bin/start.s; it currently",
+							"does not build types, migrate and other secondary programs",
+						}, "\n"),
 						Render: func() string {
 							if cmd.Get() == "assemble" {
 								return fmt.Sprintf("assembling project... %s", animations.Frame("spinner", tik))
@@ -396,8 +423,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "lock",
-						Render: func() string { return "lock packages" },
+						Id:          "lock",
+						Description: "locks app packages to their current version",
+						Render:      func() string { return "lock packages" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("lock")
@@ -408,8 +436,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/migration",
-						Render: func() string { return "generate migration" },
+						Id:          "generate/migration",
+						Description: "generates a new migration file",
+						Render:      func() string { return "generate migration" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/migration")
@@ -420,8 +449,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/types",
-						Render: func() string { return "generate types" },
+						Id:          "generate/types",
+						Description: "generates typescript type definitions",
+						Render:      func() string { return "generate types" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/types")
@@ -432,8 +462,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/schema",
-						Render: func() string { return "generate schema" },
+						Id:          "generate/schema",
+						Description: "generates sql schema",
+						Render:      func() string { return "generate schema" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/schema")
@@ -444,7 +475,8 @@ func main() {
 						},
 					},
 					{
-						Id: "generate/snapshot",
+						Id:          "generate/snapshot",
+						Description: "generates snapshot",
 						Render: func() string {
 							if cmd.Get() == "generate/snapshot" {
 								return fmt.Sprintf("generating snapshot...%s", animations.Frame("spinner", tik))
@@ -463,8 +495,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/web/makefile",
-						Render: func() string { return "generate web makefile" },
+						Id:          "generate/web/makefile",
+						Description: "generates makefile for a web project",
+						Render:      func() string { return "generate web makefile" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/web/makefile")
@@ -475,8 +508,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/term/makefile",
-						Render: func() string { return "generate terminal makefile" },
+						Id:          "generate/term/makefile",
+						Description: "generates makefile for a terminal project",
+						Render:      func() string { return "generate terminal makefile" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/term/makefile")
@@ -487,8 +521,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/config/air",
-						Render: func() string { return "generate air config" },
+						Id:          "generate/config/air",
+						Description: "generates .air.toml configuration",
+						Render:      func() string { return "generate air config" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/config/air")
@@ -499,7 +534,8 @@ func main() {
 						},
 					},
 					{
-						Id: "generate/binary/air",
+						Id:          "generate/binary/air",
+						Description: "generates air binary",
 						Render: func() string {
 							if cmd.Get() == "generate/binary/air" {
 								return fmt.Sprintf("generating air binary...%s", animations.Frame("spinner", tik))
@@ -518,7 +554,8 @@ func main() {
 						},
 					},
 					{
-						Id: "generate/binary/sqlc",
+						Id:          "generate/binary/sqlc",
+						Description: "generates sql binary",
 						Render: func() string {
 							if cmd.Get() == "generate/binary/sqlc" {
 								return fmt.Sprintf("generating sqlc binary...%s", animations.Frame("spinner", tik))
@@ -537,7 +574,8 @@ func main() {
 						},
 					},
 					{
-						Id: "generate/binary/bun",
+						Id:          "generate/binary/bun",
+						Description: "generates bun binary",
 						Render: func() string {
 							if cmd.Get() == "generate/binary/bun" {
 								return fmt.Sprintf("generating bun binary...%s", animations.Frame("spinner", tik))
@@ -556,8 +594,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/package/go/web",
-						Render: func() string { return "generate go web package" },
+						Id:          "generate/package/go/web",
+						Description: "generates go web package; does not include csr, ssr go packages or app files",
+						Render:      func() string { return "generate go web package" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/go/web")
@@ -568,8 +607,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/package/app/web",
-						Render: func() string { return "generate app web package" },
+						Id:          "generate/package/app/web",
+						Description: "generates app web packages; does not include any go packages",
+						Render:      func() string { return "generate app web package" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/app/web")
@@ -580,8 +620,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/package/term",
-						Render: func() string { return "generate terminal package" },
+						Id:          "generate/package/term",
+						Description: "generates term package",
+						Render:      func() string { return "generate terminal package" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/term")
@@ -592,8 +633,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/package/databases",
-						Render: func() string { return "generate databases package" },
+						Id:          "generate/package/databases",
+						Description: "generates databases package; currently only comes with sqlite",
+						Render:      func() string { return "generate databases package" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/databases")
@@ -604,8 +646,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/package/files",
-						Render: func() string { return "generate files package" },
+						Id:          "generate/package/files",
+						Description: "generates files package",
+						Render:      func() string { return "generate files package" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/files")
@@ -616,8 +659,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/package/embeds",
-						Render: func() string { return "generate embeds package" },
+						Id:          "generate/package/embeds",
+						Description: "generates embeds package",
+						Render:      func() string { return "generate embeds package" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/embeds")
@@ -628,8 +672,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/package/icons",
-						Render: func() string { return "generate icons package" },
+						Id:          "generate/package/icons",
+						Description: "generates icons package",
+						Render:      func() string { return "generate icons package" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/icons")
@@ -640,8 +685,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/package/csr",
-						Render: func() string { return "generate csr package" },
+						Id:          "generate/package/csr",
+						Description: "generates csr go package",
+						Render:      func() string { return "generate csr package" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/csr")
@@ -652,8 +698,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/package/ssr",
-						Render: func() string { return "generate ssr package" },
+						Id:          "generate/package/ssr",
+						Description: "generates ssr go package",
+						Render:      func() string { return "generate ssr package" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/ssr")
@@ -664,8 +711,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/zepto.css",
-						Render: func() string { return "generate zepto.css" },
+						Id:          "generate/zepto.css",
+						Description: "generates zepto.css, a pico-like styling library for the web",
+						Render:      func() string { return "generate zepto.css" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/zepto.css")
@@ -676,8 +724,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "generate/app",
-						Render: func() string { return "generate app directory" },
+						Id:          "generate/app",
+						Description: "generates the app directory",
+						Render:      func() string { return "generate app directory" },
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/app")
@@ -688,7 +737,8 @@ func main() {
 						},
 					},
 					{
-						Id: "format",
+						Id:          "format",
+						Description: "formats go, js, svelte and sql code",
 						Render: func() string {
 							if cmd.Get() == "format" {
 								return fmt.Sprintf("formatting code %s...", animations.Frame("spinner", tik))
@@ -707,7 +757,12 @@ func main() {
 						},
 					},
 					{
-						Id:     "reset",
+						Id: "reset",
+						Description: strings.Join([]string{
+							"resets frizzante's global cache, which is located at",
+							"$HOME/.frizzante by default; configure the location by",
+							"setting the FRIZZANTE_HOME environment variable",
+						}, "\n"),
 						Render: func() string { return "reset" },
 						OnActivate: func() {
 							defer cmd.Set("")
@@ -719,7 +774,11 @@ func main() {
 						},
 					},
 					{
-						Id:     "history",
+						Id: "history",
+						Description: strings.Join([]string{
+							"focuses the history component; works only in tui mode",
+							"otherwise it does nothing",
+						}, "\n"),
 						Render: func() string { return "history" },
 						OnActivate: func() {
 							if h.Ignore() {
@@ -730,8 +789,9 @@ func main() {
 						},
 					},
 					{
-						Id:     "version",
-						Render: func() string { return "version" },
+						Id:          "version",
+						Description: "shows the binary version",
+						Render:      func() string { return "version" },
 						OnActivate: func() {
 							if !actions.Version(h, efs) {
 								cod.Set(1)
