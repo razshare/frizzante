@@ -95,6 +95,9 @@ func New(
 						srcv = srcv[:coff]
 						flt = src(srcv)
 					}
+				case events.Is(ev, keys.MouseScrollDown...),
+					events.Is(ev, keys.MouseScrollUp...):
+					// Noop.
 				default:
 					if cnt := text.Printable(string(ev.Data)); cnt != "" {
 						srcv += cnt

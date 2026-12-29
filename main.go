@@ -103,10 +103,11 @@ func main() {
 		can := sco.Cancel
 		c := sco.Context
 		return ui.MenuConfiguration{
-			Logo:  l,
-			Theme: t,
-			Out:   os.Stdout,
-			In:    os.Stdin,
+			Logo:      l,
+			Theme:     t,
+			Out:       os.Stdout,
+			In:        os.Stdin,
+			DumpEvent: true,
 			Init: func(h *history.Component, i *input.Component) []*menu.Item {
 				return []*menu.Item{
 					{

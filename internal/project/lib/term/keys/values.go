@@ -13,4 +13,6 @@ var ArrowLeft = []byte{27, 91, 68}
 var CtrlArrowLeft = []byte{27, 91, 49, 59, 53, 68}
 var ArrowRight = []byte{27, 91, 67}
 var CtrlArrowRight = []byte{27, 91, 49, 59, 53, 67}
+var MouseScrollDown = []byte{27, 79, 66, 27, 79, 66, 27, 79, 66}
+var MouseScrollUp = []byte{27, 79, 65, 27, 79, 65, 27, 79, 65}
 var F1 = []byte{27, 79, 80}

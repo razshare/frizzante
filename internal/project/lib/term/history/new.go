@@ -100,8 +100,6 @@ func New(
 			}
 			if c := len(its); c > 0 {
 				pos %= c
-			} else {
-				pos = 0
 			}
 			switch true {
 			case events.Is(ev, keys.Escape),

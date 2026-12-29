@@ -202,6 +202,9 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 						}
 						sv.Set(sv.Get()[:off])
 					}
+				case events.Is(ev, keys.MouseScrollDown...),
+					events.Is(ev, keys.MouseScrollUp...):
+					// Noop.
 				default:
 					sv.Set(text.Printable(sv.Get() + string(ev.Data)))
 				}
