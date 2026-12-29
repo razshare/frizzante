@@ -46,32 +46,26 @@ var l string
 
 func main() {
 	type Flags struct {
-		Go           *string
-		Air          *string
-		Bun          *string
-		Sqlc         *string
-		SqlcYaml     *string
-		Tags         *string
-		Database     *string
-		DatabaseType *string
-		Context      *string
-		Output       *string
-		ProjectType  *string
-		Incremental  *bool
+		Go          *string
+		Air         *string
+		Bun         *string
+		Sqlc        *string
+		Yml         *string
+		Tags        *string
+		Output      *string
+		Type        *string
+		Incremental *bool
 	}
 	f := Flags{
-		Go:           flag.String("go", fmt.Sprintf("go%s", extensions.Find()), "sets the go binary file location"),
-		Air:          flag.String("air", filepath.Join(".gen", "air", fmt.Sprintf("air%s", extensions.Find())), "sets the air binary file location"),
-		Bun:          flag.String("bun", filepath.Join(".gen", "bun", fmt.Sprintf("bun%s", extensions.Find())), "sets the bun binary file location"),
-		Sqlc:         flag.String("sqlc", filepath.Join(".gen", "sqlc", fmt.Sprintf("sqlc%s", extensions.Find())), "sets the sqlc binary file location"),
-		SqlcYaml:     flag.String("sqlc-yaml", "", "sets the sqlc configuration file location"),
-		Tags:         flag.String("tags", "", "sets build tags"),
-		Database:     flag.String("database", "", "sets the database connection string; used for running migrations and snapshots"),
-		DatabaseType: flag.String("database-type", "", "sets the type of database to use; currently only sqlite is supported"),
-		Context:      flag.String("context", "js", "sets the context; used with <frizzante add>; currently only \"js\" context is supported"),
-		Output:       flag.String("output", filepath.Join(".gen", "bin"), "sets the output directory of the build process"),
-		Incremental:  flag.Bool("incremental", false, "enables incremental mode for svelte-check"),
-		ProjectType:  flag.String("project-type", "", "defines the project type (web,term)"),
+		Go:          flag.String("go", fmt.Sprintf("go%s", extensions.Find()), "sets the go binary file location"),
+		Air:         flag.String("air", filepath.Join(".gen", "air", fmt.Sprintf("air%s", extensions.Find())), "sets the air binary file location"),
+		Bun:         flag.String("bun", filepath.Join(".gen", "bun", fmt.Sprintf("bun%s", extensions.Find())), "sets the bun binary file location"),
+		Sqlc:        flag.String("sqlc", filepath.Join(".gen", "sqlc", fmt.Sprintf("sqlc%s", extensions.Find())), "sets the sqlc binary file location"),
+		Yml:         flag.String("yaml", "sqlc.yml", "sets a yml configuration file, currently only used by sqlc generators"),
+		Tags:        flag.String("tags", "", "sets build tags"),
+		Output:      flag.String("output", filepath.Join(".gen", "bin"), "sets the output directory of the build process"),
+		Type:        flag.String("type", "web", "defines the project type (web,term)"),
+		Incremental: flag.Bool("inc", false, "enables incremental mode for svelte-check"),
 	}
 	t := console.Theme{
 		Primary:      colors.HexToRgba("#FF5F00"),
@@ -123,7 +117,7 @@ func main() {
 							cmd.Set("configure")
 							go tik()
 							h.Info("configuring project...")
-							if !actions.ConfigureProject(context.Background(), h, *f.Tags, *f.Go, *f.Bun, *f.Air) {
+							if !actions.ConfigureProject(context.Background(), h, *f.Tags, *f.Go, *f.Bun, *f.Sqlc, *f.Air) {
 								cod.Set(1)
 							}
 							go tik()
@@ -238,7 +232,7 @@ func main() {
 									return
 								}
 							}
-							if !actions.GenerateProject(h, i, efs, []string{}, pnm, *f.ProjectType, intr) {
+							if !actions.GenerateProject(h, i, efs, []string{}, pnm, *f.Type, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -421,7 +415,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/schema")
-							if !actions.GenerateSchema(c.Get(), h, i, *f.Sqlc, *f.SqlcYaml, intr) {
+							if !actions.GenerateSchema(c.Get(), h, i, *f.Sqlc, *f.Yml, intr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -684,7 +678,7 @@ func main() {
 							cmd.Set("format")
 							go tik()
 							h.Info("formatting code...")
-							if !actions.Format(c.Get(), h, *f.Go, *f.Bun) {
+							if !actions.Format(c.Get(), h, *f.Go, *f.Sqlc, *f.Bun) {
 								cod.Set(1)
 							}
 							go tik()

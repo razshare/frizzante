@@ -19,12 +19,12 @@ func GenerateSchema(
 ) (ok bool) {
 	if yml == "" {
 		if !intr {
-			h.Failure("no sqlc.yaml file provided")
+			h.Failure("no yml file provided")
 			return
 		}
 		var err error
 		var nms []string
-		if nms, err = files.FindWithSuffix(".", "sqlc.yaml"); err != nil {
+		if nms, err = files.FindWithSuffix(".", "sqlc.yml"); err != nil {
 			h.Failure(err.Error())
 			return
 		}
@@ -33,8 +33,8 @@ func GenerateSchema(
 			opts[index] = input.Option{Value: name, Label: name}
 		}
 		opts = append(opts, input.Option{Value: "other", Label: "other"})
-		if yml = i.SingleChoice("where is your sqlc.yaml file located?", opts); yml == "other" {
-			yml = i.Text("where is your sqlc.yaml file located?")
+		if yml = i.SingleChoice("where is your sqlc.yml file located?", opts); yml == "other" {
+			yml = i.Text("where is your sqlc.yml file located?")
 		}
 	}
 	if !files.IsFile(sqlc) {

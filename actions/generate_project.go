@@ -20,16 +20,12 @@ func GenerateProject(
 	type ProjectType string
 	const WebProject ProjectType = "web"
 	const TermProject ProjectType = "term"
-	ty := ProjectType(pty)
-	if ty == "" {
-		if intr {
-			ty = ProjectType(i.SingleChoice("what type of project are you creating?", []input.Option{
-				{Value: string(WebProject), Label: "web project"},
-				{Value: string(TermProject), Label: "terminal project"},
-			}))
-		} else {
-			ty = WebProject
-		}
+	var ty ProjectType
+	if ty = ProjectType(pty); intr {
+		ty = ProjectType(i.SingleChoice("what type of project are you creating?", []input.Option{
+			{Value: string(WebProject), Label: "web project"},
+			{Value: string(TermProject), Label: "terminal project"},
+		}))
 	}
 	switch ty {
 	case WebProject:
@@ -51,7 +47,7 @@ func GenerateProject(
 		if !Copy(h, i, efs, make([]string, 0), "internal/project/starters/web/schema.sql", filepath.Join(pnm, "schema.sql"), intr) {
 			return
 		}
-		if !Copy(h, i, efs, make([]string, 0), "internal/project/starters/web/sqlc.yaml", filepath.Join(pnm, "sqlc.yaml"), intr) {
+		if !Copy(h, i, efs, make([]string, 0), "internal/project/starters/web/sqlc.yml", filepath.Join(pnm, "sqlc.yml"), intr) {
 			return
 		}
 		if !Copy(h, i, efs, make([]string, 0), "internal/project/starters/web/README.md", filepath.Join(pnm, "README.md"), intr) {

@@ -10,11 +10,18 @@ import (
 func ConfigureProject(
 	c context.Context,
 	h *history.Component,
-	ts, g, bun, air string,
+	ts, g, bun, sqlc, air string,
 ) (ok bool) {
 	if files.IsDirectory("app") {
 		if !files.IsFile(bun) && !GenerateBun(h, bun) {
 			return
+		}
+	}
+	if files.IsFile("queries.sql") || files.IsFile("schema.sql") || files.IsFile("sqlc.yml") {
+		if !files.IsFile(sqlc) {
+			if !GenerateSqlc(h, sqlc) {
+				return
+			}
 		}
 	}
 	if !files.IsFile(air) && !GenerateAir(h, air) {
