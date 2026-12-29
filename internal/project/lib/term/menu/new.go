@@ -32,12 +32,17 @@ func New(
 	var srcv string
 	var pos int
 	var flt []*Item
+	var pval string
 	var src = func(val string) (res []*Item) {
 		for _, it := range its {
 			if strings.Contains(it.Render(), val) {
 				res = append(res, it)
 			}
 		}
+		if pval != val {
+			pos = 0
+		}
+		pval = val
 		return
 	}
 	var find = func(id string) Item {
