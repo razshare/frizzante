@@ -13,11 +13,11 @@ func TextInput(opt TextInputOptions) string {
 	val := opt.Value
 	wdt := opt.Width
 	fil := opt.Filler
+	pfx := opt.Prefix
+	sfx := opt.Suffix
 	if rtt == nil {
 		rtt = func(val string) string {
 			return fmt.Sprintf(
-				//"%s┌⌯➤ %s%s\n",
-				//Color(thm.Secondary), val, Bleach,
 				"%s│ %s%s%s ",
 				Color(thm.Secondary), Bold, val, Bleach,
 			)
@@ -26,11 +26,16 @@ func TextInput(opt TextInputOptions) string {
 	if rvl == nil {
 		rvl = func(value string) string {
 			return fmt.Sprintf(
-				"%s│ %s⁋/>%s %s%s ",
+				"%s│ %s⁋/> %s%s%s%s%s%s%s ",
 				Color(thm.Secondary),
 				Color(thm.Hint),
+				pfx,
 				Bleach,
-				Color(thm.UserInput), value,
+				Color(thm.UserInput),
+				value,
+				Color(thm.Hint),
+				sfx,
+				Bleach,
 			)
 		}
 	}

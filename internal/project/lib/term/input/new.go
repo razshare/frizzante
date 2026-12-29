@@ -23,6 +23,8 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 	const ModeMultipleChoice Mode = 3
 	var mod Mode
 	var msg string
+	var pfx string
+	var sfx string
 	var mut sync.Mutex
 	var ign = true
 	var done = make(chan struct{}, 1)
@@ -34,6 +36,28 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 	var pit []*picker.Item
 	var pik *picker.Component
 	var mcv = stores.New(make([]string, 0))
+	var txtps = func(umsg string, upfx string, usfx string) (val string) {
+		mut.Lock()
+		mod = ModeString
+		msg = umsg
+		pfx = upfx
+		sfx = usfx
+		ign = false
+		defer func() {
+			mod = ModeString
+			pfx = ""
+			sfx = ""
+			msg = ""
+			ign = true
+			sv.Set("")
+			mut.Unlock()
+			go tik()
+		}()
+		go tik()
+		<-done
+		val = pfx + sv.Get() + sfx
+		return
+	}
 	return &Component{
 		Id:     uuid.New().String(),
 		Mode:   components.ModePop,
@@ -114,24 +138,10 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 			val = bv.Get()
 			return
 		},
-		Text: func(usr string) (val string) {
-			mut.Lock()
-			mod = ModeString
-			msg = usr
-			ign = false
-			defer func() {
-				mod = ModeString
-				msg = ""
-				ign = true
-				sv.Set("")
-				mut.Unlock()
-				go tik()
-			}()
-			go tik()
-			<-done
-			val = sv.Get()
-			return
-		},
+		Text:                    func(msg string) (val string) { return txtps(msg, "", "") },
+		TextWithPrefix:          func(msg string, pfx string) (val string) { return txtps(msg, pfx, "") },
+		TextWithSuffix:          func(msg string, sfx string) (val string) { return txtps(msg, "", sfx) },
+		TextWithPrefixAndSuffix: txtps,
 		Update: func(ev events.Event) {
 			switch mod {
 			case ModeMultipleChoice:
@@ -230,6 +240,8 @@ func New(tik events.Ticker, thm console.Theme, fil string, wdt int) *Component {
 					Theme:  thm,
 					Width:  wdt,
 					Filler: fil,
+					Prefix: pfx,
+					Suffix: sfx,
 					Value:  sv.Get(),
 				})
 			}
