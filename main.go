@@ -93,7 +93,6 @@ func main() {
 		tik := sco.Ticker
 		intr := sco.Interactive
 		cod := sco.Code
-		foc := sco.Focus
 		can := sco.Cancel
 		c := sco.Context
 		return ui.MenuConfiguration{
@@ -346,7 +345,7 @@ func main() {
 							cmd.Set("check")
 							go tik()
 							h.Info("checking code...")
-							if actions.Check(context.Background(), h, *f.Go, *f.Bun, *f.Incremental) {
+							if actions.Check(context.Background(), h, *f.Go, *f.Sqlc, *f.Bun, *f.Incremental) {
 								h.Success("code looks fine")
 							} else {
 								cod.Set(1)
@@ -703,7 +702,7 @@ func main() {
 							if h.Ignore() {
 								return
 							}
-							foc.Set("history")
+							h.Focus()
 							go tik()
 						},
 					},
@@ -711,8 +710,6 @@ func main() {
 						Id:     "version",
 						Render: func() string { return "version" },
 						OnActivate: func() {
-							defer foc.Set("")
-							foc.Set("version")
 							if !actions.Version(h, efs) {
 								cod.Set(1)
 							}

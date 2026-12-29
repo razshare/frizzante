@@ -19,13 +19,9 @@ func Format(c context.Context, h *history.Component, g, sqlc, bun string) (ok bo
 	var xsqlc bool
 	if _, err := exec.LookPath(bun); err == nil {
 		xbun = true
-	} else {
-		h.Info("bun binary not found, skipping formatting")
 	}
 	if _, err := exec.LookPath(sqlc); err == nil {
 		xsqlc = true
-	} else {
-		h.Info("sqlc binary not found, skipping formatting")
 	}
 	if xbun && files.IsDirectory("app") {
 		if !commands.Run(c, h, "app", os.Environ(), bun, "x", "prettier", "--write", ".") {
@@ -33,7 +29,7 @@ func Format(c context.Context, h *history.Component, g, sqlc, bun string) (ok bo
 			return
 		}
 	}
-	if xsqlc {
+	if xsqlc && (files.IsFile("queries.sql") || files.IsFile("schema.sql") || files.IsFile("sqlc.yml")) {
 		if !commands.Run(c, h, "", os.Environ(), sqlc, "fmt") {
 			h.Failure("could not format sql code")
 			return
