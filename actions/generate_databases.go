@@ -1,6 +1,7 @@
 package actions
 
 import (
+	"context"
 	"embed"
 	"fmt"
 	"os"
@@ -12,8 +13,8 @@ import (
 )
 
 func GenerateDatabases(
-	h *history.Component, i *input.Component,
-	efs embed.FS, intr bool,
+	c context.Context, h *history.Component, i *input.Component,
+	g string, efs embed.FS, intr bool,
 ) (ok bool) {
 	var err error
 	dir := filepath.Join("lib", "databases")
@@ -35,6 +36,9 @@ func GenerateDatabases(
 		return
 	}
 	if !FixImports(h, filepath.Join("lib", "databases")) {
+		return
+	}
+	if !InstallGo(c, h, g) {
 		return
 	}
 	ok = true

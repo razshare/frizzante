@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/razshare/frizzante/v2/internal/project/lib/db/sqlite"
+	"github.com/razshare/frizzante/v2/internal/project/lib/databases/sqlite"
 	"github.com/razshare/frizzante/v2/internal/project/lib/routes/fallback"
 	"github.com/razshare/frizzante/v2/internal/project/lib/routes/todos"
 	"github.com/razshare/frizzante/v2/internal/project/lib/routes/welcome"

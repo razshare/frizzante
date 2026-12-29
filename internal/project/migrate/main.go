@@ -8,14 +8,14 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/razshare/frizzante/v2/internal/project/lib/db"
-	"github.com/razshare/frizzante/v2/internal/project/lib/db/sqlite"
+	"github.com/razshare/frizzante/v2/internal/project/lib/databases"
+	"github.com/razshare/frizzante/v2/internal/project/lib/databases/sqlite"
 	"github.com/razshare/frizzante/v2/internal/project/lib/schema"
 )
 
 //go:embed migrations
 var efs embed.FS
-var di = db.MigrationDirectionUp
+var di = databases.MigrationDirectionUp
 
 func main() {
 	flag.Parse()
@@ -23,7 +23,7 @@ func main() {
 	lst := len(args) > 0 && args[0] == "list"
 	down := len(args) > 0 && args[0] == "down"
 	if down {
-		di = db.MigrationDirectionDown
+		di = databases.MigrationDirectionDown
 		fmt.Println("migrating down")
 	} else {
 		fmt.Println("migrating up")
@@ -38,7 +38,7 @@ func main() {
 	qrs := schema.New(con)
 	switch true {
 	case lst:
-		if err = db.ListMigrations(db.ListMigrationsOptions{
+		if err = databases.ListMigrations(databases.ListMigrationsOptions{
 			Efs:       efs,
 			Direction: di,
 			Exists: func(v string) (x bool, err error) {
@@ -54,14 +54,14 @@ func main() {
 		}
 	default:
 		var c int
-		if err = db.Migrate(db.MigrateOptions{
+		if err = databases.Migrate(databases.MigrateOptions{
 			Efs:          efs,
 			Database:     con,
 			Direction:    di,
 			FirstVersion: "2026_07_13T09_19_15+02_00.sql",
 			Stop: func(_ string) bool {
 				c++
-				if di == db.MigrationDirectionDown {
+				if di == databases.MigrationDirectionDown {
 					return c > 1
 				}
 				return false

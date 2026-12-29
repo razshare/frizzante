@@ -1,4 +1,4 @@
-package db
+package databases
 
 type MigrationDirection int
 
