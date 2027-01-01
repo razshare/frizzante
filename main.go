@@ -5,6 +5,8 @@ import (
 	"embed"
 	"flag"
 	"fmt"
+	"io/fs"
+	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -47,28 +49,31 @@ var l string
 
 func main() {
 	type Flags struct {
-		Go          *string
-		Air         *string
-		Bun         *string
-		Sqlc        *string
-		Yml         *string
-		Tags        *string
-		Output      *string
-		Type        *string
-		Directory   *string
-		Incremental *bool
+		Go        *string
+		Air       *string
+		Bun       *string
+		Sqlc      *string
+		Yml       *string
+		Tags      *string
+		Output    *string
+		Type      *string
+		Directory *string
+	}
+	var err error
+	var wd string
+	if wd, err = os.Getwd(); err != nil {
+		log.Fatal(err.Error())
 	}
 	f := Flags{
-		Go:          flag.String("go", fmt.Sprintf("go%s", extensions.Find()), "sets the go binary file location"),
-		Air:         flag.String("air", filepath.Join(".gen", "air", fmt.Sprintf("air%s", extensions.Find())), "sets the air binary file location"),
-		Bun:         flag.String("bun", filepath.Join(".gen", "bun", fmt.Sprintf("bun%s", extensions.Find())), "sets the bun binary file location"),
-		Sqlc:        flag.String("sqlc", filepath.Join(".gen", "sqlc", fmt.Sprintf("sqlc%s", extensions.Find())), "sets the sqlc binary file location"),
-		Yml:         flag.String("yaml", "sqlc.yml", "sets a yml configuration file, currently only used by sqlc generators"),
-		Tags:        flag.String("tags", "", "sets build tags"),
-		Output:      flag.String("output", filepath.Join(".gen", "bin"), "sets the output directory of the build process"),
-		Type:        flag.String("type", "web", "defines the project type (web,term)"),
-		Directory:   flag.String("dir", "", "sets the working directory"),
-		Incremental: flag.Bool("inc", false, "enables incremental mode for svelte-check"),
+		Go:        flag.String("go", fmt.Sprintf("go%s", extensions.Find()), "sets the go binary file location"),
+		Air:       flag.String("air", filepath.Join(".gen", "air", fmt.Sprintf("air%s", extensions.Find())), "sets the air binary file location"),
+		Bun:       flag.String("bun", filepath.Join(".gen", "bun", fmt.Sprintf("bun%s", extensions.Find())), "sets the bun binary file location"),
+		Sqlc:      flag.String("sqlc", filepath.Join(".gen", "sqlc", fmt.Sprintf("sqlc%s", extensions.Find())), "sets the sqlc binary file location"),
+		Yml:       flag.String("yaml", "sqlc.yml", "sets a yml configuration file, currently only used by sqlc generators"),
+		Tags:      flag.String("tags", "", "sets build tags"),
+		Output:    flag.String("output", filepath.Join(".gen", "bin"), "sets the output directory of the build process"),
+		Type:      flag.String("type", "web", "defines the project type (web,term)"),
+		Directory: flag.String("dir", wd, "sets the working directory"),
 	}
 	t := console.Theme{
 		Primary:      colors.HexToRgba("#FF5F00"),
@@ -97,7 +102,13 @@ func main() {
 		itr := sco.Interactive
 		cod := sco.Code
 		can := sco.Cancel
-		ctx := sco.Context
+		c := sco.Context
+		dir := *f.Directory
+		bun := *f.Bun
+		sqlc := *f.Sqlc
+		air := *f.Air
+		ts := *f.Tags
+		g := *f.Go
 		return ui.MenuConfiguration{
 			Logo:  l,
 			Theme: t,
@@ -115,10 +126,64 @@ func main() {
 				return
 			},
 			Init: func(h *history.Component, i *input.Component) []*menu.Item {
-				if *f.Directory != "" {
-					os.Chdir(*f.Directory)
+				if dir != "" {
+					if err := os.Chdir(dir); err != nil {
+						h.Failure(err.Error())
+					}
 				}
 				return []*menu.Item{
+					{
+						Id:          "navigate",
+						Description: "changes directory in tui mode",
+						Render:      func() string { return "navigate" },
+						OnActivate: func() {
+							var err error
+							var its []fs.DirEntry
+							if its, err = os.ReadDir(dir); err != nil {
+								h.Failure(err.Error())
+								return
+							}
+							var opts []input.Option
+							opts = append(opts, input.Option{Value: "..", Label: ".."})
+							for _, it := range its {
+								if it.Type() != fs.ModeDir {
+									continue
+								}
+								var fin fs.FileInfo
+								if fin, err = it.Info(); err != nil {
+									h.Failure(err.Error())
+									return
+								}
+								opts = append(opts, input.Option{
+									Value: filepath.Join(dir, it.Name(), string(filepath.Separator)),
+									Label: fin.Name(),
+								})
+							}
+							var to string
+							if to = i.SingleChoice("where to?", opts); to == ".." {
+								to = filepath.Dir(dir)
+							}
+							h.Info(fmt.Sprintf("navigating to %s...", to))
+							if err = os.Chdir(to); err != nil {
+								h.Failure(err.Error())
+								return
+							}
+							*f.Directory = to
+							dir = to
+							h.Success(fmt.Sprintf("working directory is %s", to))
+						},
+					},
+					{
+						Id:          "working directory",
+						Description: "gets the current working directory",
+						Render:      func() string { return "working directory" },
+						OnActivate: func() {
+							if wd, err = os.Getwd(); err != nil {
+								log.Fatal(err.Error())
+							}
+							h.Info(wd)
+						},
+					},
 					{
 						Id:          "configure",
 						Description: "configures project",
@@ -133,7 +198,7 @@ func main() {
 							cmd.Set("configure")
 							go tik()
 							h.Info("configuring project...")
-							if !actions.ConfigureProject(context.Background(), h, *f.Tags, *f.Go, *f.Bun, *f.Sqlc, *f.Air) {
+							if !actions.ConfigureProject(context.Background(), h, ts, g, bun, sqlc, air) {
 								cod.Set(1)
 							}
 							go tik()
@@ -153,7 +218,7 @@ func main() {
 							cmd.Set("migrate")
 							go tik()
 							h.Info("migrating database...")
-							if !actions.Migrate(context.Background(), h, *f.Tags, *f.Go, args.Cut(1)...) {
+							if !actions.Migrate(context.Background(), h, ts, g, args.Cut(1)...) {
 								cod.Set(1)
 							}
 							go tik()
@@ -180,7 +245,7 @@ func main() {
 							}
 							cmd.Set("dev")
 							go tik()
-							if !actions.Dev(ctx.Get(), h, *f.Air, *f.Bun) {
+							if !actions.Dev(c.Get(), h, air, bun) {
 								cod.Set(1)
 							}
 							cmd.Set("")
@@ -202,7 +267,7 @@ func main() {
 							cmd.Set("install")
 							go tik()
 							h.Info("installing packages...")
-							if !actions.Install(context.Background(), h, *f.Go, *f.Bun) {
+							if !actions.Install(context.Background(), h, g, bun) {
 								cod.Set(1)
 							}
 							go tik()
@@ -222,7 +287,7 @@ func main() {
 							cmd.Set("update")
 							go tik()
 							h.Info("updating packages...")
-							if !actions.Update(ctx.Get(), h, *f.Go, *f.Bun) {
+							if !actions.Update(c.Get(), h, g, bun) {
 								cod.Set(1)
 							}
 							go tik()
@@ -259,6 +324,11 @@ func main() {
 							if !actions.GenerateProject(h, i, efs, []string{}, pnm, *f.Type, itr) {
 								cod.Set(1)
 							}
+							if itr && i.Confirm(fmt.Sprintf("navigate to %s?", pnm)) {
+								if err := os.Chdir(filepath.Join(dir, pnm)); err != nil {
+									h.Failure(err.Error())
+								}
+							}
 							go tik()
 						},
 					},
@@ -279,7 +349,7 @@ func main() {
 							cmd.Set("clean")
 							go tik()
 							h.Info("cleaning packages...")
-							if !actions.CleanProject(ctx.Get(), h, *f.Go) {
+							if !actions.CleanProject(c.Get(), h, *f.Go) {
 								cod.Set(1)
 							}
 							go tik()
@@ -299,7 +369,7 @@ func main() {
 							cmd.Set("package")
 							go tik()
 							h.Info("packaging project...")
-							if !actions.Package(ctx.Get(), h, *f.Bun) {
+							if !actions.Package(c.Get(), h, bun) {
 								cod.Set(1)
 							}
 							go tik()
@@ -322,7 +392,7 @@ func main() {
 							cmd.Set("build")
 							go tik()
 							h.Info("building packages...")
-							if !actions.Build(context.Background(), h, *f.Tags, *f.Go, *f.Bun, *f.Output) {
+							if !actions.Build(context.Background(), h, ts, g, bun, *f.Output) {
 								cod.Set(1)
 							}
 							go tik()
@@ -342,7 +412,7 @@ func main() {
 							cmd.Set("prebuild")
 							go tik()
 							h.Info("running prebuild checkpoint...")
-							if !actions.Prebuild(context.Background(), h, *f.Tags, *f.Go, args.Cut(1)...) {
+							if !actions.Prebuild(context.Background(), h, ts, g, args.Cut(1)...) {
 								cod.Set(1)
 							}
 							go tik()
@@ -362,7 +432,7 @@ func main() {
 							cmd.Set("postbuild")
 							go tik()
 							h.Info("running postbuild checkpoint...")
-							if !actions.Postbuild(context.Background(), h, *f.Tags, *f.Go, args.Cut(1)...) {
+							if !actions.Postbuild(context.Background(), h, ts, g, args.Cut(1)...) {
 								cod.Set(1)
 							}
 							go tik()
@@ -382,7 +452,7 @@ func main() {
 							cmd.Set("check")
 							go tik()
 							h.Info("checking code...")
-							if actions.Check(context.Background(), h, *f.Go, *f.Sqlc, *f.Bun, *f.Incremental) {
+							if actions.Check(context.Background(), h, g, sqlc, bun) {
 								h.Success("code looks fine")
 							} else {
 								cod.Set(1)
@@ -404,7 +474,7 @@ func main() {
 							cmd.Set("test")
 							go tik()
 							h.Info("running tests...")
-							if !actions.Test(ctx.Get(), h, *f.Go) {
+							if !actions.Test(c.Get(), h, *f.Go) {
 								cod.Set(1)
 							}
 							go tik()
@@ -427,7 +497,7 @@ func main() {
 							cmd.Set("assemble")
 							go tik()
 							h.Info("assembling project...")
-							if !actions.Assemble(ctx.Get(), h, i, *f.Tags, *f.Go, *f.Bun, itr, args.Cut(1)...) {
+							if !actions.Assemble(c.Get(), h, i, ts, g, bun, itr, args.Cut(1)...) {
 								cod.Set(1)
 							}
 							go tik()
@@ -466,7 +536,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/types")
-							if !actions.GenerateType(ctx.Get(), h, *f.Go, *f.Tags, args.Cut(1)...) {
+							if !actions.GenerateType(c.Get(), h, g, ts, args.Cut(1)...) {
 								cod.Set(1)
 							}
 							go tik()
@@ -479,7 +549,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/schema")
-							if !actions.GenerateSchema(ctx.Get(), h, i, *f.Sqlc, *f.Yml, itr) {
+							if !actions.GenerateSchema(c.Get(), h, i, sqlc, *f.Yml, itr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -578,7 +648,7 @@ func main() {
 							cmd.Set("generate/binary/sqlc")
 							go tik()
 							h.Info("generating sqlc binary...")
-							if actions.GenerateSqlc(h, *f.Sqlc) {
+							if actions.GenerateSqlc(h, sqlc) {
 								cod.Set(1)
 							}
 							go tik()
@@ -598,7 +668,7 @@ func main() {
 							cmd.Set("generate/binary/bun")
 							go tik()
 							h.Info("generating bun binary...")
-							if actions.GenerateBun(h, *f.Bun) {
+							if actions.GenerateBun(h, bun) {
 								cod.Set(1)
 							}
 							go tik()
@@ -611,7 +681,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/go/web")
-							if !actions.GenerateGoWeb(ctx.Get(), h, i, *f.Go, efs, itr) {
+							if !actions.GenerateGoWeb(c.Get(), h, i, g, efs, itr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -637,7 +707,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/term")
-							if !actions.GenerateTerm(h, i, efs, itr) {
+							if !actions.GenerateTerm(c.Get(), h, i, g, efs, itr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -650,7 +720,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/databases")
-							if !actions.GenerateDatabases(ctx.Get(), h, i, *f.Go, efs, itr) {
+							if !actions.GenerateDatabases(c.Get(), h, i, g, efs, itr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -663,7 +733,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/files")
-							if !actions.GenerateFiles(h, i, efs, itr) {
+							if !actions.GenerateFiles(c.Get(), h, i, g, efs, itr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -676,7 +746,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/embeds")
-							if !actions.GenerateEmbeds(h, i, efs, itr) {
+							if !actions.GenerateEmbeds(c.Get(), h, i, g, efs, itr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -689,33 +759,33 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/package/icons")
-							if !actions.GenerateIcons(ctx.Get(), h, i, *f.Bun, efs, itr) {
+							if !actions.GenerateIcons(c.Get(), h, i, bun, efs, itr) {
 								cod.Set(1)
 							}
 							go tik()
 						},
 					},
 					{
-						Id:          "generate/package/csr",
-						Description: "generates csr go package",
-						Render:      func() string { return "generate csr package" },
+						Id:          "generate/package/svelte/csr",
+						Description: "generates svelte csr package for go",
+						Render:      func() string { return "generate svelte csr package" },
 						OnActivate: func() {
 							defer cmd.Set("")
-							cmd.Set("generate/package/csr")
-							if !actions.GenerateCsr(h, i, efs, itr) {
+							cmd.Set("generate/package/svelte/csr")
+							if !actions.GenerateSvelteCsr(c.Get(), h, i, g, efs, itr) {
 								cod.Set(1)
 							}
 							go tik()
 						},
 					},
 					{
-						Id:          "generate/package/ssr",
-						Description: "generates ssr go package",
-						Render:      func() string { return "generate ssr package" },
+						Id:          "generate/package/svelte/ssr",
+						Description: "generates svelte ssr package for go",
+						Render:      func() string { return "generate svelte ssr package" },
 						OnActivate: func() {
 							defer cmd.Set("")
-							cmd.Set("generate/package/ssr")
-							if !actions.GenerateSsr(h, i, efs, itr) {
+							cmd.Set("generate/package/svelte/ssr")
+							if !actions.GenerateSvelteSsr(c.Get(), h, i, g, efs, itr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -728,7 +798,7 @@ func main() {
 						OnActivate: func() {
 							defer cmd.Set("")
 							cmd.Set("generate/zepto.css")
-							if !actions.GenerateZepto(ctx.Get(), h, i, *f.Bun, efs, itr) {
+							if !actions.GenerateZepto(c.Get(), h, i, bun, efs, itr) {
 								cod.Set(1)
 							}
 							go tik()
@@ -761,7 +831,7 @@ func main() {
 							cmd.Set("format")
 							go tik()
 							h.Info("formatting code...")
-							if !actions.Format(ctx.Get(), h, *f.Go, *f.Sqlc, *f.Bun) {
+							if !actions.Format(c.Get(), h, g, sqlc, bun) {
 								cod.Set(1)
 							}
 							go tik()

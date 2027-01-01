@@ -14,7 +14,7 @@ import (
 
 // RequestedFile sends the file requested by the http.
 //
-// Returns false if connection is web sockets, server sent events
+// Returns false if connection is websockets, server sent events
 // or the file was not found.
 func RequestedFile(writer http.ResponseWriter, request *http.Request, _ embed.FS, root string) (found bool, err error) {
 	uri := strings.TrimPrefix(strings.ReplaceAll(filepath.Join(root, request.RequestURI), "/", string(filepath.Separator)), "/")

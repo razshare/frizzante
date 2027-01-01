@@ -24,7 +24,7 @@ func Migrate(
 	}
 	var err error
 	var fs []string
-	if fs, err = files.ReadDirectory("migrate"); err != nil {
+	if fs, err = files.ReadDirectoryRecursively("migrate"); err != nil {
 		h.Failure(err.Error())
 		return
 	}

@@ -1,6 +1,7 @@
 package actions
 
 import (
+	"context"
 	"embed"
 	"fmt"
 	"os"
@@ -12,8 +13,9 @@ import (
 )
 
 func GenerateEmbeds(
+	c context.Context,
 	h *history.Component, i *input.Component,
-	efs embed.FS, intr bool,
+	g string, efs embed.FS, intr bool,
 ) (ok bool) {
 	var err error
 	dir := filepath.Join("lib", "embeds")
@@ -35,6 +37,9 @@ func GenerateEmbeds(
 		return
 	}
 	if !FixImports(h, filepath.Join("lib", "embeds")) {
+		return
+	}
+	if !InstallGo(c, h, g) {
 		return
 	}
 	ok = true

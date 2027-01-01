@@ -6,7 +6,7 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-// WsUpgrade upgrades to web sockets.
+// WsUpgrade upgrades to websockets.
 func WsUpgrade(writer *http.ResponseWriter, request *http.Request) error {
 	return WsUpgradeWithUpgrader(writer, request, websocket.Upgrader{
 		ReadBufferSize:  10240, // 10KB

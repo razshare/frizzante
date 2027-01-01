@@ -4,7 +4,7 @@ import "strings"
 
 // FindWithSuffix finds all files with a given suffix within a directory recursively.
 func FindWithSuffix(from string, suffix string) ([]string, error) {
-	fileNames, err := ReadDirectory(from)
+	fileNames, err := ReadDirectoryRecursively(from)
 	if err != nil {
 		return nil, err
 	}

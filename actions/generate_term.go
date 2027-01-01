@@ -1,6 +1,7 @@
 package actions
 
 import (
+	"context"
 	"embed"
 	"fmt"
 	"os"
@@ -12,8 +13,9 @@ import (
 )
 
 func GenerateTerm(
+	c context.Context,
 	h *history.Component, i *input.Component,
-	efs embed.FS, intr bool,
+	g string, efs embed.FS, intr bool,
 ) (ok bool) {
 	var err error
 	dir := filepath.Join("lib", "term")
@@ -35,6 +37,9 @@ func GenerateTerm(
 		return
 	}
 	if !FixImports(h, filepath.Join("lib", "term")) {
+		return
+	}
+	if !InstallGo(c, h, g) {
 		return
 	}
 	ok = true

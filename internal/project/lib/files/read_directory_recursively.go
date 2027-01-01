@@ -7,7 +7,7 @@ import (
 	"slices"
 )
 
-func ReadDirectory(from string) (names []string, err error) {
+func ReadDirectoryRecursively(from string) (names []string, err error) {
 	var entries []fs.DirEntry
 	if entries, err = os.ReadDir(from); err != nil {
 		return
@@ -16,7 +16,7 @@ func ReadDirectory(from string) (names []string, err error) {
 		name := from + string(filepath.Separator) + entry.Name()
 		if entry.IsDir() {
 			var subnames []string
-			if subnames, err = ReadDirectory(name); err != nil {
+			if subnames, err = ReadDirectoryRecursively(name); err != nil {
 				return
 			}
 			names = slices.Concat(names, subnames)

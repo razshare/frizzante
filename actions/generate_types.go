@@ -23,7 +23,7 @@ func GenerateType(
 	}
 	var err error
 	var fs []string
-	if fs, err = files.ReadDirectory("types"); err != nil {
+	if fs, err = files.ReadDirectoryRecursively("types"); err != nil {
 		return
 	}
 	for _, f := range fs {

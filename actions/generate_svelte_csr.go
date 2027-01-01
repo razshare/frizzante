@@ -1,6 +1,7 @@
 package actions
 
 import (
+	"context"
 	"embed"
 	"fmt"
 	"os"
@@ -11,19 +12,20 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/input"
 )
 
-func GenerateCsr(
+func GenerateSvelteCsr(
+	c context.Context,
 	h *history.Component, i *input.Component,
-	efs embed.FS, intr bool,
+	g string, efs embed.FS, intr bool,
 ) (ok bool) {
 	var err error
-	dir := filepath.Join("lib", "csr")
+	dir := filepath.Join("lib", "svelte", "csr")
 	if files.IsDirectory(dir) {
 		if !intr {
 			h.Failure(fmt.Sprintf("%s already exists", dir))
 			return
 		}
 		if !i.Confirm(fmt.Sprintf("%s already exists. Remove?", dir)) {
-			h.Failure("cannot continue generating csr package because it already exists")
+			h.Failure("cannot continue generating svelte csr package because it already exists")
 			return
 		}
 		if err = os.RemoveAll(dir); err != nil {
@@ -31,10 +33,13 @@ func GenerateCsr(
 			return
 		}
 	}
-	if !Copy(h, i, efs, make([]string, 0), "internal/project/lib/csr", filepath.Join("lib", "csr"), intr) {
+	if !Copy(h, i, efs, make([]string, 0), "internal/project/lib/svelte/csr", filepath.Join("lib", "svelte", "csr"), intr) {
 		return
 	}
-	if !FixImports(h, filepath.Join("lib", "csr")) {
+	if !FixImports(h, filepath.Join("lib", "svelte", "csr")) {
+		return
+	}
+	if !InstallGo(c, h, g) {
 		return
 	}
 	ok = true

@@ -76,7 +76,11 @@ func New(
 						break
 					}
 				case events.Is(ev, keys.ArrowDown...):
-					pos = (pos + 1) % len(flt)
+					if m := len(flt); m > 0 {
+						pos = (pos + 1) % m
+					} else {
+						pos = 0
+					}
 				case events.Is(ev, keys.ArrowUp...):
 					if pos <= 0 {
 						pos = len(flt) - 1

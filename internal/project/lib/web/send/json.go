@@ -7,7 +7,7 @@ import (
 
 // Json sends json content.
 //
-// Compatible with web sockets and server sent events.
+// Compatible with websockets and server sent events.
 func Json(writer http.ResponseWriter, value any) (err error) {
 	var data []byte
 	if data, err = json.Marshal(value); err != nil {

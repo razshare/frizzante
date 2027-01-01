@@ -7,7 +7,7 @@ import (
 )
 
 func TestReadDirectory(t *testing.T) {
-	ents, err := ReadDirectory("dir")
+	ents, err := ReadDirectoryRecursively("dir")
 	if err != nil {
 		t.Fatal(err)
 	}

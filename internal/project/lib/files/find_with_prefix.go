@@ -4,7 +4,7 @@ import "strings"
 
 // FindWithPrefix finds all files with a given prefix within a directory recursively.
 func FindWithPrefix(from string, prefix string) ([]string, error) {
-	fileNames, err := ReadDirectory(from)
+	fileNames, err := ReadDirectoryRecursively(from)
 	if err != nil {
 		return nil, err
 	}

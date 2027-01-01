@@ -7,7 +7,7 @@ import (
 
 func CopyDirectory(from string, to string) (err error) {
 	var entries []string
-	if entries, err = ReadDirectory(from); err != nil {
+	if entries, err = ReadDirectoryRecursively(from); err != nil {
 		return
 	}
 	for _, entry := range entries {

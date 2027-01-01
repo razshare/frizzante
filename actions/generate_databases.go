@@ -13,7 +13,8 @@ import (
 )
 
 func GenerateDatabases(
-	c context.Context, h *history.Component, i *input.Component,
+	c context.Context,
+	h *history.Component, i *input.Component,
 	g string, efs embed.FS, intr bool,
 ) (ok bool) {
 	var err error

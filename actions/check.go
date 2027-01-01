@@ -15,7 +15,7 @@ import (
 func Check(
 	c context.Context,
 	h *history.Component,
-	g, sqlc, bun string, incr bool,
+	g, sqlc, bun string,
 ) (ok bool) {
 	var xbun bool
 	var xsqlc bool
@@ -58,13 +58,9 @@ func Check(
 		if err = json.Unmarshal(d, &pkg); err != nil {
 			return
 		}
-		var args []string
-		if args = []string{"x", "svelte-check", "--tsconfig=./tsconfig.json"}; incr {
-			args = append(args, "--incremental")
-		}
 		if pkg.DevDependencies.SvelteCheck != "" {
 			h.Info("checking svelte code...")
-			if !commands.Run(c, h, "app", os.Environ(), bun, args...) {
+			if !commands.Run(c, h, "app", os.Environ(), bun, "x", "svelte-check", "--tsconfig=./tsconfig.json") {
 				h.Failure("svelte code check failed")
 				return
 			}

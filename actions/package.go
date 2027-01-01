@@ -9,7 +9,7 @@ import (
 
 	"github.com/evanw/esbuild/pkg/api"
 	"github.com/razshare/frizzante/v2/internal/project/lib/files"
-	"github.com/razshare/frizzante/v2/internal/project/lib/ssr/esbuild"
+	"github.com/razshare/frizzante/v2/internal/project/lib/svelte/ssr/esbuild"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/commands"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/history"
 )

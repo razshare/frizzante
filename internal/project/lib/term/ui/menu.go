@@ -29,7 +29,7 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/workspaces"
 )
 
-func Menu(ui string, cfg MenuConfigurator) {
+func Menu(cmd string, cfg MenuConfigurator) {
 	var stk *stacks.Stack
 	var h *history.Component
 	fil := "•"
@@ -43,7 +43,7 @@ func Menu(ui string, cfg MenuConfigurator) {
 	tik := func() { events.Tick(dis) }
 	flag.Parse()
 	args.Parse()
-	if args.Get(0) == ui {
+	if args.Get(0) == cmd {
 		cnf := cfg(MenuScope{
 			Ticker:      tik,
 			Interactive: true,
@@ -174,7 +174,7 @@ func Menu(ui string, cfg MenuConfigurator) {
 	flag.PrintDefaults()
 	lst := make([]*menu.Item, 0)
 	lst = append(lst, its...)
-	lst = append(lst, &menu.Item{Id: ui, Description: "enters tui mode"})
+	lst = append(lst, &menu.Item{Id: cmd, Description: "enters tui mode"})
 	for _, it := range lst {
 		id := strings.ReplaceAll(strings.ReplaceAll(it.Id, "\r", ""), "\n", " ")
 		println(fmt.Sprintf(

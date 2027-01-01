@@ -6,7 +6,7 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-// WsUpgradeWithUpgrader upgrades to web sockets.
+// WsUpgradeWithUpgrader upgrades to websockets.
 func WsUpgradeWithUpgrader(
 	writer *http.ResponseWriter,
 	request *http.Request,

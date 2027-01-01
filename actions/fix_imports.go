@@ -21,7 +21,7 @@ func FixImports(h *history.Component, dir string) (ok bool) {
 	afts := []byte("main")
 	var err error
 	var its []string
-	if its, err = files.ReadDirectory(dir); err != nil {
+	if its, err = files.ReadDirectoryRecursively(dir); err != nil {
 		h.Failure(err.Error())
 		return
 	}
