@@ -318,9 +318,15 @@ func main() {
 								cod.Set(1)
 							}
 							if itr && i.Confirm(fmt.Sprintf("navigate to %s?", pnm)) {
-								if err := os.Chdir(filepath.Join(wd, pnm)); err != nil {
+								if err = os.Chdir(filepath.Join(wd, pnm)); err != nil {
 									h.Failure(err.Error())
+									return
 								}
+								if wd, err = os.Getwd(); err != nil {
+									h.Failure(err.Error())
+									return
+								}
+								h.Success(fmt.Sprintf("working directory is %s", wd))
 							}
 							go tik()
 						},
