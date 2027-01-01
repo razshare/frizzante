@@ -13,7 +13,7 @@ import (
 func Dev(
 	c context.Context,
 	h *history.Component,
-	g, air, bun string,
+	air, bun string,
 ) (ok bool) {
 	if !files.IsFile(".air.toml") {
 		h.Info(".air.toml is missing")
