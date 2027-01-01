@@ -11,17 +11,18 @@ import (
 func GenerateSqlc(h *history.Component, sqlc string) (ok bool) {
 	p := platforms.Detect()
 	var url string
-	if p == platforms.DarwinArm64 {
+	switch p {
+	case platforms.DarwinArm64:
 		url = "https://github.com/sqlc-dev/sqlc/releases/download/v1.32.0/sqlc_1.32.0_darwin_arm64.zip"
-	} else if p == platforms.DarwinAmd64 {
+	case platforms.DarwinAmd64:
 		url = "https://github.com/sqlc-dev/sqlc/releases/download/v1.32.0/sqlc_1.32.0_darwin_amd64.zip"
-	} else if p == platforms.LinuxArm64 {
+	case platforms.LinuxArm64:
 		url = "https://github.com/sqlc-dev/sqlc/releases/download/v1.32.0/sqlc_1.32.0_linux_arm64.zip"
-	} else if p == platforms.LinuxAmd64 {
+	case platforms.LinuxAmd64:
 		url = "https://github.com/sqlc-dev/sqlc/releases/download/v1.32.0/sqlc_1.32.0_linux_amd64.zip"
-	} else if p == platforms.WindowsArm64 {
+	case platforms.WindowsArm64:
 		url = "https://github.com/sqlc-dev/sqlc/releases/download/v1.32.0/sqlc_1.32.0_windows_amd64.zip"
-	} else if p == platforms.WindowsAmd64 {
+	case platforms.WindowsAmd64:
 		url = "https://github.com/sqlc-dev/sqlc/releases/download/v1.32.0/sqlc_1.32.0_windows_amd64.zip"
 	}
 	var d bool

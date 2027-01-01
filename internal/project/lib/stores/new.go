@@ -47,9 +47,7 @@ func New[T any](val T) Store[T] {
 			sub.Active = false
 			unsub = func() {
 				var tmp []Subscriber[T]
-				for _, it := range sbs {
-					tmp = append(tmp, it)
-				}
+				tmp = append(tmp, sbs...)
 				mut.Lock()
 				sbs = tmp
 				mut.Unlock()

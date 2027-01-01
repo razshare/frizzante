@@ -40,9 +40,7 @@ func Prebuild(
 			return
 		}
 		tsl := make([]string, 0)
-		for _, pt := range pts {
-			tsl = append(tsl, pt)
-		}
+		tsl = append(tsl, pts...)
 		bargs = append(bargs, fmt.Sprintf("-tags=%s", strings.Join(tsl, ",")))
 	}
 	bargs = append(bargs, fmt.Sprintf(".%spre", string(filepath.Separator)))

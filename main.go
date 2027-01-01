@@ -34,10 +34,12 @@ import (
 //go:embed internal/project/starters/web/.air.toml
 //go:embed internal/project/starters/web/.zed/debug.json
 //go:embed internal/project/starters/web/.vscode/launch.json
+//go:embed internal/project/starters/web/.vscode/settings.json
 //go:embed internal/project/starters/web/.vscode/tasks.json
 //go:embed internal/project/starters/term
 //go:embed internal/project/starters/term/.zed/debug.json
 //go:embed internal/project/starters/term/.vscode/launch.json
+//go:embed internal/project/starters/term/.vscode/settings.json
 //go:embed internal/project/app/.gitignore
 //go:embed internal/project/app/.npmrc
 //go:embed internal/project/app/.prettierrc
@@ -127,55 +129,6 @@ func main() {
 					h.Failure(err.Error())
 				}
 				return []*menu.Item{
-					{
-						Id:     "navigate",
-						Render: func() string { return "navigate" },
-						OnActivate: func() {
-							var its []fs.DirEntry
-							if its, err = os.ReadDir(wd); err != nil {
-								h.Failure(err.Error())
-								return
-							}
-							var opts []input.Option
-							opts = append(opts, input.Option{Value: "..", Label: ".."})
-							for _, it := range its {
-								if it.Type() != fs.ModeDir {
-									continue
-								}
-								var fin fs.FileInfo
-								if fin, err = it.Info(); err != nil {
-									h.Failure(err.Error())
-									return
-								}
-								opts = append(opts, input.Option{
-									Value: filepath.Join(wd, it.Name(), string(filepath.Separator)),
-									Label: fin.Name(),
-								})
-							}
-							if to := i.SingleChoice("where to?", opts); to == ".." {
-								wd = filepath.Dir(wd)
-							} else {
-								wd = to
-							}
-							h.Info(fmt.Sprintf("navigating to %s...", wd))
-							if err = os.Chdir(wd); err != nil {
-								h.Failure(err.Error())
-								return
-							}
-							h.Success(fmt.Sprintf("working directory is %s", wd))
-						},
-					},
-					{
-						Id:          "wd",
-						Description: "gets the current working directory",
-						Render:      func() string { return "working directory" },
-						OnActivate: func() {
-							if wd, err = os.Getwd(); err != nil {
-								log.Fatal(err.Error())
-							}
-							h.Info(wd)
-						},
-					},
 					{
 						Id:          "configure",
 						Description: "configures project",
@@ -479,22 +432,32 @@ func main() {
 						},
 					},
 					{
-						Id: "assemble",
+						Id:     "assembly/project/inspect",
+						Render: func() string { return "inspect assembly project" },
+						OnActivate: func() {
+							defer cmd.Set("")
+							cmd.Set("assembly/project/inspect")
+							actions.Inspect(c.Get(), h, i, ts, g, bun, itr, args.Cut(1)...)
+							go tik()
+						},
+					},
+					{
+						Id: "assembly/project/create",
 						Description: strings.Join([]string{
-							"builds the project into an assembly file .gen/bin/start.s; it currently",
-							"does not build types, migrate and other secondary programs",
+							"creates the assembly representation of the main program into .gen/bin/s;",
+							"does not build types, migrate or other secondary programs",
 						}, "\n"),
 						Render: func() string {
-							if cmd.Get() == "assemble" {
-								return fmt.Sprintf("assembling project... %s", animations.Frame("spinner", tik))
+							if cmd.Get() == "assembly/project/create" {
+								return fmt.Sprintf("creating assembly project... %s", animations.Frame("spinner", tik))
 							}
-							return "assemble"
+							return "create assembly project"
 						},
 						OnActivate: func() {
 							defer cmd.Set("")
-							cmd.Set("assemble")
+							cmd.Set("assembly/project/create")
 							go tik()
-							h.Info("assembling project...")
+							h.Info("creating assembly project...")
 							if !actions.Assemble(c.Get(), h, i, ts, g, bun, itr, args.Cut(1)...) {
 								cod.Set(1)
 							}
@@ -850,6 +813,55 @@ func main() {
 								cod.Set(1)
 							}
 							go tik()
+						},
+					},
+					{
+						Id:     "chdir",
+						Render: func() string { return "change directory (cd)" },
+						OnActivate: func() {
+							var its []fs.DirEntry
+							if its, err = os.ReadDir(wd); err != nil {
+								h.Failure(err.Error())
+								return
+							}
+							var opts []input.Option
+							opts = append(opts, input.Option{Value: "..", Label: ".."})
+							for _, it := range its {
+								if it.Type() != fs.ModeDir {
+									continue
+								}
+								var fin fs.FileInfo
+								if fin, err = it.Info(); err != nil {
+									h.Failure(err.Error())
+									return
+								}
+								opts = append(opts, input.Option{
+									Value: filepath.Join(wd, it.Name(), string(filepath.Separator)),
+									Label: fin.Name(),
+								})
+							}
+							if to := i.SingleChoice("where to?", opts); to == ".." {
+								wd = filepath.Dir(wd)
+							} else {
+								wd = to
+							}
+							h.Info(fmt.Sprintf("navigating to %s...", wd))
+							if err = os.Chdir(wd); err != nil {
+								h.Failure(err.Error())
+								return
+							}
+							h.Success(fmt.Sprintf("working directory is %s", wd))
+						},
+					},
+					{
+						Id:          "pwd",
+						Description: "gets the current working directory",
+						Render:      func() string { return "working directory" },
+						OnActivate: func() {
+							if wd, err = os.Getwd(); err != nil {
+								log.Fatal(err.Error())
+							}
+							h.Info(wd)
 						},
 					},
 					{

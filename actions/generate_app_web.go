@@ -19,7 +19,7 @@ func GenerateAppWeb(
 	dir := filepath.Join("app", "lib", "scripts", "web")
 	if files.IsDirectory(dir) {
 		if !intr {
-			err = fmt.Errorf("%s already exists", dir)
+			h.Failure(fmt.Sprintf("%s already exists", dir))
 			return
 		}
 		if i.Confirm(fmt.Sprintf("%s already exists. Remove?", dir)) {
@@ -32,7 +32,7 @@ func GenerateAppWeb(
 	dir = filepath.Join("app", "lib", "components", "web")
 	if files.IsDirectory(dir) {
 		if !intr {
-			err = fmt.Errorf("%s already exists", dir)
+			h.Failure(fmt.Sprintf("%s already exists", dir))
 			return
 		}
 		if i.Confirm(fmt.Sprintf("%s already exists. Remove?", dir)) {
@@ -45,7 +45,7 @@ func GenerateAppWeb(
 	dir = filepath.Join("app", "lib", "types", "web")
 	if files.IsDirectory(dir) {
 		if !intr {
-			err = fmt.Errorf("%s already exists", dir)
+			h.Failure(fmt.Sprintf("%s already exists", dir))
 			return
 		}
 		if i.Confirm(fmt.Sprintf("%s already exists. Remove?", dir)) {

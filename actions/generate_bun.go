@@ -17,17 +17,18 @@ func GenerateBun(
 ) (ok bool) {
 	p := platforms.Detect()
 	var url string
-	if p == platforms.DarwinArm64 {
+	switch p {
+	case platforms.DarwinArm64:
 		url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-aarch64.zip"
-	} else if p == platforms.DarwinAmd64 {
+	case platforms.DarwinAmd64:
 		url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-x64.zip"
-	} else if p == platforms.LinuxArm64 {
+	case platforms.LinuxArm64:
 		url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-aarch64.zip"
-	} else if p == platforms.LinuxAmd64 {
+	case platforms.LinuxAmd64:
 		url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64.zip"
-	} else if p == platforms.WindowsArm64 {
+	case platforms.WindowsArm64:
 		url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-windows-x64-baseline.zip"
-	} else if p == platforms.WindowsAmd64 {
+	case platforms.WindowsAmd64:
 		url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-windows-x64-baseline.zip"
 	}
 	var d bool
@@ -39,34 +40,36 @@ func GenerateBun(
 	if !caches.Init(h, f, filepath.Dir(bun)) {
 		return
 	}
-	if p == platforms.DarwinArm64 {
+	switch p {
+	case platforms.DarwinArm64:
 		err = files.Move(filepath.Join(filepath.Dir(bun), "bun-darwin-aarch64", "bun"), bun)
-	} else if p == platforms.DarwinAmd64 {
+	case platforms.DarwinAmd64:
 		err = files.Move(filepath.Join(filepath.Dir(bun), "bun-darwin-x64", "bun"), bun)
-	} else if p == platforms.LinuxArm64 {
+	case platforms.LinuxArm64:
 		err = files.Move(filepath.Join(filepath.Dir(bun), "bun-linux-aarch64", "bun"), bun)
-	} else if p == platforms.LinuxAmd64 {
+	case platforms.LinuxAmd64:
 		err = files.Move(filepath.Join(filepath.Dir(bun), "bun-linux-x64", "bun"), bun)
-	} else if p == platforms.WindowsArm64 {
+	case platforms.WindowsArm64:
 		err = files.Move(filepath.Join(filepath.Dir(bun), "bun-windows-x64-baseline", "bun.exe"), bun)
-	} else if p == platforms.WindowsAmd64 {
+	case platforms.WindowsAmd64:
 		err = files.Move(filepath.Join(filepath.Dir(bun), "bun-windows-x64-baseline", "bun.exe"), bun)
 	}
 	if err != nil {
 		h.Failure(err.Error())
 		return
 	}
-	if p == platforms.DarwinArm64 {
+	switch p {
+	case platforms.DarwinArm64:
 		err = os.Remove(filepath.Join(filepath.Dir(bun), "bun-darwin-aarch64"))
-	} else if p == platforms.DarwinAmd64 {
+	case platforms.DarwinAmd64:
 		err = os.Remove(filepath.Join(filepath.Dir(bun), "bun-darwin-x64"))
-	} else if p == platforms.LinuxArm64 {
+	case platforms.LinuxArm64:
 		err = os.Remove(filepath.Join(filepath.Dir(bun), "bun-linux-aarch64"))
-	} else if p == platforms.LinuxAmd64 {
+	case platforms.LinuxAmd64:
 		err = os.Remove(filepath.Join(filepath.Dir(bun), "bun-linux-x64"))
-	} else if p == platforms.WindowsArm64 {
+	case platforms.WindowsArm64:
 		err = os.Remove(filepath.Join(filepath.Dir(bun), "bun-windows-x64-baseline"))
-	} else if p == platforms.WindowsAmd64 {
+	case platforms.WindowsAmd64:
 		err = os.Remove(filepath.Join(filepath.Dir(bun), "bun-windows-x64-baseline"))
 	}
 	if err != nil {

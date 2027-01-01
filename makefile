@@ -17,5 +17,8 @@ install: clean
 	./scripts/install.sh
 	make setup
 
+dev: 
+	go run . ui
+
 alpha:
 	go run -tags=alpha .

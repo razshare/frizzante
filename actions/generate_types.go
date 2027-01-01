@@ -35,9 +35,7 @@ func GenerateType(
 					return
 				}
 				tsl := make([]string, 0)
-				for _, pt := range pts {
-					tsl = append(tsl, pt)
-				}
+				tsl = append(tsl, pts...)
 				targs = append(targs, fmt.Sprintf("-tags=%s", strings.Join(tsl, ",")))
 			}
 			targs = append(targs, fmt.Sprintf(".%stypes", string(filepath.Separator)))

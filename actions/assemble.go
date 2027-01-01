@@ -2,9 +2,11 @@ package actions
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/razshare/frizzante/v2/extensions"
 	"github.com/razshare/frizzante/v2/internal/project/lib/files"
@@ -12,6 +14,7 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/console"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/history"
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/input"
+	"github.com/razshare/frizzante/v2/internal/project/lib/web/security"
 )
 
 func Assemble(
@@ -21,35 +24,75 @@ func Assemble(
 ) (ok bool) {
 	xt := extensions.Find()
 	var err error
-	var fn string
-	if fn = filepath.Join(".gen", "bin", "start.s"); files.IsFile(fn) {
-		if !itr {
-			h.Failure(fmt.Sprintf("assembly file %s already exists", fn))
-			return
-		}
-		if !i.Confirm("assembly file already exists. Remove?") {
-			h.Failure(fmt.Sprintf("could not assemble project because an assembly file %s already exists", fn))
-			return
-		}
+	if !Build(c, h, ts, g, bun, filepath.Join(".gen", "bin"), args...) {
+		return
+	}
+	if fn := filepath.Join(".gen", "bin", "s"); files.IsDirectory(fn) {
 		if err = os.RemoveAll(fn); err != nil {
 			h.Failure(err.Error())
 			return
 		}
 	}
-	if !Build(c, h, ts, g, bun, filepath.Join(".gen", "bin"), args...) {
-		return
+	type Metadata struct {
+		FileName     string
+		LinesCounter int
 	}
-	var f *os.File
-	if f, err = os.Create(fn); err != nil {
-		h.Failure(err.Error())
-		return
-	}
+	its := make(map[string]*os.File)
+	var ms = make(map[string]*Metadata)
+	var it *os.File
+	var m *Metadata
 	var wrt = func(msg string) {
-		if _, err := f.WriteString(msg); err != nil {
+		const Text = "TEXT "
+		if strings.HasPrefix(msg, Text) {
+			hdr, _ := strings.CutPrefix(msg, Text)
+			hdr = strings.ReplaceAll(hdr, "(", "")
+			hdr = strings.ReplaceAll(hdr, ")", "")
+			hdr = strings.TrimSpace(hdr)
+			pts := strings.SplitN(hdr, " ", 2)
+			var key string
+			var id string
+			var f string
+			var c int
+			if c = len(pts); c < 2 {
+				key = "unknown.s"
+				id = "unknown.s"
+				f = filepath.Join(".gen", "bin", "s", "unknown.s")
+			} else {
+				key = pts[1]
+				id = security.Sha1(key)
+				if f, err = filepath.Abs(filepath.Join(".gen", "bin", "s", id+".s")); err != nil {
+					h.Failure(err.Error())
+					return
+				}
+			}
+			var x bool
+			if m, x = ms[key]; !x {
+				m = &Metadata{FileName: f}
+				ms[key] = m
+			}
+			if !files.IsFile(f) {
+				if err = os.MkdirAll(filepath.Dir(f), os.ModePerm); err != nil {
+					h.Failure(err.Error())
+					return
+				}
+				if it, err = os.Create(f); err != nil {
+					h.Failure(err.Error())
+					return
+				}
+				its[f] = it
+			} else {
+				it = its[f]
+			}
+		}
+		if it == nil {
+			return
+		}
+		m.LinesCounter++
+		if _, err = it.WriteString(msg); err != nil {
 			h.Failure(err.Error())
 			return
 		}
-		if _, err := f.WriteString("\n"); err != nil {
+		if _, err = it.WriteString("\n"); err != nil {
 			h.Failure(err.Error())
 			return
 		}
@@ -61,11 +104,31 @@ func Assemble(
 		Success: console.Success(wrt),
 		Tip:     console.Tip(wrt),
 	}
-	h.Info(fmt.Sprintf("dumping assembly code into %s...", fn))
-	if !commands.Run(c, hh, "", os.Environ(), g, "tool", "objdump", "-S", filepath.Join(".gen", "bin", "start"+xt)) {
+	h.Info("assembling code into files...")
+	if !commands.Run(
+		c, hh, "", os.Environ(),
+		g, "tool", "objdump", "-S", filepath.Join(".gen", "bin", "start"+xt),
+	) {
 		return
 	}
-	h.Success(fmt.Sprintf("project assembled at %s", fn))
+	h.Info("closing file handlers...")
+	for _, it := range its {
+		if err = it.Close(); err != nil {
+			h.Failure(err.Error())
+		}
+	}
+	var d []byte
+	h.Info("marshalling ids...")
+	if d, err = json.MarshalIndent(ms, "", " "); err != nil {
+		h.Failure(err.Error())
+		return
+	}
+	h.Info("creating metadata.json...")
+	if err = os.WriteFile(filepath.Join(".gen", "bin", "s", "metadata.json"), d, os.ModePerm); err != nil {
+		h.Failure(err.Error())
+		return
+	}
+	h.Success(fmt.Sprintf("assembly project created at %s", filepath.Join(".gen", "bin", "s")))
 	ok = true
 	return
 }

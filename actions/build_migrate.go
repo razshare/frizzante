@@ -39,9 +39,7 @@ func BuildMigrate(
 			return
 		}
 		tsl := make([]string, 0)
-		for _, pt := range pts {
-			tsl = append(tsl, pt)
-		}
+		tsl = append(tsl, pts...)
 		bts = append(bts, fmt.Sprintf("-tags=%s", strings.Join(tsl, ",")))
 	}
 	bargs := []string{"build", fmt.Sprintf("-o=%s", bout)}

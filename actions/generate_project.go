@@ -116,9 +116,9 @@ func GenerateProject(
 	switch ty {
 	case WebProject:
 		st1 := fmt.Sprintf("1. cd %s", pnm)
-		st2 := fmt.Sprintf("2. frizzante configure")
-		st3 := fmt.Sprintf("3. frizzante migrate")
-		st4 := fmt.Sprintf("4. frizzante dev")
+		st2 := "2. frizzante configure"
+		st3 := "3. frizzante migrate"
+		st4 := "4. frizzante dev"
 		c1 := len(st1)
 		c2 := len(st2)
 		c3 := len(st3)
@@ -141,8 +141,8 @@ func GenerateProject(
 		}, "\n"))
 	default:
 		st1 := fmt.Sprintf("1. cd %s", pnm)
-		st2 := fmt.Sprintf("2. frizzante configure")
-		st3 := fmt.Sprintf("3. frizzante dev")
+		st2 := "2. frizzante configure"
+		st3 := "3. frizzante dev"
 		c1 := len(st1)
 		c2 := len(st2)
 		c3 := len(st3)

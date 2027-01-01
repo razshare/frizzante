@@ -37,9 +37,7 @@ func Migrate(
 					return
 				}
 				tsl := make([]string, 0)
-				for _, pt := range pts {
-					tsl = append(tsl, pt)
-				}
+				tsl = append(tsl, pts...)
 				margs = append(margs, fmt.Sprintf("-tags=%s", strings.Join(tsl, ",")))
 			}
 			margs = append(margs, fmt.Sprintf(".%smigrate", string(filepath.Separator)))
