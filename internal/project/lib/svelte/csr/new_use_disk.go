@@ -15,27 +15,27 @@ import (
 )
 
 func New(_ Options) renders.Render {
-	var index = filepath.Join("app", "dist", "client", "index.html")
-	var baseDocument string
-	baseDocument = strings.Replace(baseDocument, "<!--app-body-->", fmt.Sprintf(renders.BodyFormat, ""), 1)
-	baseDocument = strings.Replace(baseDocument, "<!--app-head-->", fmt.Sprintf(renders.HeadFormat, ""), 1)
-	index = strings.ReplaceAll(index, "/", string(filepath.Separator))
-	index = strings.ReplaceAll(index, "\\", string(filepath.Separator))
-	return func(options renders.Options) (document string, err error) {
-		if options.View.RenderMode == views.RenderModeServer {
+	var idx = filepath.Join("app", "dist", "client", "index.html")
+	var doc string
+	doc = strings.Replace(doc, "<!--app-body-->", fmt.Sprintf(renders.BodyFormat, ""), 1)
+	doc = strings.Replace(doc, "<!--app-head-->", fmt.Sprintf(renders.HeadFormat, ""), 1)
+	idx = strings.ReplaceAll(idx, "/", string(filepath.Separator))
+	idx = strings.ReplaceAll(idx, "\\", string(filepath.Separator))
+	return func(opt renders.Options) (doc string, err error) {
+		if opt.View.RenderMode == views.RenderModeServer {
 			return
 		}
-		var data []byte
-		if data, err = json.Marshal(options.Data); err != nil {
+		var d []byte
+		if d, err = os.ReadFile(idx); err != nil {
 			return
 		}
-		var indexData []byte
-		if indexData, err = os.ReadFile(index); err != nil {
+		var dd []byte
+		if dd, err = json.Marshal(opt.Data); err != nil {
 			return
 		}
-		document = strings.Replace(string(indexData), "<!--app-head-->", fmt.Sprintf(renders.HeadFormat, ""), 1)
-		document = strings.Replace(document, "<!--app-body-->", fmt.Sprintf(renders.BodyFormat, ""), 1)
-		document = strings.Replace(document, "<!--app-data-->", fmt.Sprintf(renders.DataFormat, data), 1)
-		return document, nil
+		doc = strings.Replace(string(d), "<!--app-head-->", fmt.Sprintf(renders.HeadFormat, ""), 1)
+		doc = strings.Replace(doc, "<!--app-body-->", fmt.Sprintf(renders.BodyFormat, ""), 1)
+		doc = strings.Replace(doc, "<!--app-data-->", fmt.Sprintf(renders.DataFormat, dd), 1)
+		return doc, nil
 	}
 }

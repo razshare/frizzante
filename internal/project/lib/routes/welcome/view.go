@@ -10,9 +10,9 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/views/renders"
 )
 
-func View(render renders.Render) routes.Handler {
-	return func(_ scopes.Scope, request *http.Request, writer http.ResponseWriter) {
-		_ = send.View(writer, request, render, views.View{
+func View(rr renders.Render) routes.Handler {
+	return func(_ scopes.Scope, r *http.Request, w http.ResponseWriter) {
+		_ = send.View(w, r, rr, views.View{
 			Name: "Welcome",
 		})
 	}

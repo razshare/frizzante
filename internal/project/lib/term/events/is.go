@@ -1,19 +1,19 @@
 package events
 
-func Is(event Event, key ...byte) bool {
-	index := 0
-	keysLength := len(key)
-	dataLength := len(event.Data)
-	if keysLength > dataLength {
+func Is(ev Event, key ...byte) bool {
+	idx := 0
+	kl := len(key)
+	dl := len(ev.Data)
+	if kl > dl {
 		return false
 	}
-	for ; index < keysLength; index++ {
-		if keysLength == 0 || event.Data[index] != key[index] {
+	for ; idx < kl; idx++ {
+		if kl == 0 || ev.Data[idx] != key[idx] {
 			return false
 		}
 	}
-	for ; index < dataLength; index++ {
-		if event.Data[index] != 0 {
+	for ; idx < dl; idx++ {
+		if ev.Data[idx] != 0 {
 			return false
 		}
 	}

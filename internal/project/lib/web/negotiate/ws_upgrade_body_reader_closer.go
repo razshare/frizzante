@@ -12,11 +12,11 @@ type WsUpgradeBodyReaderCloser struct {
 	Reader              io.Reader
 }
 
-func (readerCloser WsUpgradeBodyReaderCloser) Read(buffer []byte) (int, error) {
-	_, reader, _ := readerCloser.WebSocketConnection.NextReader()
-	return reader.Read(buffer)
+func (c WsUpgradeBodyReaderCloser) Read(buf []byte) (int, error) {
+	_, r, _ := c.WebSocketConnection.NextReader()
+	return r.Read(buf)
 }
 
-func (readerCloser WsUpgradeBodyReaderCloser) Close() error {
-	return readerCloser.Close()
+func (c WsUpgradeBodyReaderCloser) Close() error {
+	return c.Close()
 }

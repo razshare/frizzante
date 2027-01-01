@@ -7,7 +7,7 @@ import (
 func New[T any](val T) Store[T] {
 	var loc = &val
 	var mut sync.Mutex
-	var subs []Subscriber[T]
+	var sbs []Subscriber[T]
 	return Store[T]{
 		Get: func() (out T) {
 			mut.Lock()
@@ -18,7 +18,7 @@ func New[T any](val T) Store[T] {
 		Set: func(in T) {
 			mut.Lock()
 			*loc = in
-			for _, sub := range subs {
+			for _, sub := range sbs {
 				if sub.Active {
 					continue
 				}
@@ -39,7 +39,7 @@ func New[T any](val T) Store[T] {
 		Subscribe: func(cb func(val T)) (unsub func()) {
 			mut.Lock()
 			sub := Subscriber[T]{Callback: cb}
-			subs = append(subs, sub)
+			sbs = append(sbs, sub)
 			lloc := *loc
 			mut.Unlock()
 			sub.Active = true
@@ -47,11 +47,11 @@ func New[T any](val T) Store[T] {
 			sub.Active = false
 			unsub = func() {
 				var tmp []Subscriber[T]
-				for _, it := range subs {
+				for _, it := range sbs {
 					tmp = append(tmp, it)
 				}
 				mut.Lock()
-				subs = tmp
+				sbs = tmp
 				mut.Unlock()
 			}
 			return

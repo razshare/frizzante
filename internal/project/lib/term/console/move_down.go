@@ -2,9 +2,9 @@ package console
 
 import "fmt"
 
-func MoveDown(count int) string {
-	if count <= 0 {
+func MoveDown(c int) string {
+	if c <= 0 {
 		return ""
 	}
-	return fmt.Sprintf("\033[%dB", count)
+	return fmt.Sprintf("\033[%dB", c)
 }

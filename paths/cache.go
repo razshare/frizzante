@@ -4,11 +4,11 @@ import (
 	"path/filepath"
 )
 
-func Cache() (cache string, err error) {
-	var home string
-	if home, err = Home(); err != nil {
+func Cache() (val string, err error) {
+	var hom string
+	if hom, err = Home(); err != nil {
 		return
 	}
-	cache = filepath.Join(home, "cache")
+	val = filepath.Join(hom, "cache")
 	return
 }

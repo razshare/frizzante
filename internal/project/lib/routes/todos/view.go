@@ -11,19 +11,19 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/views/renders"
 )
 
-func View(queries *schema.Queries, render renders.Render) routes.Handler {
-	return func(scope scopes.Scope, request *http.Request, writer http.ResponseWriter) {
-		context := request.Context()
-		session := scope[scopes.Session].(schema.Session)
-		todos, _ := queries.FindTodosBySessionId(context, session.ID)
-		_ = queries.ModifySessionById(context, schema.ModifySessionByIdParams{
-			ID: session.ID,
+func View(q *schema.Queries, rr renders.Render) routes.Handler {
+	return func(s scopes.Scope, r *http.Request, w http.ResponseWriter) {
+		c := r.Context()
+		se := s[scopes.Session].(schema.Session)
+		td, _ := q.FindTodosBySessionId(c, se.ID)
+		_ = q.ModifySessionById(c, schema.ModifySessionByIdParams{
+			ID: se.ID,
 		})
-		_ = send.View(writer, request, render, views.View{
+		_ = send.View(w, r, rr, views.View{
 			Name: "Todos",
 			Props: Props{
-				Error: session.Error,
-				Items: todos,
+				Error: se.Error,
+				Items: td,
 			},
 		})
 	}

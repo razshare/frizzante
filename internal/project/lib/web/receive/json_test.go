@@ -10,14 +10,14 @@ func TestJson(t *testing.T) {
 	type Payload struct {
 		Key string `json:"key"`
 	}
-	request, _ := mocks.NewExchange()
-	body := request.Body.(*mocks.RequestBody)
-	body.MockBuffer = []byte(`{"key":"value"}`)
-	var payload Payload
-	if err := Json(request, &payload); err != nil {
+	r, _ := mocks.NewExchange()
+	bo := r.Body.(*mocks.RequestBody)
+	bo.MockBuffer = []byte(`{"key":"value"}`)
+	var pay Payload
+	if err := Json(r, &pay); err != nil {
 		t.Fatal("json parsing should succeed")
 	}
-	if payload.Key != "value" {
+	if pay.Key != "value" {
 		t.Fatal("key should be value")
 	}
 }

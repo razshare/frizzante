@@ -5,4 +5,4 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/workspaces"
 )
 
-type Function func(screen *workspaces.Workspace, event events.Event) string
+type Function func(ws *workspaces.Workspace, ev events.Event) string

@@ -5,13 +5,13 @@ import (
 	"path/filepath"
 )
 
-func Home() (home string, err error) {
-	if home = os.Getenv("FRIZZANTE_HOME"); home == "" {
+func Home() (val string, err error) {
+	if val = os.Getenv("FRIZZANTE_HOME"); val == "" {
 		var user string
 		if user, err = os.UserHomeDir(); err != nil {
 			return "", err
 		}
-		home = filepath.Join(user, ".frizzante")
+		val = filepath.Join(user, ".frizzante")
 	}
 	return
 }

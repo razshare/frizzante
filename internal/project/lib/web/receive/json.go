@@ -9,13 +9,13 @@ import (
 // Json reads the next JSON-encoded message from the
 // client and stores it in the value pointed to by value.
 //
-// Compatible with web sockets and server sent events.
-func Json(request *http.Request, value any) (err error) {
-	var data []byte
-	if data, err = io.ReadAll(request.Body); err != nil {
+// Compatible with websockets and server sent events.
+func Json(r *http.Request, val any) (err error) {
+	var d []byte
+	if d, err = io.ReadAll(r.Body); err != nil {
 		return
 	}
-	if err = json.Unmarshal(data, &value); err != nil {
+	if err = json.Unmarshal(d, &val); err != nil {
 		return
 	}
 	return

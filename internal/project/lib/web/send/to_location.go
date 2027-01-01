@@ -2,7 +2,7 @@ package send
 
 import "net/http"
 
-func ToLocation(writer http.ResponseWriter, location string) {
-	writer.Header().Add("Location", location)
-	writer.WriteHeader(http.StatusSeeOther)
+func ToLocation(w http.ResponseWriter, l string) {
+	w.Header().Add("Location", l)
+	w.WriteHeader(http.StatusSeeOther)
 }

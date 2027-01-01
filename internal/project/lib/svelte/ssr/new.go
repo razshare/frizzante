@@ -19,105 +19,105 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/views/renders"
 )
 
-func New(options Options) renders.Render {
-	efs := options.Efs
-	limit := options.Limit
-	errorLog := options.ErrorLog
-	infoLog := options.InfoLog
-	if errorLog == nil {
-		errorLog = log.New(os.Stderr, "[error]: ", log.Ldate|log.Ltime)
+func New(opt Options) renders.Render {
+	efs := opt.Efs
+	lmt := opt.Limit
+	erl := opt.ErrorLog
+	inl := opt.InfoLog
+	if erl == nil {
+		erl = log.New(os.Stderr, "[error]: ", log.Ldate|log.Ltime)
 	}
-	if infoLog == nil {
-		infoLog = log.New(os.Stdout, "[info]: ", log.Ldate|log.Ltime)
+	if inl == nil {
+		inl = log.New(os.Stdout, "[info]: ", log.Ldate|log.Ltime)
 	}
-	if limit < 0 {
-		infoLog.Printf("ssr limit is set to %d, which is not allowed; defaulting to 1", limit)
-		limit = 1
+	if lmt < 0 {
+		inl.Printf("ssr limit is set to %d, which is not allowed; defaulting to 1", lmt)
+		lmt = 1
 	}
 	var mut sync.Mutex
-	var server = filepath.Join("app", "dist", "server", "app.server.js")
-	var index = filepath.Join("app", "dist", "client", "index.html")
-	var jsRenders = make(chan javascript.Render, 1)
-	server = strings.ReplaceAll(server, "\\", "/")
-	index = strings.ReplaceAll(index, "\\", "/")
-	var goRender = func(options renders.Options) (jsRender javascript.Render, err error) {
-		if !embeds.IsFile(efs, server) {
-			err = fmt.Errorf("file %s not found", server)
+	var srv = filepath.Join("app", "dist", "server", "app.server.js")
+	var idx = filepath.Join("app", "dist", "client", "index.html")
+	var jsrc = make(chan javascript.Render, 1)
+	srv = strings.ReplaceAll(srv, "\\", "/")
+	idx = strings.ReplaceAll(idx, "\\", "/")
+	var gor = func(opt renders.Options) (jsr javascript.Render, err error) {
+		if !embeds.IsFile(efs, srv) {
+			err = fmt.Errorf("file %s not found", srv)
 			return
 		}
-		var data []byte
-		if data, err = efs.ReadFile(server); err != nil {
+		var d []byte
+		if d, err = efs.ReadFile(srv); err != nil {
 			return
 		}
-		source := string(data)
-		jsRender, err = javascript.NewRender(javascript.NewRenderOptions{
-			Server:     server,
-			InfoLog:    infoLog,
-			ErrorLog:   errorLog,
-			FindSource: func() (string, error) { return source, nil },
+		src := string(d)
+		jsr, err = javascript.NewRender(javascript.NewRenderOptions{
+			Server:     srv,
+			InfoLog:    inl,
+			ErrorLog:   erl,
+			FindSource: func() (string, error) { return src, nil },
 		})
 		return
 	}
-	return func(options renders.Options) (document string, err error) {
-		if !embeds.IsFile(efs, index) {
-			err = fmt.Errorf("file %s not found", index)
+	return func(opt renders.Options) (doc string, err error) {
+		if !embeds.IsFile(efs, idx) {
+			err = fmt.Errorf("file %s not found", idx)
 			return
 		}
-		var indexData []byte
-		if indexData, err = efs.ReadFile(index); err != nil {
+		var d []byte
+		if d, err = efs.ReadFile(idx); err != nil {
 			return
 		}
-		document = string(indexData)
-		view := options.View
-		if view.RenderMode == views.RenderModeServer || view.RenderMode == views.RenderModeFull {
-			var jsRender javascript.Render
-			if limit >= 0 {
+		doc = string(d)
+		v := opt.View
+		if v.RenderMode == views.RenderModeServer || v.RenderMode == views.RenderModeFull {
+			var jsr javascript.Render
+			if lmt >= 0 {
 				mut.Lock()
-				if limit >= 0 {
-					limit--
+				if lmt >= 0 {
+					lmt--
 				}
 				mut.Unlock()
-				if jsRender, err = goRender(options); err != nil {
+				if jsr, err = gor(opt); err != nil {
 					mut.Lock()
-					limit++
+					lmt++
 					mut.Unlock()
 					return
 				}
-				defer func() { go func() { jsRenders <- jsRender }() }()
+				defer func() { go func() { jsrc <- jsr }() }()
 			} else {
-				jsRender = <-jsRenders
-				defer func() { go func() { jsRenders <- jsRender }() }()
+				jsr = <-jsrc
+				defer func() { go func() { jsrc <- jsr }() }()
 			}
-			var head string
-			var body string
-			if head, body, err = jsRender(javascript.RenderOptions{View: view}); err != nil {
+			var hd string
+			var bod string
+			if hd, bod, err = jsr(javascript.RenderOptions{View: v}); err != nil {
 				return
 			}
-			if view.RenderMode == views.RenderModeServer {
-				document = renders.NoScript.ReplaceAllString(document, "")
+			if v.RenderMode == views.RenderModeServer {
+				doc = renders.NoScript.ReplaceAllString(doc, "")
 			}
-			if view.RenderMode == views.RenderModeServer {
-				document = strings.Replace(document, "<!--app-data-->", "", 1)
+			if v.RenderMode == views.RenderModeServer {
+				doc = strings.Replace(doc, "<!--app-data-->", "", 1)
 			} else {
-				var data []byte
-				if data, err = json.Marshal(options.Data); err != nil {
+				var dd []byte
+				if dd, err = json.Marshal(opt.Data); err != nil {
 					return
 				}
-				document = strings.Replace(document, "<!--app-data-->", fmt.Sprintf(renders.DataFormat, data), 1)
+				doc = strings.Replace(doc, "<!--app-data-->", fmt.Sprintf(renders.DataFormat, dd), 1)
 			}
-			document = strings.Replace(document, "<!--app-head-->", head, 1)
-			document = strings.Replace(document, "<!--app-body-->", fmt.Sprintf(renders.BodyFormat, body), 1)
+			doc = strings.Replace(doc, "<!--app-head-->", hd, 1)
+			doc = strings.Replace(doc, "<!--app-body-->", fmt.Sprintf(renders.BodyFormat, bod), 1)
 			return
 		}
 
-		if view.RenderMode == views.RenderModeClient {
-			var data []byte
-			if data, err = json.Marshal(options.Data); err != nil {
+		if v.RenderMode == views.RenderModeClient {
+			var d []byte
+			if d, err = json.Marshal(opt.Data); err != nil {
 				return
 			}
-			document = strings.Replace(document, "<!--app-body-->", fmt.Sprintf(renders.BodyFormat, ""), 1)
-			document = strings.Replace(document, "<!--app-head-->", fmt.Sprintf(renders.HeadFormat, ""), 1)
-			document = strings.Replace(document, "<!--app-data-->", fmt.Sprintf(renders.DataFormat, data), 1)
+			doc = strings.Replace(doc, "<!--app-body-->", fmt.Sprintf(renders.BodyFormat, ""), 1)
+			doc = strings.Replace(doc, "<!--app-head-->", fmt.Sprintf(renders.HeadFormat, ""), 1)
+			doc = strings.Replace(doc, "<!--app-data-->", fmt.Sprintf(renders.DataFormat, d), 1)
 			return
 		}
 		err = errors.New("unknown render mode")

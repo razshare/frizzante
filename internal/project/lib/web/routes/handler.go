@@ -6,4 +6,4 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/scopes"
 )
 
-type Handler func(scope scopes.Scope, request *http.Request, writer http.ResponseWriter)
+type Handler func(s scopes.Scope, r *http.Request, w http.ResponseWriter)

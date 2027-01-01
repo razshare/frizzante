@@ -2,6 +2,6 @@ package text
 
 import "strings"
 
-func Wrap(bw bool, wdt int, val string) string {
-	return strings.Join(WrapIntoLines(bw, wdt, val), "\n")
+func Wrap(brk bool, wdt int, val string) string {
+	return strings.Join(WrapIntoLines(brk, wdt, val), "\n")
 }

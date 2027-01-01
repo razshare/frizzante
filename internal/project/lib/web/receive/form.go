@@ -15,307 +15,302 @@ var FormMetadataCacheMutex sync.Mutex
 
 // Form reads the next multipart form or url encoded form message from the
 // client and stores it in the value pointed to by value.
-func Form(request *http.Request, value any) (err error) {
-	isMultipart := true
-	if request.Form == nil && request.MultipartForm == nil {
-		if err = request.ParseMultipartForm(FormMaxSzie); err != nil {
+func Form(r *http.Request, val any) (err error) {
+	mul := true
+	if r.Form == nil && r.MultipartForm == nil {
+		if err = r.ParseMultipartForm(FormMaxSize); err != nil {
 			if errors.Is(err, http.ErrNotMultipart) {
-				isMultipart = false
+				mul = false
 				err = nil
 			} else {
 				return
 			}
 		}
 	}
-	reflection := reflect.ValueOf(value)
-	if reflection.Kind() != reflect.Pointer {
+	el := reflect.ValueOf(val)
+	if el.Kind() != reflect.Pointer {
 		err = errors.New("form value must be a pointer")
 		return
 	}
-	reflection = reflection.Elem()
-	type_ := reflection.Type()
+	el = el.Elem()
+	ty := el.Type()
 	var ok bool
-	var cache []*FormFieldMetadata
-	if cache, ok = FormMetadataCache[type_]; !ok {
-		count := reflection.NumField()
-		cache = make([]*FormFieldMetadata, count)
-		for index := range count {
-			reflectionField := type_.Field(index)
+	var ca []*FormFieldMetadata
+	if ca, ok = FormMetadataCache[ty]; !ok {
+		c := el.NumField()
+		ca = make([]*FormFieldMetadata, c)
+		for idx := range c {
+			fld := ty.Field(idx)
 			var key string
-			if tag := reflectionField.Tag.Get("form"); tag != "" {
+			if tag := fld.Tag.Get("form"); tag != "" {
 				key = tag
 			} else {
-				if tag = reflectionField.Tag.Get("json"); tag != "" {
+				if tag = fld.Tag.Get("json"); tag != "" {
 					key = tag
 				} else {
-					key = reflectionField.Name
+					key = fld.Name
 				}
 			}
-			reflectionValue := reflection.Field(index)
-			if reflectionValue.Kind() == reflect.Pointer {
-				reflectionValue = reflectionValue.Elem()
+			rv := el.Field(idx)
+			if rv.Kind() == reflect.Pointer {
+				rv = rv.Elem()
 			}
-			var metadata *FormFieldMetadata
-			if reflectionField.IsExported() {
-				metadata = &FormFieldMetadata{
+			var met *FormFieldMetadata
+			if fld.IsExported() {
+				met = &FormFieldMetadata{
 					Key:       key,
 					Exported:  true,
-					Value:     reflectionValue,
-					Reference: reflectionValue.Interface(),
+					Value:     rv,
+					Reference: rv.Interface(),
 				}
 			} else {
-				metadata = &FormFieldMetadata{
+				met = &FormFieldMetadata{
 					Key:      key,
 					Exported: false,
-					Value:    reflectionValue,
+					Value:    rv,
 				}
 			}
-			cache[index] = metadata
+			ca[idx] = met
 		}
 		FormMetadataCacheMutex.Lock()
-		FormMetadataCache[type_] = cache
+		FormMetadataCache[ty] = ca
 		FormMetadataCacheMutex.Unlock()
 	}
-	for index, metadata := range cache {
-		if !metadata.Exported {
+	for idx, met := range ca {
+		if !met.Exported {
 			continue
 		}
-		var parseError error
-		var pointer any
-		switch metadata.Reference.(type) {
+		var ptr any
+		switch met.Reference.(type) {
 		case string:
-			pointer = request.Form.Get(metadata.Key)
+			ptr = r.Form.Get(met.Key)
 		case []byte:
-			pointer = []byte(request.Form.Get(metadata.Key))
+			ptr = []byte(r.Form.Get(met.Key))
 		case bool:
-			text := request.Form.Get(metadata.Key)
-			if text == "" {
+			txt := r.Form.Get(met.Key)
+			if txt == "" {
 				continue
 			}
-			if pointer, parseError = strconv.ParseBool(text); parseError != nil {
+			if ptr, err = strconv.ParseBool(txt); err != nil {
 				err = errors.New("form value is not a valid bool")
 				return
 			}
 		case []bool:
-			entries := request.Form[metadata.Key]
-			local := make([]bool, len(entries))
-			for jndex, entry := range entries {
-				var parsed bool
-				if parsed, parseError = strconv.ParseBool(entry); parseError != nil {
+			its := r.Form[met.Key]
+			loc := make([]bool, len(its))
+			for jdx, it := range its {
+				var ok bool
+				if ok, err = strconv.ParseBool(it); err != nil {
 					err = errors.New("form value is not a valid bool")
 					return
 				}
-				local[jndex] = parsed
+				loc[jdx] = ok
 			}
-			pointer = local
-
+			ptr = loc
 		case uint:
-			text := request.Form.Get(metadata.Key)
-			if text == "" {
+			txt := r.Form.Get(met.Key)
+			if txt == "" {
 				continue
 			}
 			var tmp uint64
-			if tmp, parseError = strconv.ParseUint(text, 10, 64); parseError != nil {
+			if tmp, err = strconv.ParseUint(txt, 10, 64); err != nil {
 				err = errors.New("form value is not a valid uint")
 				return
 			}
-			pointer = uint(tmp)
+			ptr = uint(tmp)
 		case []uint:
-			entries := request.Form[metadata.Key]
-			local := make([]uint, len(entries))
-
-			for jndex, entry := range entries {
+			its := r.Form[met.Key]
+			loc := make([]uint, len(its))
+			for jdx, it := range its {
 				var tmp uint64
-				if tmp, parseError = strconv.ParseUint(entry, 10, 64); parseError != nil {
+				if tmp, err = strconv.ParseUint(it, 10, 64); err != nil {
 					err = errors.New("form value is not a valid uint")
 					return
 				}
-				local[jndex] = uint(tmp)
+				loc[jdx] = uint(tmp)
 			}
-			pointer = local
+			ptr = loc
 		case uint32:
-			text := request.Form.Get(metadata.Key)
-			if text == "" {
+			txt := r.Form.Get(met.Key)
+			if txt == "" {
 				continue
 			}
 			var tmp uint64
-			if tmp, parseError = strconv.ParseUint(text, 10, 32); parseError != nil {
+			if tmp, err = strconv.ParseUint(txt, 10, 32); err != nil {
 				err = errors.New("form value is not a valid uint32")
 				return
 			}
-			pointer = uint32(tmp)
+			ptr = uint32(tmp)
 		case []uint32:
-			entries := request.Form[metadata.Key]
-			local := make([]uint32, len(entries))
-			for jndex, entry := range entries {
+			its := r.Form[met.Key]
+			loc := make([]uint32, len(its))
+			for jdx, it := range its {
 				var tmp uint64
-				if tmp, parseError = strconv.ParseUint(entry, 10, 32); parseError != nil {
+				if tmp, err = strconv.ParseUint(it, 10, 32); err != nil {
 					err = errors.New("form value is not a valid uint32")
 					return
 				}
-				local[jndex] = uint32(tmp)
+				loc[jdx] = uint32(tmp)
 			}
-			pointer = local
+			ptr = loc
 		case uint64:
-			text := request.Form.Get(metadata.Key)
-			if text == "" {
+			txt := r.Form.Get(met.Key)
+			if txt == "" {
 				continue
 			}
-			if pointer, parseError = strconv.ParseUint(text, 10, 64); parseError != nil {
+			if ptr, err = strconv.ParseUint(txt, 10, 64); err != nil {
 				err = errors.New("form value is not a valid uint64")
 				return
 			}
 		case []uint64:
-			entries := request.Form[metadata.Key]
-			local := make([]uint64, len(entries))
-			for jndex, entry := range entries {
+			its := r.Form[met.Key]
+			loc := make([]uint64, len(its))
+			for jdx, it := range its {
 				var tmp uint64
-				if tmp, parseError = strconv.ParseUint(entry, 10, 64); parseError != nil {
+				if tmp, err = strconv.ParseUint(it, 10, 64); err != nil {
 					err = errors.New("form value is not a valid uint64")
 					return
 				}
-				local[jndex] = tmp
+				loc[jdx] = tmp
 			}
-			pointer = local
+			ptr = loc
 		case int:
-			text := request.Form.Get(metadata.Key)
-			if text == "" {
+			txt := r.Form.Get(met.Key)
+			if txt == "" {
 				continue
 			}
 			var tmp int64
-			if tmp, parseError = strconv.ParseInt(text, 10, 64); parseError != nil {
+			if tmp, err = strconv.ParseInt(txt, 10, 64); err != nil {
 				err = errors.New("form value is not a valid int")
 				return
 			}
-			pointer = int(tmp)
+			ptr = int(tmp)
 		case []int:
-			entries := request.Form[metadata.Key]
-			local := make([]int, len(entries))
-			for jndex, entry := range entries {
+			its := r.Form[met.Key]
+			loc := make([]int, len(its))
+			for jdx, it := range its {
 				var tmp int64
-				if tmp, parseError = strconv.ParseInt(entry, 10, 64); parseError != nil {
+				if tmp, err = strconv.ParseInt(it, 10, 64); err != nil {
 					err = errors.New("form value is not a valid int")
 					return
 				}
-				local[jndex] = int(tmp)
+				loc[jdx] = int(tmp)
 			}
-			pointer = local
+			ptr = loc
 		case int32:
-			text := request.Form.Get(metadata.Key)
-			if text == "" {
+			txt := r.Form.Get(met.Key)
+			if txt == "" {
 				continue
 			}
 			var tmp int64
-			if tmp, parseError = strconv.ParseInt(text, 10, 32); parseError != nil {
+			if tmp, err = strconv.ParseInt(txt, 10, 32); err != nil {
 				err = errors.New("form value is not a valid int32")
 				return
 			}
-			pointer = int32(tmp)
+			ptr = int32(tmp)
 		case []int32:
-			entries := request.Form[metadata.Key]
-			local := make([]int32, len(entries))
-
-			for jndex, entry := range entries {
+			its := r.Form[met.Key]
+			loc := make([]int32, len(its))
+			for jdx, it := range its {
 				var tmp int64
-				if tmp, parseError = strconv.ParseInt(entry, 10, 32); parseError != nil {
+				if tmp, err = strconv.ParseInt(it, 10, 32); err != nil {
 					err = errors.New("form value is not a valid int32")
 					return
 				}
-				local[jndex] = int32(tmp)
+				loc[jdx] = int32(tmp)
 			}
-			pointer = local
+			ptr = loc
 		case int64:
-			text := request.Form.Get(metadata.Key)
-			if text == "" {
+			txt := r.Form.Get(met.Key)
+			if txt == "" {
 				continue
 			}
-			if pointer, parseError = strconv.ParseInt(text, 10, 64); parseError != nil {
+			if ptr, err = strconv.ParseInt(txt, 10, 64); err != nil {
 				err = errors.New("form value is not a valid int64")
 				return
 			}
 		case []int64:
-			entries := request.Form[metadata.Key]
-			local := make([]int64, len(entries))
-
-			for jndex, entry := range entries {
+			its := r.Form[met.Key]
+			loc := make([]int64, len(its))
+			for jdx, it := range its {
 				var tmp int64
-				if tmp, parseError = strconv.ParseInt(entry, 10, 64); parseError != nil {
+				if tmp, err = strconv.ParseInt(it, 10, 64); err != nil {
 					err = errors.New("form value is not a valid int64")
 					return
 				}
-				local[jndex] = tmp
+				loc[jdx] = tmp
 			}
-			pointer = local
+			ptr = loc
 		case float32:
-			text := request.Form.Get(metadata.Key)
-			if text == "" {
+			txt := r.Form.Get(met.Key)
+			if txt == "" {
 				continue
 			}
 			var tmp float64
-			if tmp, parseError = strconv.ParseFloat(text, 32); parseError != nil {
+			if tmp, err = strconv.ParseFloat(txt, 32); err != nil {
 				err = errors.New("form value is not a valid float32")
 				return
 			}
-			pointer = float32(tmp)
+			ptr = float32(tmp)
 		case []float32:
-			entries := request.Form[metadata.Key]
-			local := make([]float32, len(entries))
-			for jndex, entry := range entries {
+			its := r.Form[met.Key]
+			loc := make([]float32, len(its))
+			for jdx, it := range its {
 				var tmp float64
-				if tmp, parseError = strconv.ParseFloat(entry, 32); parseError != nil {
+				if tmp, err = strconv.ParseFloat(it, 32); err != nil {
 					err = errors.New("form value is not a valid float32")
 					return
 				}
-				local[jndex] = float32(tmp)
+				loc[jdx] = float32(tmp)
 			}
-			pointer = local
+			ptr = loc
 		case float64:
-			text := request.Form.Get(metadata.Key)
-			if text == "" {
+			txt := r.Form.Get(met.Key)
+			if txt == "" {
 				continue
 			}
-			if pointer, parseError = strconv.ParseFloat(text, 64); parseError != nil {
+			if ptr, err = strconv.ParseFloat(txt, 64); err != nil {
 				err = errors.New("form value is not a valid float64")
 				return
 			}
 		case []float64:
-			entries := request.Form[metadata.Key]
-			local := make([]float64, len(entries))
-			for jndex, entry := range entries {
+			its := r.Form[met.Key]
+			loc := make([]float64, len(its))
+			for jdx, it := range its {
 				var tmp float64
-				if tmp, parseError = strconv.ParseFloat(entry, 64); parseError != nil {
+				if tmp, err = strconv.ParseFloat(it, 64); err != nil {
 					err = errors.New("form value is not a valid float64")
 					return
 				}
-				local[jndex] = tmp
+				loc[jdx] = tmp
 			}
-			pointer = local
+			ptr = loc
 		case multipart.FileHeader:
-			if !isMultipart {
+			if !mul {
 				err = errors.New("could not parse file in form because it is not multipart")
 				return
 			}
-			if headers := request.MultipartForm.File[metadata.Key]; len(headers) > 0 {
-				pointer = *headers[0]
+			if hds := r.MultipartForm.File[met.Key]; len(hds) > 0 {
+				ptr = *hds[0]
 			}
 		case []multipart.FileHeader:
-			if !isMultipart {
+			if !mul {
 				err = errors.New("could not parse file in form because it is not multipart")
 				return
 			}
-			if headers := request.MultipartForm.File[metadata.Key]; len(headers) > 0 {
-				locals := make([]multipart.FileHeader, len(headers))
-				for jndex, header := range headers {
-					locals[jndex] = *header
+			if hds := r.MultipartForm.File[met.Key]; len(hds) > 0 {
+				lcs := make([]multipart.FileHeader, len(hds))
+				for jdx, hdr := range hds {
+					lcs[jdx] = *hdr
 				}
-				pointer = locals
+				ptr = lcs
 			}
 		default:
-			err = fmt.Errorf("unknown form value type for key %s", metadata.Key)
+			err = fmt.Errorf("unknown form value type for key %s", met.Key)
 			return
 		}
-		if pointer != nil {
-			reflection.Field(index).Set(reflect.ValueOf(pointer))
+		if ptr != nil {
+			el.Field(idx).Set(reflect.ValueOf(ptr))
 		}
 	}
 	return

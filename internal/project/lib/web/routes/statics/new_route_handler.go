@@ -11,20 +11,20 @@ import (
 )
 
 // NewRouteHandler creates a route handler that lists all static routes of a given server.
-func NewRouteHandler(appRoutes []routes.Route) routes.Handler {
-	return func(_ scopes.Scope, request *http.Request, writer http.ResponseWriter) {
-		if accepts := request.Header.Get("Accept"); accepts != "application/json" {
-			writer.WriteHeader(http.StatusBadRequest)
-			_, _ = fmt.Fprintf(writer, "only application/json can be produced; requested %s", accepts)
+func NewRouteHandler(its []routes.Route) routes.Handler {
+	return func(_ scopes.Scope, r *http.Request, w http.ResponseWriter) {
+		if acc := r.Header.Get("Accept"); acc != "application/json" {
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = fmt.Fprintf(w, "only application/json can be produced; requested %s", acc)
 			return
 		}
-		statics := make([]string, 0)
-		for _, route := range appRoutes {
-			if parts := strings.SplitN(route.Pattern, " ", 2); len(parts) >= 2 && parts[0] == "GET" {
-				statics = append(statics, parts[1])
+		stt := make([]string, 0)
+		for _, it := range its {
+			if pts := strings.SplitN(it.Pattern, " ", 2); len(pts) >= 2 && pts[0] == "GET" {
+				stt = append(stt, pts[1])
 			}
 		}
-		statics = append(statics, "/favicon.ico")
-		_ = send.Json(writer, statics)
+		stt = append(stt, "/favicon.ico")
+		_ = send.Json(w, stt)
 	}
 }

@@ -16,16 +16,16 @@ import (
 //
 // Returns false if connection is websockets, server sent events
 // or the file was not found.
-func RequestedFile(writer http.ResponseWriter, request *http.Request, _ embed.FS, root string) (found bool, err error) {
-	uri := strings.TrimPrefix(strings.ReplaceAll(filepath.Join(root, request.RequestURI), "/", string(filepath.Separator)), "/")
-	fileName := filepath.Join("app", "dist", "client", uri)
-	if files.IsFile(fileName) {
-		found = true
-		header := writer.Header()
-		if header.Get("Content-Type") == "" {
-			header.Set("Content-Type", mime.Parse(fileName))
+func RequestedFile(w http.ResponseWriter, r *http.Request, _ embed.FS, dir string) (x bool, err error) {
+	uri := strings.TrimPrefix(strings.ReplaceAll(filepath.Join(dir, r.RequestURI), "/", string(filepath.Separator)), "/")
+	fn := filepath.Join("app", "dist", "client", uri)
+	if files.IsFile(fn) {
+		x = true
+		hdr := w.Header()
+		if hdr.Get("Content-Type") == "" {
+			hdr.Set("Content-Type", mime.Parse(fn))
 		}
-		http.ServeFile(writer, request, fileName)
+		http.ServeFile(w, r, fn)
 		return
 	}
 	return

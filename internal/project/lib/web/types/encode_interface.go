@@ -7,37 +7,37 @@ import (
 )
 
 // EncodeInterface encodes a map or a struct as a deep map.
-func EncodeInterface(from any) (out map[string]any, err error) {
-	if from == nil {
+func EncodeInterface(frm any) (out map[string]any, err error) {
+	if frm == nil {
 		out = nil
 		return
 	}
-	value := reflect.ValueOf(from)
-	kind := value.Kind()
-	if kind == reflect.Pointer {
-		value = value.Elem()
+	vl := reflect.ValueOf(frm)
+	k := vl.Kind()
+	if k == reflect.Pointer {
+		vl = vl.Elem()
 	}
-	if kind == reflect.Map {
-		out = from.(map[string]any)
+	if k == reflect.Map {
+		out = frm.(map[string]any)
 		return
 	}
-	if kind != reflect.Struct {
+	if k != reflect.Struct {
 		return nil, errors.New("only maps and structs can be converted to deep maps")
 	}
-	type_ := value.Type()
-	count := value.NumField()
+	t := vl.Type()
+	c := vl.NumField()
 	out = make(map[string]any)
-	for i := 0; i < count; i++ {
-		field := type_.Field(i)
-		if strings.ToLower(field.Name[0:1]) == field.Name[0:1] {
+	for i := range c {
+		fld := t.Field(i)
+		if strings.ToLower(fld.Name[0:1]) == fld.Name[0:1] {
 			continue
 		}
-		if json := field.Tag.Get("json"); json != "" {
-			if out[json], err = EncodeValue(value.Field(i)); err != nil {
+		if jsn := fld.Tag.Get("json"); jsn != "" {
+			if out[jsn], err = EncodeValue(vl.Field(i)); err != nil {
 				return
 			}
 		} else {
-			if out[field.Name], err = EncodeValue(value.Field(i)); err != nil {
+			if out[fld.Name], err = EncodeValue(vl.Field(i)); err != nil {
 				return
 			}
 		}

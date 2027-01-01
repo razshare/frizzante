@@ -11,8 +11,8 @@ type WsUpgradeResponseWriter struct {
 	WebSocketConnection *websocket.Conn
 }
 
-func (writer *WsUpgradeResponseWriter) Write(data []byte) (written int, err error) {
-	written = len(data)
-	err = writer.WebSocketConnection.WriteMessage(websocket.TextMessage, data)
+func (writer *WsUpgradeResponseWriter) Write(d []byte) (c int, err error) {
+	c = len(d)
+	err = writer.WebSocketConnection.WriteMessage(websocket.TextMessage, d)
 	return
 }

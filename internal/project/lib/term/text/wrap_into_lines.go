@@ -5,7 +5,7 @@ import (
 	"unicode/utf8"
 )
 
-func WrapIntoLines(bw bool, wdt int, val string) []string {
+func WrapIntoLines(brk bool, wdt int, val string) []string {
 	if wdt <= 0 {
 		return strings.Split(val, "\n")
 	}
@@ -19,7 +19,7 @@ func WrapIntoLines(bw bool, wdt int, val string) []string {
 			lns = append(lns, ln)
 			continue
 		}
-		if bw {
+		if brk {
 			for i := 0; i < lnw; i += wdt {
 				if i < lnw {
 					if end := i + wdt; end <= lnw {

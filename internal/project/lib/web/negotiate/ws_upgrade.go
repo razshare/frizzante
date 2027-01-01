@@ -7,8 +7,8 @@ import (
 )
 
 // WsUpgrade upgrades to websockets.
-func WsUpgrade(writer *http.ResponseWriter, request *http.Request) error {
-	return WsUpgradeWithUpgrader(writer, request, websocket.Upgrader{
+func WsUpgrade(w *http.ResponseWriter, r *http.Request) error {
+	return WsUpgradeWithUpgrader(w, r, websocket.Upgrader{
 		ReadBufferSize:  10240, // 10KB
 		WriteBufferSize: 10240, // 10KB
 	})

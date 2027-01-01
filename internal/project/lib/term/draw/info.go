@@ -6,6 +6,6 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/term/console"
 )
 
-func Info(theme console.Theme, value any) string {
-	return Message(theme.Info, theme.InfoDark, theme.Info, " INFO  ", fmt.Sprintf("%s", value))
+func Info(thm console.Theme, val any) string {
+	return Message(thm.Info, thm.InfoDark, thm.Info, " INFO  ", fmt.Sprintf("%s", val))
 }

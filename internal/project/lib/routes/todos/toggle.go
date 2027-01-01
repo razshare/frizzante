@@ -9,25 +9,25 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/scopes"
 )
 
-func Toggle(queries *schema.Queries) routes.Handler {
-	return func(scope scopes.Scope, request *http.Request, writer http.ResponseWriter) {
-		var form struct {
+func Toggle(q *schema.Queries) routes.Handler {
+	return func(s scopes.Scope, r *http.Request, w http.ResponseWriter) {
+		var it struct {
 			Id    string `form:"id"`
 			Value int64  `form:"value"`
 		}
-		context := request.Context()
-		session := scope[scopes.Session].(schema.Session)
-		_ = receive.Form(request, &form)
-		_ = queries.ToggleTodosByIdAndSessionId(context, schema.ToggleTodosByIdAndSessionIdParams{
-			ID:        form.Id,
+		c := r.Context()
+		session := s[scopes.Session].(schema.Session)
+		_ = receive.Form(r, &it)
+		_ = q.ToggleTodosByIdAndSessionId(c, schema.ToggleTodosByIdAndSessionIdParams{
+			ID:        it.Id,
 			SessionID: session.ID,
-			Checked:   form.Value,
+			Checked:   it.Value,
 		})
-		_ = queries.ModifySessionById(context, schema.ModifySessionByIdParams{
+		_ = q.ModifySessionById(c, schema.ModifySessionByIdParams{
 			ID:    session.ID,
 			Error: session.Error,
 		})
-		writer.Header().Set("Location", "/todos")
-		writer.WriteHeader(302)
+		w.Header().Set("Location", "/todos")
+		w.WriteHeader(302)
 	}
 }

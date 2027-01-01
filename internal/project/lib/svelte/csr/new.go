@@ -13,26 +13,26 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/views/renders"
 )
 
-func New(options Options) renders.Render {
-	efs := options.Efs
-	var index = filepath.Join("app", "dist", "client", "index.html")
-	index = strings.ReplaceAll(index, "\\", "/")
-	return func(options renders.Options) (document string, err error) {
-		if options.View.RenderMode == views.RenderModeServer {
+func New(opt Options) renders.Render {
+	efs := opt.Efs
+	var idx = filepath.Join("app", "dist", "client", "index.html")
+	idx = strings.ReplaceAll(idx, "\\", "/")
+	return func(opt renders.Options) (doc string, err error) {
+		if opt.View.RenderMode == views.RenderModeServer {
 			return
 		}
-		var indexData []byte
-		if indexData, err = efs.ReadFile(index); err != nil {
+		var d []byte
+		if d, err = efs.ReadFile(idx); err != nil {
 			return
 		}
-		document = string(indexData)
-		var data []byte
-		if data, err = json.Marshal(options.Data); err != nil {
+		doc = string(d)
+		var dd []byte
+		if dd, err = json.Marshal(opt.Data); err != nil {
 			return "", err
 		}
-		document = strings.Replace(document, "<!--app-head-->", fmt.Sprintf(renders.HeadFormat, ""), 1)
-		document = strings.Replace(document, "<!--app-body-->", fmt.Sprintf(renders.BodyFormat, ""), 1)
-		document = strings.Replace(document, "<!--app-data-->", fmt.Sprintf(renders.DataFormat, data), 1)
-		return document, nil
+		doc = strings.Replace(doc, "<!--app-head-->", fmt.Sprintf(renders.HeadFormat, ""), 1)
+		doc = strings.Replace(doc, "<!--app-body-->", fmt.Sprintf(renders.BodyFormat, ""), 1)
+		doc = strings.Replace(doc, "<!--app-data-->", fmt.Sprintf(renders.DataFormat, dd), 1)
+		return doc, nil
 	}
 }

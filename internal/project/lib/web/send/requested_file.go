@@ -21,41 +21,41 @@ import (
 //
 // Returns false if connection is websockets, server sent events
 // or the file was not found.
-func RequestedFile(writer http.ResponseWriter, request *http.Request, efs embed.FS, root string) (found bool, err error) {
-	uri := strings.TrimPrefix(strings.ReplaceAll(filepath.Join(root, request.RequestURI), "/", string(filepath.Separator)), "/")
-	embeddedFileName := strings.Join([]string{"app", "dist", "client", uri}, "/")
-	if embeds.IsFile(efs, embeddedFileName) {
-		var file fs.File
-		if file, err = efs.Open(embeddedFileName); err != nil {
+func RequestedFile(w http.ResponseWriter, r *http.Request, efs embed.FS, dir string) (x bool, err error) {
+	uri := strings.TrimPrefix(strings.ReplaceAll(filepath.Join(dir, r.RequestURI), "/", string(filepath.Separator)), "/")
+	efn := strings.Join([]string{"app", "dist", "client", uri}, "/")
+	if embeds.IsFile(efs, efn) {
+		var f fs.File
+		if f, err = efs.Open(efn); err != nil {
 			return
 		}
-		var info os.FileInfo
-		if info, err = file.Stat(); err != nil {
+		var inf os.FileInfo
+		if inf, err = f.Stat(); err != nil {
 			return
 		}
-		header := writer.Header()
-		if header.Get("Content-Type") == "" {
-			header.Set("Content-Type", mime.Parse(embeddedFileName))
+		hdr := w.Header()
+		if hdr.Get("Content-Type") == "" {
+			hdr.Set("Content-Type", mime.Parse(efn))
 		}
-		if writer.Header().Get("Content-Length") == "" {
-			header.Set("Content-Length", fmt.Sprintf("%d", info.Size()))
+		if w.Header().Get("Content-Length") == "" {
+			hdr.Set("Content-Length", fmt.Sprintf("%d", inf.Size()))
 		}
-		buf := make([]byte, info.Size())
-		if _, err = file.Read(buf); err != nil {
+		buf := make([]byte, inf.Size())
+		if _, err = f.Read(buf); err != nil {
 			return
 		}
-		http.ServeContent(writer, request, embeddedFileName, info.ModTime(), bytes.NewReader(buf))
-		found = true
+		http.ServeContent(w, r, efn, inf.ModTime(), bytes.NewReader(buf))
+		x = true
 		return
 	}
-	fileName := filepath.Join("app", "dist", "client", strings.ReplaceAll(uri, "/", string(filepath.Separator)))
-	if files.IsFile(fileName) {
-		header := writer.Header()
-		if writer.Header().Get("Content-Type") == "" {
-			header.Set("Content-Type", mime.Parse(fileName))
+	fn := filepath.Join("app", "dist", "client", strings.ReplaceAll(uri, "/", string(filepath.Separator)))
+	if files.IsFile(fn) {
+		hdr := w.Header()
+		if w.Header().Get("Content-Type") == "" {
+			hdr.Set("Content-Type", mime.Parse(fn))
 		}
-		http.ServeFile(writer, request, fileName)
-		found = true
+		http.ServeFile(w, r, fn)
+		x = true
 		return
 	}
 	return

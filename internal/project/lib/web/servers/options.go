@@ -8,7 +8,7 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/routes"
 )
 
-type StartOptions struct {
+type Options struct {
 	Address        string
 	Certificate    string
 	Key            string

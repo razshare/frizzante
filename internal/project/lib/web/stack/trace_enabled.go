@@ -12,16 +12,16 @@ var TraceSize = 10
 
 // Trace returns the stack trace including the file name and line number.
 func Trace() string {
-	var builder strings.Builder
-	ptrs := make([]uintptr, TraceSize)
-	runtime.Callers(2, ptrs)
-	frames := runtime.CallersFrames(ptrs)
+	var bld strings.Builder
+	pts := make([]uintptr, TraceSize)
+	runtime.Callers(2, pts)
+	fs := runtime.CallersFrames(pts)
 	for {
-		frame, more := frames.Next()
-		builder.WriteString(fmt.Sprintf("%s:%d\n", frame.File, frame.Line))
-		if !more {
+		f, mor := fs.Next()
+		bld.WriteString(fmt.Sprintf("%s:%d\n", f.File, f.Line))
+		if !mor {
 			break
 		}
 	}
-	return builder.String()
+	return bld.String()
 }

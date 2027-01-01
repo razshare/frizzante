@@ -3,7 +3,7 @@ package mime
 import "testing"
 
 func TestParse(t *testing.T) {
-	var items = map[string]string{
+	var its = map[string]string{
 		"my.file.html":  "text/html",
 		"my.file.css":   "text/css",
 		"my.file.txt":   "text/plain",
@@ -72,9 +72,9 @@ func TestParse(t *testing.T) {
 		"my.file.ogx":   "application/ogg",
 	}
 	// Positives.
-	for key, expected := range items {
-		if mime := Parse(key); mime != expected {
-			t.Fatalf("file %s was expected to resolve into mime %s, received %s instead", key, expected, mime)
+	for key, xpt := range its {
+		if it := Parse(key); it != xpt {
+			t.Fatalf("file %s was expected to resolve into mime %s, received %s instead", key, xpt, it)
 		}
 	}
 	// Negative.
@@ -82,6 +82,6 @@ func TestParse(t *testing.T) {
 	ac := Parse(n)
 	ex := "text/plain"
 	if ac != ex {
-		t.Fatalf("file %s was expected to resolve into mime %s, received %s instead", n, items, ac)
+		t.Fatalf("file %s was expected to resolve into mime %s, received %s instead", n, its, ac)
 	}
 }

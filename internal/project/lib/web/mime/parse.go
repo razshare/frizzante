@@ -2,7 +2,7 @@ package mime
 
 import "path/filepath"
 
-var mimes = map[string]string{
+var Known = map[string]string{
 	".html":  "text/html",
 	".css":   "text/css",
 	".txt":   "text/plain",
@@ -72,10 +72,10 @@ var mimes = map[string]string{
 }
 
 // Parse gets the mime type fo a file name.
-func Parse(name string) string {
-	extension := filepath.Ext(name)
-	if mime, ok := mimes[extension]; ok {
-		return mime
+func Parse(val string) string {
+	xt := filepath.Ext(val)
+	if it, ok := Known[xt]; ok {
+		return it
 	}
 	return "text/plain"
 }

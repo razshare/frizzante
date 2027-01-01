@@ -2,37 +2,36 @@ package todos
 
 import (
 	"net/http"
+	"uuid"
 
-	uuid "github.com/nu7hatch/gouuid"
 	"github.com/razshare/frizzante/v2/internal/project/lib/schema"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/receive"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/routes"
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/scopes"
 )
 
-func Add(queries *schema.Queries) routes.Handler {
-	return func(scope scopes.Scope, request *http.Request, writer http.ResponseWriter) {
-		var form struct {
+func Add(q *schema.Queries) routes.Handler {
+	return func(s scopes.Scope, r *http.Request, w http.ResponseWriter) {
+		var it struct {
 			Description string `form:"description"`
 		}
-		context := request.Context()
-		session := scope[scopes.Session].(schema.Session)
-		_ = receive.Form(request, &form)
-		if form.Description == "" {
-			session.Error = "description cannot be empty"
+		c := r.Context()
+		se := s[scopes.Session].(schema.Session)
+		_ = receive.Form(r, &it)
+		if it.Description == "" {
+			se.Error = "description cannot be empty"
 			return
 		}
-		todoId, _ := uuid.NewV4()
-		_ = queries.AddTodoWithIdAndSessionId(context, schema.AddTodoWithIdAndSessionIdParams{
-			ID:          todoId.String(),
-			SessionID:   session.ID,
-			Description: form.Description,
+		_ = q.AddTodoWithIdAndSessionId(c, schema.AddTodoWithIdAndSessionIdParams{
+			ID:          uuid.New().String(),
+			SessionID:   se.ID,
+			Description: it.Description,
 		})
-		_ = queries.ModifySessionById(request.Context(), schema.ModifySessionByIdParams{
-			ID:    session.ID,
-			Error: session.Error,
+		_ = q.ModifySessionById(r.Context(), schema.ModifySessionByIdParams{
+			ID:    se.ID,
+			Error: se.Error,
 		})
-		writer.Header().Set("Location", "/todos")
-		writer.WriteHeader(302)
+		w.Header().Set("Location", "/todos")
+		w.WriteHeader(302)
 	}
 }

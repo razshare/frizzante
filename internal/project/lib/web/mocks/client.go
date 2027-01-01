@@ -12,20 +12,20 @@ type ResponseWriter struct {
 	MockBytes      []byte
 }
 
-func (model *ResponseWriter) Header() http.Header {
-	return model.MockHeader
+func (m *ResponseWriter) Header() http.Header {
+	return m.MockHeader
 }
 
-func (model *ResponseWriter) Write(bytes []byte) (int, error) {
-	model.MockBytes = append(model.MockBytes, bytes...)
-	return len(bytes), nil
+func (m *ResponseWriter) Write(d []byte) (int, error) {
+	m.MockBytes = append(m.MockBytes, d...)
+	return len(d), nil
 }
 
-func (model *ResponseWriter) WriteHeader(status int) {
-	model.MockStatusCode = status
+func (m *ResponseWriter) WriteHeader(s int) {
+	m.MockStatusCode = s
 }
 
-func (model *ResponseWriter) Flush() {
+func (m *ResponseWriter) Flush() {
 	// Noop.
 }
 
@@ -33,30 +33,28 @@ type RequestBody struct {
 	MockBuffer []byte
 }
 
-func (body *RequestBody) Read(p []byte) (int, error) {
-	if len(body.MockBuffer) == 0 {
+func (b *RequestBody) Read(p []byte) (int, error) {
+	if len(b.MockBuffer) == 0 {
 		return 0, io.EOF
 	}
-
-	count := copy(p, body.MockBuffer)
-	body.MockBuffer = make([]byte, 0)
-
-	return count, nil
+	c := copy(p, b.MockBuffer)
+	b.MockBuffer = make([]byte, 0)
+	return c, nil
 }
 
-func (body *RequestBody) Close() error {
+func (b *RequestBody) Close() error {
 	// Noop.
 	return nil
 }
 
-func NewExchange() (request *http.Request, writer *ResponseWriter) {
-	request = &http.Request{
+func NewExchange() (r *http.Request, w *ResponseWriter) {
+	r = &http.Request{
 		Header: map[string][]string{},
 		Body: &RequestBody{
 			MockBuffer: make([]byte, 1024),
 		},
 	}
-	writer = &ResponseWriter{
+	w = &ResponseWriter{
 		MockHeader: map[string][]string{},
 		MockBytes:  make([]byte, 0),
 	}

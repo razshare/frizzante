@@ -25,59 +25,58 @@ import (
 //go:generate frizzante configure
 //go:embed app/dist
 var efs embed.FS
-var errorLog = log.New(os.Stderr, "[error]: ", log.Ldate|log.Ltime)
-var infoLog = log.New(os.Stdout, "[info]: ", log.Ldate|log.Ltime)
-var database, databaseError = sqlite.Connect()
-var queries = schema.New(database)
-var render = ssr.New(ssr.Options{
+var erl = log.New(os.Stderr, "[error]: ", log.Ldate|log.Ltime)
+var inl = log.New(os.Stdout, "[info]: ", log.Ldate|log.Ltime)
+var db, dbe = sqlite.Connect()
+var q = schema.New(db)
+var rr = ssr.New(ssr.Options{
 	Efs:      efs,
-	ErrorLog: errorLog,
-	InfoLog:  infoLog,
+	ErrorLog: erl,
+	InfoLog:  inl,
 	Limit:    1,
 })
-var session = guards.Guard{
+var gse = guards.Guard{
 	Name: "session",
-	Handler: func(scope scopes.Scope, request *http.Request, writer http.ResponseWriter, allow func()) {
-		sessionId, _ := negotiate.SessionId(writer, request)
-		session, _ := queries.FindSessionById(request.Context(), sessionId)
-		if session.ID == "" {
-			if err := queries.AddSessionWithIdAndRoles(request.Context(), schema.AddSessionWithIdAndRolesParams{
-				ID:    sessionId,
+	Handler: func(s scopes.Scope, r *http.Request, w http.ResponseWriter, ok func()) {
+		sid, _ := negotiate.SessionId(w, r)
+		se, _ := q.FindSessionById(r.Context(), sid)
+		if se.ID == "" {
+			if err := q.AddSessionWithIdAndRoles(r.Context(), schema.AddSessionWithIdAndRolesParams{
+				ID:    sid,
 				Roles: "user",
 			}); err != nil {
-				errorLog.Printf("error:%v", err)
+				erl.Printf("error:%v", err)
 				return
 			}
-			session, _ = queries.FindSessionById(request.Context(), sessionId)
+			se, _ = q.FindSessionById(r.Context(), sid)
 		}
-		if session.UserID != "guest" {
-			writer.WriteHeader(http.StatusUnauthorized)
+		if se.UserID != "guest" {
+			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
-		if !strings.Contains(session.Roles, "user") {
-			writer.WriteHeader(http.StatusUnauthorized)
+		if !strings.Contains(se.Roles, "user") {
+			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
-		scope[scopes.Session] = session
-		allow()
+		s[scopes.Session] = se
+		ok()
 	},
 }
-var appRoutes = []routes.Route{
-	{Pattern: "GET /", Handler: fallback.View(efs)},
-	{Pattern: "GET /welcome", Handler: welcome.View(render)},
-	{Pattern: "GET /todos", Handler: todos.View(queries, render), Guards: []guards.Guard{session}},
-	{Pattern: "POST /toggle", Handler: todos.Toggle(queries), Guards: []guards.Guard{session}},
-	{Pattern: "POST /add", Handler: todos.Add(queries), Guards: []guards.Guard{session}},
-	{Pattern: "POST /remove", Handler: todos.Remove(queries), Guards: []guards.Guard{session}},
-}
-var startError = servers.Start(servers.StartOptions{
-	ErrorLog: errorLog,
-	InfoLog:  infoLog,
-	Routes:   appRoutes,
+var sre = servers.Start(servers.Options{
+	ErrorLog: erl,
+	InfoLog:  inl,
+	Routes: []routes.Route{
+		{Pattern: "GET /", Handler: fallback.View(efs)},
+		{Pattern: "GET /welcome", Handler: welcome.View(rr)},
+		{Pattern: "GET /todos", Handler: todos.View(q, rr), Guards: []guards.Guard{gse}},
+		{Pattern: "POST /toggle", Handler: todos.Toggle(q), Guards: []guards.Guard{gse}},
+		{Pattern: "POST /add", Handler: todos.Add(q), Guards: []guards.Guard{gse}},
+		{Pattern: "POST /remove", Handler: todos.Remove(q), Guards: []guards.Guard{gse}},
+	},
 })
 
 func main() {
-	if err := errors.Join(databaseError, startError); err != nil {
+	if err := errors.Join(dbe, sre); err != nil {
 		log.Fatal(err)
 	}
 }

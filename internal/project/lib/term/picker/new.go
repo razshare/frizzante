@@ -22,7 +22,7 @@ func New(
 	wdt int,
 	hgt int,
 	its []*Item,
-	done func([]*Item),
+	don func([]*Item),
 ) *Component {
 	type View struct {
 		Start int
@@ -80,7 +80,7 @@ func New(
 						}
 						vals = append(vals, it)
 					}
-					go done(vals)
+					go don(vals)
 				case events.Is(ev, keys.ArrowDown...):
 					pos = (pos + 1) % len(flt)
 				case events.Is(ev, keys.ArrowUp...):

@@ -20,50 +20,50 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/views/renders"
 )
 
-func New(options Options) renders.Render {
-	errorLog := options.ErrorLog
-	infoLog := options.InfoLog
-	if errorLog == nil {
-		errorLog = log.New(os.Stderr, "[error]: ", log.Ldate|log.Ltime)
+func New(opt Options) renders.Render {
+	erl := opt.ErrorLog
+	inl := opt.InfoLog
+	if erl == nil {
+		erl = log.New(os.Stderr, "[error]: ", log.Ldate|log.Ltime)
 	}
-	if infoLog == nil {
-		infoLog = log.New(os.Stdout, "[info]: ", log.Ldate|log.Ltime)
+	if inl == nil {
+		inl = log.New(os.Stdout, "[info]: ", log.Ldate|log.Ltime)
 	}
-	var server = filepath.Join("app", "dist", "server", "app.server.js")
-	var index = filepath.Join("app", "dist", "client", "index.html")
-	server = strings.ReplaceAll(server, "/", string(filepath.Separator))
-	server = strings.ReplaceAll(server, "\\", string(filepath.Separator))
-	index = strings.ReplaceAll(index, "/", string(filepath.Separator))
-	index = strings.ReplaceAll(index, "\\", string(filepath.Separator))
-	var goRender = func(options renders.Options) (jsRender javascript.Render, err error) {
-		if !files.IsFile(server) {
-			err = fmt.Errorf("file %s not found", server)
+	var srv = filepath.Join("app", "dist", "server", "app.server.js")
+	var idx = filepath.Join("app", "dist", "client", "index.html")
+	srv = strings.ReplaceAll(srv, "/", string(filepath.Separator))
+	srv = strings.ReplaceAll(srv, "\\", string(filepath.Separator))
+	idx = strings.ReplaceAll(idx, "/", string(filepath.Separator))
+	idx = strings.ReplaceAll(idx, "\\", string(filepath.Separator))
+	var gor = func(opt renders.Options) (jsr javascript.Render, err error) {
+		if !files.IsFile(srv) {
+			err = fmt.Errorf("file %s not found", srv)
 			return
 		}
-		emptyTsFileName := fmt.Sprintf(".%s%s", string(os.PathSeparator), filepath.Join(".gen", "empty.ts"))
-		jsRender, err = javascript.NewRender(javascript.NewRenderOptions{
-			Server:   server,
-			InfoLog:  infoLog,
-			ErrorLog: errorLog,
-			FindSource: func() (source string, err error) {
-				var data []byte
-				if data, err = os.ReadFile(server); err != nil {
+		emp := fmt.Sprintf(".%s%s", string(os.PathSeparator), filepath.Join(".gen", "empty.ts"))
+		jsr, err = javascript.NewRender(javascript.NewRenderOptions{
+			Server:   srv,
+			InfoLog:  inl,
+			ErrorLog: erl,
+			FindSource: func() (src string, err error) {
+				var srvd []byte
+				if srvd, err = os.ReadFile(srv); err != nil {
 					return
 				}
-				if !files.IsFile(emptyTsFileName) {
-					if err = os.WriteFile(emptyTsFileName, []byte("export default {}"), os.ModePerm); err != nil {
+				if !files.IsFile(emp) {
+					if err = os.WriteFile(emp, []byte("export default {}"), os.ModePerm); err != nil {
 						return
 					}
 				}
-				// currently svelte imports `node:crypto` and `node:async_hooks`, which will break our runtime,
+				// currently Svelte imports `node:crypto` and `node:async_hooks`, which will break our runtime,
 				// so we need to strip them off from the bundle.
 				// see issues #17762 and #17771:
 				// https://github.com/sveltejs/svelte/issues/17762
 				// https://github.com/sveltejs/svelte/issues/17771
-				source = strings.Replace(string(data), `await obfuscated_import(`, "await import(", 1)
-				if source, err = esbuild.Bundle("app", api.FormatCommonJS, source, map[string]string{
-					"node:crypto":      strings.ReplaceAll(emptyTsFileName, string(os.PathSeparator), "/"),
-					"node:async_hooks": strings.ReplaceAll(emptyTsFileName, string(os.PathSeparator), "/"),
+				src = strings.Replace(string(srvd), `await obfuscated_import(`, "await import(", 1)
+				if src, err = esbuild.Bundle("app", api.FormatCommonJS, src, map[string]string{
+					"node:crypto":      strings.ReplaceAll(emp, string(os.PathSeparator), "/"),
+					"node:async_hooks": strings.ReplaceAll(emp, string(os.PathSeparator), "/"),
 				}); err != nil {
 					return
 				}
@@ -72,51 +72,51 @@ func New(options Options) renders.Render {
 		})
 		return
 	}
-	return func(options renders.Options) (document string, err error) {
-		if !files.IsFile(index) {
-			err = fmt.Errorf("file %s not found", index)
+	return func(opt renders.Options) (doc string, err error) {
+		if !files.IsFile(idx) {
+			err = fmt.Errorf("file %s not found", idx)
 			return
 		}
-		var indexData []byte
-		if indexData, err = os.ReadFile(index); err != nil {
+		var d []byte
+		if d, err = os.ReadFile(idx); err != nil {
 			return
 		}
-		document = string(indexData)
-		view := options.View
-		if view.RenderMode == views.RenderModeServer || view.RenderMode == views.RenderModeFull {
-			var render javascript.Render
-			if render, err = goRender(options); err != nil {
+		doc = string(d)
+		v := opt.View
+		if v.RenderMode == views.RenderModeServer || v.RenderMode == views.RenderModeFull {
+			var jsr javascript.Render
+			if jsr, err = gor(opt); err != nil {
 				return
 			}
-			var head string
-			var body string
-			if head, body, err = render(javascript.RenderOptions{View: view}); err != nil {
+			var hd string
+			var bod string
+			if hd, bod, err = jsr(javascript.RenderOptions{View: v}); err != nil {
 				return
 			}
-			if view.RenderMode == views.RenderModeServer {
-				document = renders.NoScript.ReplaceAllString(document, "")
+			if v.RenderMode == views.RenderModeServer {
+				doc = renders.NoScript.ReplaceAllString(doc, "")
 			}
-			if view.RenderMode == views.RenderModeServer {
-				document = strings.Replace(document, "<!--app-data-->", "", 1)
+			if v.RenderMode == views.RenderModeServer {
+				doc = strings.Replace(doc, "<!--app-data-->", "", 1)
 			} else {
-				var data []byte
-				if data, err = json.Marshal(options.Data); err != nil {
+				var dd []byte
+				if dd, err = json.Marshal(opt.Data); err != nil {
 					return
 				}
-				document = strings.Replace(document, "<!--app-data-->", fmt.Sprintf(renders.DataFormat, data), 1)
+				doc = strings.Replace(doc, "<!--app-data-->", fmt.Sprintf(renders.DataFormat, dd), 1)
 			}
-			document = strings.Replace(document, "<!--app-head-->", head, 1)
-			document = strings.Replace(document, "<!--app-body-->", fmt.Sprintf(renders.BodyFormat, body), 1)
+			doc = strings.Replace(doc, "<!--app-head-->", hd, 1)
+			doc = strings.Replace(doc, "<!--app-body-->", fmt.Sprintf(renders.BodyFormat, bod), 1)
 			return
 		}
-		if view.RenderMode == views.RenderModeClient {
+		if v.RenderMode == views.RenderModeClient {
 			var data []byte
-			if data, err = json.Marshal(options.Data); err != nil {
+			if data, err = json.Marshal(opt.Data); err != nil {
 				return
 			}
-			document = strings.Replace(document, "<!--app-body-->", fmt.Sprintf(renders.BodyFormat, ""), 1)
-			document = strings.Replace(document, "<!--app-head-->", fmt.Sprintf(renders.HeadFormat, ""), 1)
-			document = strings.Replace(document, "<!--app-data-->", fmt.Sprintf(renders.DataFormat, data), 1)
+			doc = strings.Replace(doc, "<!--app-body-->", fmt.Sprintf(renders.BodyFormat, ""), 1)
+			doc = strings.Replace(doc, "<!--app-head-->", fmt.Sprintf(renders.HeadFormat, ""), 1)
+			doc = strings.Replace(doc, "<!--app-data-->", fmt.Sprintf(renders.DataFormat, data), 1)
 			return
 		}
 		err = errors.New("unknown render mode")

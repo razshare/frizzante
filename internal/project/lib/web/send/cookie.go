@@ -7,8 +7,8 @@ import (
 )
 
 // Cookie sends a cookies to the http.
-func Cookie(writer http.ResponseWriter, key string, value string) {
-	header := writer.Header()
-	escapedValue := fmt.Sprintf("%s=%s; Path=/; HttpOnly", url.QueryEscape(key), url.QueryEscape(value))
-	header.Set("Set-Cookie", escapedValue)
+func Cookie(w http.ResponseWriter, key string, val string) {
+	h := w.Header()
+	ev := fmt.Sprintf("%s=%s; Path=/; HttpOnly", url.QueryEscape(key), url.QueryEscape(val))
+	h.Set("Set-Cookie", ev)
 }

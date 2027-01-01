@@ -10,11 +10,11 @@ func TestJson(t *testing.T) {
 	type Payload struct {
 		Key string `json:"key"`
 	}
-	_, writer := mocks.NewExchange()
-	if err := Json(writer, Payload{Key: "value"}); err != nil {
+	_, w := mocks.NewExchange()
+	if err := Json(w, Payload{Key: "value"}); err != nil {
 		t.Fatal("json encoding should succeed")
 	}
-	if string(writer.MockBytes) != `{"key":"value"}` {
+	if string(w.MockBytes) != `{"key":"value"}` {
 		t.Fatal("content should be json")
 	}
 }

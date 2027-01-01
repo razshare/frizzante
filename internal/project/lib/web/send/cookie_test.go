@@ -7,9 +7,9 @@ import (
 )
 
 func TestCookie(t *testing.T) {
-	_, writer := mocks.NewExchange()
-	Cookie(writer, "cookie", "monster")
-	if writer.MockHeader.Get("Set-Cookie") != "cookie=monster; Path=/; HttpOnly" {
+	_, w := mocks.NewExchange()
+	Cookie(w, "cookie", "monster")
+	if w.MockHeader.Get("Set-Cookie") != "cookie=monster; Path=/; HttpOnly" {
 		t.Fatal("cookie should be monster")
 	}
 }

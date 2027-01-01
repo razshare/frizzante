@@ -14,93 +14,98 @@ import (
 )
 
 // Start starts a server.
-func Start(options StartOptions) (err error) {
-	cors := options.Cors
-	serverRoutes := options.Routes
-	errorLog := options.ErrorLog
-	certificate := options.Certificate
-	key := options.Key
-	infoLog := options.InfoLog
-	if errorLog == nil {
-		errorLog = log.New(os.Stderr, "[error]: ", log.Ldate|log.Ltime)
+func Start(opt Options) (err error) {
+	crs := opt.Cors
+	its := opt.Routes
+	crt := opt.Certificate
+	key := opt.Key
+	erl := opt.ErrorLog
+	ifl := opt.InfoLog
+	adr := opt.Address
+	rto := opt.ReadTimeout
+	wto := opt.WriteTimeout
+	mhb := opt.MaxHeaderBytes
+	if erl == nil {
+		erl = log.New(os.Stderr, "[error]: ", log.Ldate|log.Ltime)
 	}
-	if infoLog == nil {
-		infoLog = log.New(os.Stdout, "[info]: ", log.Ldate|log.Ltime)
+	if ifl == nil {
+		ifl = log.New(os.Stdout, "[info]: ", log.Ldate|log.Ltime)
 	}
-	if options.Address == "" {
-		options.Address = "127.0.0.1:8080"
+	if adr == "" {
+		adr = "127.0.0.1:8080"
 	}
-	if options.ReadTimeout <= 0 {
-		options.ReadTimeout = 30 * time.Second
+	if rto <= 0 {
+		rto = 30 * time.Second
 	}
-	if options.WriteTimeout <= 0 {
-		options.WriteTimeout = 30 * time.Second
+	if wto <= 0 {
+		wto = 30 * time.Second
 	}
-	if options.MaxHeaderBytes <= 0 {
-		options.MaxHeaderBytes = 1024 * 1024 * 2 //2MB
+	if mhb <= 0 {
+		mhb = 1024 * 1024 * 2 //2MB
 	}
-	server := &http.Server{
-		Addr:           options.Address,
+	srv := &http.Server{
+		Addr:           adr,
 		Handler:        http.NewServeMux(),
-		ReadTimeout:    options.ReadTimeout,
-		WriteTimeout:   options.WriteTimeout,
-		MaxHeaderBytes: options.MaxHeaderBytes,
-		ErrorLog:       errorLog,
+		ReadTimeout:    rto,
+		WriteTimeout:   wto,
+		MaxHeaderBytes: mhb,
+		ErrorLog:       erl,
 	}
-	background := context.Background()
-	sigctx, stop := signal.NotifyContext(background, syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT, syscall.SIGKILL)
-	defer stop()
+	ctx := context.Background()
+	sig, stp := signal.NotifyContext(
+		ctx,
+		syscall.SIGINT,
+		syscall.SIGTERM,
+		syscall.SIGQUIT,
+		syscall.SIGKILL,
+	)
+	defer stp()
 	go func() {
-		<-sigctx.Done()
-		infoLog.Println("attempting to shut down server gracefully...")
-		if cerr := server.Close(); cerr != nil {
-			if err == nil {
-				err = cerr
-			}
-			return
-		}
+		<-sig.Done()
+		ifl.Println("attempting to shut down server gracefully...")
+		err = errors.Join(err, srv.Close())
 	}()
-	handler := server.Handler.(*http.ServeMux)
-	for _, route := range serverRoutes {
-		scope := scopes.Scope{}
-		handler.HandleFunc(route.Pattern, func(writer http.ResponseWriter, request *http.Request) {
-			if errLocal := cors.Check(request); errLocal != nil {
-				server.ErrorLog.Printf(
+	hnd := srv.Handler.(*http.ServeMux)
+	for _, rou := range its {
+		s := scopes.Scope{}
+		hnd.HandleFunc(rou.Pattern, func(w http.ResponseWriter, r *http.Request) {
+			if err := crs.Check(r); err != nil {
+				srv.ErrorLog.Printf(
 					"servers.Start: CORS check failed: %v",
-					errLocal,
+					err,
 				)
 				return
 			}
-			for _, guard := range route.Guards {
-				var allow bool
-				if guard.Handler(scope, request, writer, func() { allow = true }); !allow {
-					if guard.Name == "" {
-						infoLog.Printf("an unnamed guard blocked the request on route %s", route.Pattern)
+			for _, grd := range rou.Guards {
+				var ok bool
+				if grd.Handler(s, r, w, func() { ok = true }); !ok {
+					if grd.Name == "" {
+						ifl.Printf("an unnamed guard blocked the request on route %s", rou.Pattern)
 					} else {
-						infoLog.Printf("guard %s blocked the request on route %s", guard.Name, route.Pattern)
+						ifl.Printf("guard %s blocked the request on route %s", grd.Name, rou.Pattern)
 					}
 					return
 				}
 			}
-			route.Handler(scope, request, writer)
+			rou.Handler(s, r, w)
 		})
 	}
-	if certificate != "" && key != "" {
-		infoLog.Printf("server bound to address https://%s", server.Addr)
-		if err = server.ListenAndServeTLS(certificate, key); err != nil {
+	if crt != "" && key != "" {
+		ifl.Printf("server bound to address https://%s", srv.Addr)
+		if err = srv.ListenAndServeTLS(crt, key); err != nil {
 			if errors.Is(err, http.ErrServerClosed) {
 				err = nil
-				infoLog.Println("shutting down server")
+				ifl.Println("shutting down server")
 				return
 			}
 			return
 		}
 	} else {
-		infoLog.Printf("server bound to address http://%s", server.Addr)
-		if err = server.ListenAndServe(); err != nil {
+		ifl.Printf("server bound to address http://%s", srv.Addr)
+		if err = srv.ListenAndServe(); err != nil {
 			if errors.Is(err, http.ErrServerClosed) {
 				err = nil
-				infoLog.Println("shutting down server")
+				ifl.Println("shutting down server")
 				return
 			}
 			return

@@ -1,3 +1,3 @@
 package renders
 
-type Render = func(options Options) (html string, err error)
+type Render = func(opt Options) (htm string, err error)

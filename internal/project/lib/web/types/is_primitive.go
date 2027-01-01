@@ -2,8 +2,8 @@ package types
 
 import "reflect"
 
-func IsPrimitive(type_ reflect.Type) bool {
-	switch type_.Kind() {
+func IsPrimitive(t reflect.Type) bool {
+	switch t.Kind() {
 	case
 		reflect.Bool,
 		reflect.Int,

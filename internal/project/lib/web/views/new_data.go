@@ -1,10 +1,10 @@
 package views
 
-func NewData(view View) Data {
+func NewData(v View) Data {
 	return Data{
-		Name:   view.Name,
-		Render: view.RenderMode,
-		Align:  view.AlignMode,
-		Props:  view.Props,
+		Name:   v.Name,
+		Render: v.RenderMode,
+		Align:  v.AlignMode,
+		Props:  v.Props,
 	}
 }

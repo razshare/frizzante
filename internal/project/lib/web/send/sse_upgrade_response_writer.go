@@ -13,38 +13,38 @@ type SseUpgradeResponseWriter struct {
 	EventId   int
 }
 
-func (writer *SseUpgradeResponseWriter) Write(data []byte) (written int, err error) {
-	var count int
-	meta := fmt.Sprintf("id: %d\r\nevent: %s\r\n", writer.EventId, writer.EventName)
-	if count, err = writer.ResponseWriter.Write([]byte(meta)); err != nil {
+func (w *SseUpgradeResponseWriter) Write(d []byte) (wrt int, err error) {
+	var c int
+	top := fmt.Sprintf("id: %d\r\nevent: %s\r\n", w.EventId, w.EventName)
+	if c, err = w.ResponseWriter.Write([]byte(top)); err != nil {
 		return
 	}
-	written += count
-	for line := range bytes.SplitSeq(data, []byte("\r\n")) {
-		if count, err = writer.ResponseWriter.Write([]byte("data: ")); err != nil {
+	wrt += c
+	for line := range bytes.SplitSeq(d, []byte("\r\n")) {
+		if c, err = w.ResponseWriter.Write([]byte("data: ")); err != nil {
 			return
 		}
-		written += count
-		if count, err = writer.ResponseWriter.Write(line); err != nil {
+		wrt += c
+		if c, err = w.ResponseWriter.Write(line); err != nil {
 			return
 		}
-		written += count
-		if count, err = writer.ResponseWriter.Write([]byte("\r\n")); err != nil {
+		wrt += c
+		if c, err = w.ResponseWriter.Write([]byte("\r\n")); err != nil {
 			return
 		}
-		written += count
+		wrt += c
 	}
-	if count, err = writer.ResponseWriter.Write([]byte("\r\n")); err != nil {
+	if c, err = w.ResponseWriter.Write([]byte("\r\n")); err != nil {
 		return
 	}
-	written += count
+	wrt += c
 	var ok bool
-	var flusher http.Flusher
-	if flusher, ok = writer.ResponseWriter.(http.Flusher); !ok {
+	var fl http.Flusher
+	if fl, ok = w.ResponseWriter.(http.Flusher); !ok {
 		err = errors.New("send.EventContent: could not retrieve flusher")
 		return
 	}
-	flusher.Flush()
-	writer.EventId++
+	fl.Flush()
+	w.EventId++
 	return
 }

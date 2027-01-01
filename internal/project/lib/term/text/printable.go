@@ -5,11 +5,11 @@ import (
 	"unicode"
 )
 
-func Printable(value string) string {
-	return strings.Map(func(character rune) rune {
-		if unicode.IsControl(character) || unicode.Is(unicode.Cf, character) {
+func Printable(val string) string {
+	return strings.Map(func(chr rune) rune {
+		if unicode.IsControl(chr) || unicode.Is(unicode.Cf, chr) {
 			return -1
 		}
-		return character
-	}, RegexAnsi.ReplaceAllString(value, ""))
+		return chr
+	}, RegexAnsi.ReplaceAllString(val, ""))
 }

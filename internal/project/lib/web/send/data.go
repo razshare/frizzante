@@ -5,7 +5,7 @@ import "net/http"
 // Data sends data.
 //
 // Compatible with websockets and server sent events.
-func Data(writer http.ResponseWriter, value []byte) (err error) {
-	_, err = writer.Write(value)
+func Data(w http.ResponseWriter, val []byte) (err error) {
+	_, err = w.Write(val)
 	return
 }

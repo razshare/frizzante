@@ -9,28 +9,28 @@ import "reflect"
 // Interfaces, structs and maps are encoded as maps. Complex types within the resulting maps are also encoded.
 //
 // Pointers are unwrapped.
-func EncodeValue(value reflect.Value) (out any, err error) {
-	kind := value.Kind()
-	switch kind {
+func EncodeValue(val reflect.Value) (out any, err error) {
+	k := val.Kind()
+	switch k {
 	case reflect.Slice,
 		reflect.Array:
-		count := value.Len()
-		items := make([]any, count)
-		for i := 0; i < count; i++ {
-			item := value.Index(i)
-			if items[i], err = EncodeValue(item); err != nil {
+		c := val.Len()
+		its := make([]any, c)
+		for i := range c {
+			it := val.Index(i)
+			if its[i], err = EncodeValue(it); err != nil {
 				return
 			}
 		}
-		out = items
+		out = its
 	case reflect.Struct,
 		reflect.Map,
 		reflect.Interface:
-		out, err = EncodeInterface(value.Interface())
+		out, err = EncodeInterface(val.Interface())
 	case reflect.Pointer:
-		out, err = EncodeValue(value.Elem())
+		out, err = EncodeValue(val.Elem())
 	default:
-		out = value.Interface()
+		out = val.Interface()
 	}
 	return
 }

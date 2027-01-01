@@ -8,90 +8,90 @@ import (
 	"strings"
 )
 
-func Define(type_ reflect.Type, packages map[string][]string, definitions map[string]map[string][]string) (root string, err error) {
-	kind := type_.Kind()
-	switch kind {
+func Define(t reflect.Type, pkgs map[string][]string, defs map[string]map[string][]string) (root string, err error) {
+	k := t.Kind()
+	switch k {
 	case
 		reflect.Pointer:
-		root, err = Define(type_.Elem(), packages, definitions)
+		root, err = Define(t.Elem(), pkgs, defs)
 		return
 	case
 		reflect.Struct,
 		reflect.Interface:
-		name := type_.Name()
-		if name == "" {
+		n := t.Name()
+		if n == "" {
 			root = "unknown"
 			return
 		}
-		parts := strings.Split(type_.PkgPath(), "/")
-		count := len(parts)
-		package_ := parts[count-1]
-		if _, exists := definitions[package_]; !exists {
-			definitions[package_] = map[string][]string{}
+		pts := strings.Split(t.PkgPath(), "/")
+		c := len(pts)
+		pkg := pts[c-1]
+		if _, x := defs[pkg]; !x {
+			defs[pkg] = map[string][]string{}
 		}
-		if _, exists := definitions[package_][name]; !exists {
-			definitions[package_][name] = make([]string, 0)
+		if _, x := defs[pkg][n]; !x {
+			defs[pkg][n] = make([]string, 0)
 		}
-		if _, exists := packages[package_]; exists {
-			if slices.Contains(packages[package_], name) {
-				root = package_ + "." + name
+		if _, x := pkgs[pkg]; x {
+			if slices.Contains(pkgs[pkg], n) {
+				root = pkg + "." + n
 				return
 			}
-			packages[package_] = append(packages[package_], name)
+			pkgs[pkg] = append(pkgs[pkg], n)
 		} else {
-			packages[package_] = []string{name}
+			pkgs[pkg] = []string{n}
 		}
-		root = package_ + "." + name
-		count = type_.NumField()
-		for i := 0; i < count; i++ {
-			field := type_.Field(i)
-			if strings.ToLower(field.Name[0:1]) == field.Name[0:1] {
+		root = pkg + "." + n
+		c = t.NumField()
+		for i := 0; i < c; i++ {
+			fld := t.Field(i)
+			if strings.ToLower(fld.Name[0:1]) == fld.Name[0:1] {
 				continue
 			}
-			var nameLoc string
-			var rootLoc string
-			if tag := field.Tag.Get("json"); tag != "" {
-				nameLoc = tag
+			var nloc string
+			var rloc string
+			if tag := fld.Tag.Get("json"); tag != "" {
+				nloc = tag
 			} else {
-				nameLoc = field.Name
+				nloc = fld.Name
 			}
-			if rootLoc, err = Define(field.Type, packages, definitions); err != nil {
+			if rloc, err = Define(fld.Type, pkgs, defs); err != nil {
 				return
 			}
-			if rootLoc != "" {
-				definitions[package_][name] = append(definitions[package_][name], fmt.Sprintf("%s: %s", nameLoc, rootLoc))
+			if rloc != "" {
+				defs[pkg][n] = append(defs[pkg][n], fmt.Sprintf("%s: %s", nloc, rloc))
 			}
 		}
 		root = strings.TrimSpace(root)
 	case
 		reflect.Slice,
 		reflect.Array:
-		valueType := type_.Elem()
-		var rootLoc string
-		if rootLoc, err = Define(valueType, packages, definitions); err != nil {
+		vt := t.Elem()
+		var rloc string
+		if rloc, err = Define(vt, pkgs, defs); err != nil {
 			return
 		}
-		root = fmt.Sprintf("null|(%s[])", rootLoc)
+		root = fmt.Sprintf("null|(%s[])", rloc)
 	case
 		reflect.Map:
-		keyType := type_.Key()
-		keyTypeName := keyType.Name()
-		if !IsPrimitive(keyType) {
+		kt := t.Key()
+		ktn := kt.Name()
+		if !IsPrimitive(kt) {
 			err = errors.New("map key type must be primitive")
 			return
 		}
-		valueType := type_.Elem()
-		var rootLoc string
-		if rootLoc, err = Define(valueType, packages, definitions); err != nil {
+		vt := t.Elem()
+		var rloc string
+		if rloc, err = Define(vt, pkgs, defs); err != nil {
 			return
 		}
-		root = fmt.Sprintf("null|Record<%s, %s>", keyTypeName, rootLoc)
+		root = fmt.Sprintf("null|Record<%s, %s>", ktn, rloc)
 	case
 		reflect.Chan,
 		reflect.Func,
 		reflect.Invalid,
 		reflect.UnsafePointer:
-		err = fmt.Errorf("type %s of kind %s is not supported", type_.String(), kind.String())
+		err = fmt.Errorf("type %s of kind %s is not supported", t.String(), k.String())
 	case
 		reflect.Bool:
 		root = "boolean"

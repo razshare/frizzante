@@ -7,11 +7,11 @@ import (
 )
 
 func TestMessage(t *testing.T) {
-	_, writer := mocks.NewExchange()
-	if err := Message(writer, "hello world"); err != nil {
+	_, w := mocks.NewExchange()
+	if err := Message(w, "hello world"); err != nil {
 		t.Fatal("message should succeed")
 	}
-	if string(writer.MockBytes) != "hello world" {
+	if string(w.MockBytes) != "hello world" {
 		t.Fatal("content should be hello world")
 	}
 }

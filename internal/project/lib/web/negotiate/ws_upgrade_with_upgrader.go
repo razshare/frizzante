@@ -8,25 +8,25 @@ import (
 
 // WsUpgradeWithUpgrader upgrades to websockets.
 func WsUpgradeWithUpgrader(
-	writer *http.ResponseWriter,
-	request *http.Request,
-	upgrader websocket.Upgrader,
+	w *http.ResponseWriter,
+	r *http.Request,
+	up websocket.Upgrader,
 ) (err error) {
-	var webSocketConnection *websocket.Conn
-	if webSocketConnection, err = upgrader.Upgrade(*writer, request, nil); err != nil {
+	var con *websocket.Conn
+	if con, err = up.Upgrade(*w, r, nil); err != nil {
 		return
 	}
-	converted := &WsUpgradeResponseWriter{
-		ResponseWriter:      *writer,
-		WebSocketConnection: webSocketConnection,
+	cnv := &WsUpgradeResponseWriter{
+		ResponseWriter:      *w,
+		WebSocketConnection: con,
 	}
-	request.Body = &WsUpgradeBodyReaderCloser{
-		WebSocketConnection: webSocketConnection,
+	r.Body = &WsUpgradeBodyReaderCloser{
+		WebSocketConnection: con,
 	}
-	*writer = converted
+	*w = cnv
 	go func() {
-		<-request.Context().Done()
-		_ = webSocketConnection.Close()
+		<-r.Context().Done()
+		_ = con.Close()
 	}()
 	return
 }

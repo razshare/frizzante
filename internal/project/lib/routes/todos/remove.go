@@ -9,23 +9,23 @@ import (
 	"github.com/razshare/frizzante/v2/internal/project/lib/web/scopes"
 )
 
-func Remove(queries *schema.Queries) routes.Handler {
-	return func(scope scopes.Scope, request *http.Request, writer http.ResponseWriter) {
-		var form struct {
+func Remove(q *schema.Queries) routes.Handler {
+	return func(s scopes.Scope, r *http.Request, w http.ResponseWriter) {
+		var it struct {
 			Id string `form:"id"`
 		}
-		context := request.Context()
-		session := scope[scopes.Session].(schema.Session)
-		_ = receive.Form(request, &form)
-		_ = queries.RemoveTodosByIdAndSessionId(context, schema.RemoveTodosByIdAndSessionIdParams{
-			ID:        form.Id,
-			SessionID: session.ID,
+		c := r.Context()
+		se := s[scopes.Session].(schema.Session)
+		_ = receive.Form(r, &it)
+		_ = q.RemoveTodosByIdAndSessionId(c, schema.RemoveTodosByIdAndSessionIdParams{
+			ID:        it.Id,
+			SessionID: se.ID,
 		})
-		_ = queries.ModifySessionById(request.Context(), schema.ModifySessionByIdParams{
-			ID:    session.ID,
-			Error: session.Error,
+		_ = q.ModifySessionById(r.Context(), schema.ModifySessionByIdParams{
+			ID:    se.ID,
+			Error: se.Error,
 		})
-		writer.Header().Set("Location", "/todos")
-		writer.WriteHeader(302)
+		w.Header().Set("Location", "/todos")
+		w.WriteHeader(302)
 	}
 }

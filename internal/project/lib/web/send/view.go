@@ -10,44 +10,44 @@ import (
 
 // View sends a view.
 func View(
-	writer http.ResponseWriter,
-	request *http.Request,
-	render renders.Render,
-	view views.View,
+	w http.ResponseWriter,
+	req *http.Request,
+	rnd renders.Render,
+	v views.View,
 ) (err error) {
-	header := writer.Header()
-	if header.Get("Location") != "" {
+	hdr := w.Header()
+	if hdr.Get("Location") != "" {
 		return
 	}
-	if strings.Contains(request.Header.Get("Accept"), "application/json") {
-		if header.Get("Cache-Control") == "" {
-			header.Set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+	if strings.Contains(req.Header.Get("Accept"), "application/json") {
+		if hdr.Get("Cache-Control") == "" {
+			hdr.Set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
 		}
-		if header.Get("Pragma") == "" {
-			header.Set("Pragma", "no-cache")
+		if hdr.Get("Pragma") == "" {
+			hdr.Set("Pragma", "no-cache")
 		}
-		if view.Props == nil {
-			view.Props = map[string]string{}
+		if v.Props == nil {
+			v.Props = map[string]string{}
 		}
-		data := views.NewData(view)
-		data.Type = request.Header.Get("X-FrizzanteViewType")
-		if err = Json(writer, data); err != nil {
+		d := views.NewData(v)
+		d.Type = req.Header.Get("X-FrizzanteViewType")
+		if err = Json(w, d); err != nil {
 			return
 		}
 		return
 	}
-	data := views.NewData(view)
-	data.Type = request.Header.Get("X-FrizzanteViewType")
-	var html string
-	if html, err = render(renders.Options{
-		View: view,
-		Data: data,
+	d := views.NewData(v)
+	d.Type = req.Header.Get("X-FrizzanteViewType")
+	var htm string
+	if htm, err = rnd(renders.Options{
+		View: v,
+		Data: d,
 	}); err != nil {
 		return
 	}
-	if header.Get("Content-Type") == "" {
-		header.Set("Content-Type", "text/html")
+	if hdr.Get("Content-Type") == "" {
+		hdr.Set("Content-Type", "text/html")
 	}
-	_, err = writer.Write([]byte(html))
+	_, err = w.Write([]byte(htm))
 	return
 }

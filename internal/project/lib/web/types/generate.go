@@ -12,74 +12,72 @@ import (
 )
 
 func Generate[T any]() (err error) {
-	typesDirectoryName := filepath.Join("app", "lib", "types", "server")
-	var value T
-	type_ := reflect.TypeOf(value)
-	var packages = map[string][]string{}
-	var definitions = map[string]map[string][]string{}
-	if _, err = Define(type_, packages, definitions); err != nil {
+	to := filepath.Join("app", "lib", "types", "server")
+	var val T
+	t := reflect.TypeOf(val)
+	var pkgs = map[string][]string{}
+	var defs = map[string]map[string][]string{}
+	if _, err = Define(t, pkgs, defs); err != nil {
 		return
 	}
-	if !files.IsDirectory(filepath.Join(typesDirectoryName)) {
-		if err = os.MkdirAll(filepath.Join(typesDirectoryName), os.ModePerm); err != nil {
+	if !files.IsDirectory(filepath.Join(to)) {
+		if err = os.MkdirAll(filepath.Join(to), os.ModePerm); err != nil {
 			return
 		}
 	}
-	befores := []string{
-		"main",
+	p1s := []string{"main"}
+	p2s := "main"
+	pkp := t.PkgPath()
+	for _, p1 := range p1s {
+		pkp = strings.ReplaceAll(pkp, p1, p2s)
 	}
-	after := "main"
-	packagePath := type_.PkgPath()
-	for _, before := range befores {
-		packagePath = strings.ReplaceAll(packagePath, before, after)
-	}
-	packageDirectoryName := filepath.Join(typesDirectoryName, strings.ReplaceAll(packagePath, "/", string(filepath.Separator)))
-	if !files.IsDirectory(packageDirectoryName) {
-		if err = os.MkdirAll(packageDirectoryName, os.ModePerm); err != nil {
+	dir := filepath.Join(to, strings.ReplaceAll(pkp, "/", string(filepath.Separator)))
+	if !files.IsDirectory(dir) {
+		if err = os.MkdirAll(dir, os.ModePerm); err != nil {
 			return
 		}
 	}
-	parts := strings.Split(type_.PkgPath(), "/")
-	count := len(parts)
-	package_ := parts[count-1]
-	var globalBuilder strings.Builder
-	var namespaceBuilder strings.Builder
-	if _, err = fmt.Fprintf(&globalBuilder, "export type %s = %s.%s\n\n", type_.Name(), package_, type_.Name()); err != nil {
+	pts := strings.Split(t.PkgPath(), "/")
+	c := len(pts)
+	pkg := pts[c-1]
+	var gbl strings.Builder
+	var nbl strings.Builder
+	if _, err = fmt.Fprintf(&gbl, "export type %s = %s.%s\n\n", t.Name(), pkg, t.Name()); err != nil {
 		return
 	}
-	for namespace, definition := range definitions {
-		namespaceBuilder.Reset()
-		if _, err = fmt.Fprintf(&namespaceBuilder, "export declare namespace %s {\n", namespace); err != nil {
+	for ns, def := range defs {
+		nbl.Reset()
+		if _, err = fmt.Fprintf(&nbl, "export declare namespace %s {\n", ns); err != nil {
 			return
 		}
-		for name, lines := range definition {
-			if _, err = fmt.Fprintf(&namespaceBuilder, "    export type %s = {\n", name); err != nil {
+		for n, lns := range def {
+			if _, err = fmt.Fprintf(&nbl, "    export type %s = {\n", n); err != nil {
 				return
 			}
-			for _, line := range lines {
-				if _, err = fmt.Fprintf(&namespaceBuilder, "        %s\n", line); err != nil {
+			for _, line := range lns {
+				if _, err = fmt.Fprintf(&nbl, "        %s\n", line); err != nil {
 					return
 				}
 			}
-			namespaceBuilder.WriteString("    }\n")
+			nbl.WriteString("    }\n")
 		}
-		namespaceBuilder.WriteString("}\n\n")
-		globalBuilder.WriteString(strings.TrimSpace(namespaceBuilder.String()))
-		globalBuilder.WriteString("\n\n")
+		nbl.WriteString("}\n\n")
+		gbl.WriteString(strings.TrimSpace(nbl.String()))
+		gbl.WriteString("\n\n")
 	}
-	var name strings.Builder
-	for index, char := range type_.Name() {
+	var bl strings.Builder
+	for idx, char := range t.Name() {
 		if !unicode.IsUpper(char) {
-			name.WriteString(string(char))
+			bl.WriteString(string(char))
 			continue
 		}
-		if index != 0 {
-			name.WriteString("_")
+		if idx != 0 {
+			bl.WriteString("_")
 		}
-		name.WriteString(strings.ToLower(string(char)))
+		bl.WriteString(strings.ToLower(string(char)))
 	}
-	fileName := filepath.Join(packageDirectoryName, name.String()+".d.ts")
-	if err = os.WriteFile(fileName, []byte(strings.TrimSpace(globalBuilder.String())), os.ModePerm); err != nil {
+	fn := filepath.Join(dir, bl.String()+".d.ts")
+	if err = os.WriteFile(fn, []byte(strings.TrimSpace(gbl.String())), os.ModePerm); err != nil {
 		return
 	}
 	return

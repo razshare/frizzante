@@ -1,5 +1,5 @@
 package events
 
-func Tick(dispatcher chan Event) {
-	dispatcher <- Event{Type: EventTypeTick}
+func Tick(dis chan Event) {
+	dis <- Event{Type: EventTypeTick}
 }
