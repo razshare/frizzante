@@ -49,15 +49,14 @@ var l string
 
 func main() {
 	type Flags struct {
-		Go        *string
-		Air       *string
-		Bun       *string
-		Sqlc      *string
-		Yml       *string
-		Tags      *string
-		Output    *string
-		Type      *string
-		Directory *string
+		Go     *string
+		Air    *string
+		Bun    *string
+		Sqlc   *string
+		Yml    *string
+		Tags   *string
+		Output *string
+		Type   *string
 	}
 	var err error
 	var wd string
@@ -65,15 +64,14 @@ func main() {
 		log.Fatal(err.Error())
 	}
 	f := Flags{
-		Go:        flag.String("go", fmt.Sprintf("go%s", extensions.Find()), "sets the go binary file location"),
-		Air:       flag.String("air", filepath.Join(".gen", "air", fmt.Sprintf("air%s", extensions.Find())), "sets the air binary file location"),
-		Bun:       flag.String("bun", filepath.Join(".gen", "bun", fmt.Sprintf("bun%s", extensions.Find())), "sets the bun binary file location"),
-		Sqlc:      flag.String("sqlc", filepath.Join(".gen", "sqlc", fmt.Sprintf("sqlc%s", extensions.Find())), "sets the sqlc binary file location"),
-		Yml:       flag.String("yaml", "sqlc.yml", "sets a yml configuration file, currently only used by sqlc generators"),
-		Tags:      flag.String("tags", "", "sets build tags"),
-		Output:    flag.String("output", filepath.Join(".gen", "bin"), "sets the output directory of the build process"),
-		Type:      flag.String("type", "web", "defines the project type (web,term)"),
-		Directory: flag.String("dir", wd, "sets the working directory"),
+		Go:     flag.String("go", fmt.Sprintf("go%s", extensions.Find()), "sets the go binary file location"),
+		Air:    flag.String("air", filepath.Join(".gen", "air", fmt.Sprintf("air%s", extensions.Find())), "sets the air binary file location"),
+		Bun:    flag.String("bun", filepath.Join(".gen", "bun", fmt.Sprintf("bun%s", extensions.Find())), "sets the bun binary file location"),
+		Sqlc:   flag.String("sqlc", filepath.Join(".gen", "sqlc", fmt.Sprintf("sqlc%s", extensions.Find())), "sets the sqlc binary file location"),
+		Yml:    flag.String("yaml", "sqlc.yml", "sets a yml configuration file, currently only used by sqlc generators"),
+		Tags:   flag.String("tags", "", "sets build tags"),
+		Output: flag.String("output", filepath.Join(".gen", "bin"), "sets the output directory of the build process"),
+		Type:   flag.String("type", "web", "defines the project type (web,term)"),
 	}
 	t := console.Theme{
 		Primary:      colors.HexToRgba("#FF5F00"),
@@ -103,7 +101,6 @@ func main() {
 		cod := sco.Code
 		can := sco.Cancel
 		c := sco.Context
-		dir := *f.Directory
 		bun := *f.Bun
 		sqlc := *f.Sqlc
 		air := *f.Air
@@ -126,10 +123,8 @@ func main() {
 				return
 			},
 			Init: func(h *history.Component, i *input.Component) []*menu.Item {
-				if dir != "" {
-					if err := os.Chdir(dir); err != nil {
-						h.Failure(err.Error())
-					}
+				if err := os.Chdir(wd); err != nil {
+					h.Failure(err.Error())
 				}
 				return []*menu.Item{
 					{
@@ -139,7 +134,7 @@ func main() {
 						OnActivate: func() {
 							var err error
 							var its []fs.DirEntry
-							if its, err = os.ReadDir(dir); err != nil {
+							if its, err = os.ReadDir(wd); err != nil {
 								h.Failure(err.Error())
 								return
 							}
@@ -155,22 +150,21 @@ func main() {
 									return
 								}
 								opts = append(opts, input.Option{
-									Value: filepath.Join(dir, it.Name(), string(filepath.Separator)),
+									Value: filepath.Join(wd, it.Name(), string(filepath.Separator)),
 									Label: fin.Name(),
 								})
 							}
-							var to string
-							if to = i.SingleChoice("where to?", opts); to == ".." {
-								to = filepath.Dir(dir)
+							if to := i.SingleChoice("where to?", opts); to == ".." {
+								wd = filepath.Dir(wd)
+							} else {
+								wd = to
 							}
-							h.Info(fmt.Sprintf("navigating to %s...", to))
-							if err = os.Chdir(to); err != nil {
+							h.Info(fmt.Sprintf("navigating to %s...", wd))
+							if err = os.Chdir(wd); err != nil {
 								h.Failure(err.Error())
 								return
 							}
-							*f.Directory = to
-							dir = to
-							h.Success(fmt.Sprintf("working directory is %s", to))
+							h.Success(fmt.Sprintf("working directory is %s", wd))
 						},
 					},
 					{
@@ -325,7 +319,7 @@ func main() {
 								cod.Set(1)
 							}
 							if itr && i.Confirm(fmt.Sprintf("navigate to %s?", pnm)) {
-								if err := os.Chdir(filepath.Join(dir, pnm)); err != nil {
+								if err := os.Chdir(filepath.Join(wd, pnm)); err != nil {
 									h.Failure(err.Error())
 								}
 							}
