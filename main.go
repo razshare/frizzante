@@ -128,9 +128,8 @@ func main() {
 				}
 				return []*menu.Item{
 					{
-						Id:          "navigate",
-						Description: "changes directory in tui mode",
-						Render:      func() string { return "navigate" },
+						Id:     "navigate",
+						Render: func() string { return "navigate" },
 						OnActivate: func() {
 							var err error
 							var its []fs.DirEntry
@@ -168,7 +167,7 @@ func main() {
 						},
 					},
 					{
-						Id:          "working directory",
+						Id:          "wd",
 						Description: "gets the current working directory",
 						Render:      func() string { return "working directory" },
 						OnActivate: func() {

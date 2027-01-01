@@ -176,18 +176,19 @@ func Menu(cmd string, cfg MenuConfigurator) {
 	lst = append(lst, its...)
 	lst = append(lst, &menu.Item{Id: cmd, Description: "enters tui mode"})
 	for _, it := range lst {
+		if it.Description == "" {
+			continue
+		}
 		id := strings.ReplaceAll(strings.ReplaceAll(it.Id, "\r", ""), "\n", " ")
 		println(fmt.Sprintf(
 			"  %s%s%s%s",
 			draw.Color(thm.Primary), draw.Bold, id, draw.Bleach,
 		))
-		if it.Description != "" {
-			for ln := range strings.SplitSeq(it.Description, "\n") {
-				println(fmt.Sprintf(
-					"        %s%s%s",
-					draw.Color(thm.Hint), strings.TrimSpace(ln), draw.Bleach,
-				))
-			}
+		for ln := range strings.SplitSeq(it.Description, "\n") {
+			println(fmt.Sprintf(
+				"        %s%s%s",
+				draw.Color(thm.Hint), strings.TrimSpace(ln), draw.Bleach,
+			))
 		}
 	}
 }
