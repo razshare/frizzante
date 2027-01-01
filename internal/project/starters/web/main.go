@@ -35,31 +35,33 @@ var rr = ssr.New(ssr.Options{
 	InfoLog:  inl,
 	Limit:    1,
 })
-var gse = guards.Guard{
-	Name: "session",
-	Handler: func(s scopes.Scope, r *http.Request, w http.ResponseWriter, ok func()) {
-		sid, _ := negotiate.SessionId(w, r)
-		se, _ := q.FindSessionById(r.Context(), sid)
-		if se.ID == "" {
-			if err := q.AddSessionWithIdAndRoles(r.Context(), schema.AddSessionWithIdAndRolesParams{
-				ID:    sid,
-				Roles: "user",
-			}); err != nil {
-				erl.Printf("error:%v", err)
+var gds = []guards.Guard{
+	{
+		Name: "session",
+		Handler: func(s scopes.Scope, r *http.Request, w http.ResponseWriter, ok func()) {
+			sid, _ := negotiate.SessionId(w, r)
+			se, _ := q.FindSessionById(r.Context(), sid)
+			if se.ID == "" {
+				if err := q.AddSessionWithIdAndRoles(r.Context(), schema.AddSessionWithIdAndRolesParams{
+					ID:    sid,
+					Roles: "user",
+				}); err != nil {
+					erl.Printf("error:%v", err)
+					return
+				}
+				se, _ = q.FindSessionById(r.Context(), sid)
+			}
+			if se.UserID != "guest" {
+				w.WriteHeader(http.StatusUnauthorized)
 				return
 			}
-			se, _ = q.FindSessionById(r.Context(), sid)
-		}
-		if se.UserID != "guest" {
-			w.WriteHeader(http.StatusUnauthorized)
-			return
-		}
-		if !strings.Contains(se.Roles, "user") {
-			w.WriteHeader(http.StatusUnauthorized)
-			return
-		}
-		s[scopes.Session] = se
-		ok()
+			if !strings.Contains(se.Roles, "user") {
+				w.WriteHeader(http.StatusUnauthorized)
+				return
+			}
+			s[scopes.Session] = se
+			ok()
+		},
 	},
 }
 var sre = servers.Start(servers.Options{
@@ -68,10 +70,10 @@ var sre = servers.Start(servers.Options{
 	Routes: []routes.Route{
 		{Pattern: "GET /", Handler: fallback.View(efs)},
 		{Pattern: "GET /welcome", Handler: welcome.View(rr)},
-		{Pattern: "GET /todos", Handler: todos.View(q, rr), Guards: []guards.Guard{gse}},
-		{Pattern: "POST /toggle", Handler: todos.Toggle(q), Guards: []guards.Guard{gse}},
-		{Pattern: "POST /add", Handler: todos.Add(q), Guards: []guards.Guard{gse}},
-		{Pattern: "POST /remove", Handler: todos.Remove(q), Guards: []guards.Guard{gse}},
+		{Pattern: "GET /todos", Handler: todos.View(q, rr), Guards: gds},
+		{Pattern: "POST /toggle", Handler: todos.Toggle(q), Guards: gds},
+		{Pattern: "POST /remove", Handler: todos.Remove(q), Guards: gds},
+		{Pattern: "POST /add", Handler: todos.Add(q), Guards: gds},
 	},
 })
 
