@@ -13,10 +13,10 @@ import (
 func Dev(
 	c context.Context,
 	h *history.Component,
-	air, bun string,
+	g, air, bun string,
 ) (ok bool) {
 	if !files.IsFile(".air.toml") {
-		h.Failure(".air.toml is missing")
+		h.Info(".air.toml is missing")
 		return
 	}
 	var grp sync.WaitGroup
