@@ -36,10 +36,6 @@ func Assemble(
 			return
 		}
 	}
-	if !itr {
-		h.Failure(fmt.Sprintf("assembly file %s not found", fn))
-		return
-	}
 	if !Build(c, h, ts, g, bun, filepath.Join(".gen", "bin"), args...) {
 		return
 	}
@@ -49,10 +45,16 @@ func Assemble(
 		return
 	}
 	var wrt = func(msg string) {
-		f.WriteString(msg)
-		f.WriteString("\n")
+		if _, err := f.WriteString(msg); err != nil {
+			h.Failure(err.Error())
+			return
+		}
+		if _, err := f.WriteString("\n"); err != nil {
+			h.Failure(err.Error())
+			return
+		}
 	}
-	ht := &history.Component{
+	hh := &history.Component{
 		Info:    console.Info(wrt),
 		Failure: console.Failure(wrt),
 		Warning: console.Warning(wrt),
@@ -60,10 +62,10 @@ func Assemble(
 		Tip:     console.Tip(wrt),
 	}
 	h.Info(fmt.Sprintf("dumping assembly code into %s...", fn))
-	if !commands.Run(c, ht, "", os.Environ(), g, "tool", "objdump", "-S", filepath.Join(".gen", "bin", "start"+xt)) {
+	if !commands.Run(c, hh, "", os.Environ(), g, "tool", "objdump", "-S", filepath.Join(".gen", "bin", "start"+xt)) {
 		return
 	}
-	h.Success(fmt.Sprintf("project assembled info %s", fn))
+	h.Success(fmt.Sprintf("project assembled at %s", fn))
 	ok = true
 	return
 }
