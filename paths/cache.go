@@ -1,8 +1,6 @@
 package paths
 
-import (
-	"path/filepath"
-)
+import "path/filepath"
 
 func Cache() (val string, err error) {
 	var hom string

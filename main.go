@@ -123,7 +123,7 @@ func main() {
 				return
 			},
 			Init: func(h *history.Component, i *input.Component) []*menu.Item {
-				if err := os.Chdir(wd); err != nil {
+				if err = os.Chdir(wd); err != nil {
 					h.Failure(err.Error())
 				}
 				return []*menu.Item{
@@ -131,7 +131,6 @@ func main() {
 						Id:     "navigate",
 						Render: func() string { return "navigate" },
 						OnActivate: func() {
-							var err error
 							var its []fs.DirEntry
 							if its, err = os.ReadDir(wd); err != nil {
 								h.Failure(err.Error())
